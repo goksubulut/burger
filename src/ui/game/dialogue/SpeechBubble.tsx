@@ -26,7 +26,7 @@ export function SpeechBubble({ children, tone = 'customer', tail = 'top', classN
       data-tail={tail}
       initial={{ opacity: 0, scale: 0.86, y: 6 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 420, damping: 26, delay }}
+      transition={{ default: { type: 'spring', stiffness: 420, damping: 26, delay }, opacity: { duration: 0.18, delay } }}
       style={{ transformOrigin: tail === 'left' ? '0% 50%' : tail === 'right' ? '100% 50%' : '50% 0%' }}
     >
       {text === null ? (
