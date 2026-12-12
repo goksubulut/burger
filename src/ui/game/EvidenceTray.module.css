@@ -1,0 +1,61 @@
+.counter {
+  color: var(--tk-plum);
+  font-size: var(--tk-text-sm);
+  font-weight: var(--tk-weight-semibold);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.counter strong {
+  font-size: var(--tk-text-lg);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: var(--tk-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  justify-items: center;
+  gap: var(--tk-space-1);
+  height: 100%;
+  padding: var(--tk-space-3) var(--tk-space-4) var(--tk-space-4);
+  border: 1px solid var(--tk-line);
+  border-top: 3px solid var(--tk-plum);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-paper);
+  box-shadow: var(--tk-shadow-sm);
+  text-align: center;
+}
+
+.cardId {
+  color: var(--tk-plum);
+  font-size: var(--tk-text-xs);
+  font-weight: var(--tk-weight-bold);
+  letter-spacing: var(--tk-tracking-caps);
+}
+
+.cardArt {
+  height: 2.75rem;
+  width: auto;
+  margin: var(--tk-space-1) 0;
+}
+
+.cardTitle {
+  font-size: var(--tk-text-md);
+  font-weight: var(--tk-weight-semibold);
+}
+
+.cardType {
+  color: var(--tk-ink-muted);
+  font-size: var(--tk-text-xs);
+}
+
+@media (max-width: 900px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

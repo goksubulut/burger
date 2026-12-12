@@ -1,0 +1,55 @@
+.figure {
+  flex: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--tk-space-4);
+  margin: 0;
+}
+
+.stage {
+  position: relative;
+  min-height: 8rem;
+  border-radius: var(--tk-radius-md);
+  background: radial-gradient(60% 70% at 50% 100%, var(--tk-plum-soft), transparent 75%);
+  overflow: hidden;
+}
+
+.portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  animation: settle var(--tk-duration-slow) var(--tk-ease-out);
+}
+
+.bubble {
+  position: relative;
+  padding: var(--tk-space-3) var(--tk-space-4);
+  border: 1px solid color-mix(in srgb, var(--tk-plum) 28%, transparent);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-paper);
+  color: var(--tk-ink);
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-md);
+  text-align: center;
+}
+
+.bubble::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--tk-plum) 28%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--tk-plum) 28%, transparent);
+  background: var(--tk-paper);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes settle {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}

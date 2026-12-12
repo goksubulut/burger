@@ -1,8 +1,21 @@
+import { useMemo } from 'react'
+import { GameScreen } from './ui/game'
+import { GameEngineContext } from './ui/hooks/useGameEngine'
+import { createMockEngine } from './ui/mocks/mockEngine'
 import { UiPreview } from './ui/preview/UiPreview'
 
-/** Temporary entry: shows the UI kit until the game flow is wired up. */
+/**
+ * Temporary entry until the menu/onboarding flow (Mert) and the real engine (Zeynep) land.
+ * `?ui-kit` shows the design system preview.
+ */
 function App() {
-  return <UiPreview />
+  const engine = useMemo(() => createMockEngine(), [])
+  if (new URLSearchParams(window.location.search).has('ui-kit')) return <UiPreview />
+  return (
+    <GameEngineContext.Provider value={engine}>
+      <GameScreen />
+    </GameEngineContext.Provider>
+  )
 }
 
 export default App
