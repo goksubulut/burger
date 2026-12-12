@@ -62,6 +62,9 @@ export function EvidenceTray({
             key={dealKey}
             className={styles.cards}
             style={{ ['--count' as string]: Math.max(cards.length, 3) }}
+            aria-label="Evidence cards"
+            // Focusable so the row can be scrolled with the keyboard on phones.
+            tabIndex={droppable ? undefined : 0}
           >
             {cards.map((card, i) => (
               <motion.li

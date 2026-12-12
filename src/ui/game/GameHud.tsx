@@ -18,9 +18,9 @@ export function GameHud({ order, score, onOpenSettings }: GameHudProps) {
       <img src={branding.logo} alt="Test Kitchen" className={styles.logo} />
 
       <div className={styles.order}>
-        <p className={styles.orderNumber}>
+        <h1 className={styles.orderNumber}>
           Order {pad(order.number)} <span className={styles.of}>/ {pad(order.total)}</span>
-        </p>
+        </h1>
         <p className={styles.meta}>
           <Badge tone={order.unit.toLowerCase() as 'k1' | 'k2' | 'k3'}>{order.unit}</Badge>
           <span>{order.processArea}</span>

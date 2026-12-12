@@ -150,6 +150,11 @@
 }
 
 .slotFilled {
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
   background: var(--tk-paper);
   border: 1px solid color-mix(in srgb, var(--tk-red) 30%, transparent);
   color: var(--tk-ink);

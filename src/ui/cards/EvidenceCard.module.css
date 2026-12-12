@@ -36,13 +36,14 @@
 }
 
 .card[data-state='classified'] {
-  opacity: 0.62;
+  /* Quieter, but text keeps AA contrast. */
+  filter: saturate(0.55);
   transform: none;
   box-shadow: var(--tk-shadow-sm);
 }
 
 .card[data-state='classified']:hover {
-  opacity: 0.9;
+  filter: none;
 }
 
 .top {
@@ -66,7 +67,8 @@
   font-size: var(--tk-text-md);
   font-weight: var(--tk-weight-semibold);
   line-height: 1.2;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .type {
@@ -121,4 +123,16 @@
   height: 6px;
   border-radius: 50%;
   background: var(--tk-ink-muted);
+}
+
+/* Tray cards: long titles stay on two lines; the full title is on the card's label and in the expanded views. */
+.compact .title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.mini .text {
+  display: none;
 }

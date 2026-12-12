@@ -19,7 +19,7 @@ export function OrderCard({ order, className }: OrderCardProps) {
       aria-label={`Order ${order.number} of ${order.total}: ${order.burgerName}`}
     >
       <div className={styles.titleRow}>
-        <h3 className={styles.name}>{order.burgerName}</h3>
+        <h2 className={styles.name}>{order.burgerName}</h2>
         <Badge tone={order.unit.toLowerCase() as 'k1' | 'k2' | 'k3'}>{order.unit}</Badge>
       </div>
       <dl className={styles.facts}>

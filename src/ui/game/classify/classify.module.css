@@ -70,6 +70,11 @@
   text-decoration: underline dotted;
   text-underline-offset: 3px;
   cursor: pointer;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-align: left;
 }
 
 .missing[data-empty] {

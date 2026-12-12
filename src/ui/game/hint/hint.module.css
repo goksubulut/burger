@@ -68,7 +68,7 @@
 
 .note {
   margin: 2px 0 0;
-  color: var(--tk-ink-muted);
+  color: var(--tk-ink-soft);
   font-size: var(--tk-text-xs);
 }
 
@@ -77,7 +77,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--tk-mustard-deep);
+  color: var(--tk-mustard-ink);
   font: inherit;
   font-size: var(--tk-text-xs);
   font-weight: var(--tk-weight-bold);

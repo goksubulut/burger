@@ -14,7 +14,7 @@
   /* Ink */
   --tk-ink: #3a2318;
   --tk-ink-soft: #6e5243;
-  --tk-ink-muted: #9a8070;
+  --tk-ink-muted: #7d6455;
   --tk-ink-inverse: #fffaf1;
 
   /* Lines */
@@ -28,6 +28,8 @@
   --tk-mustard: #efb32f;
   --tk-mustard-deep: #c98d12;
   --tk-mustard-soft: #fcefcc;
+  /* Mustard dark enough for text on light surfaces (AA). */
+  --tk-mustard-ink: #8a5d06;
   --tk-green: #3f9469;
   --tk-green-deep: #2f7652;
   --tk-green-soft: #e1f0e5;

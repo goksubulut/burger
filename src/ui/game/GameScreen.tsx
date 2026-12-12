@@ -124,7 +124,7 @@ export function GameScreen() {
   return (
     <div className={styles.screen} style={{ ['--bg-image' as string]: `url(${backgrounds.restaurant})` }}>
       <ClassificationDnd evidence={order.evidence} onDrop={place} disabled={!sorting}>
-        <div className={styles.layout}>
+        <main className={styles.layout}>
           <div className={styles.hud}>
             <GameHud order={order} score={state.score} />
           </div>
@@ -133,7 +133,7 @@ export function GameScreen() {
             <OrderTicket order={order} onOpenRecipe={openRecipe} />
           </div>
 
-          <main className={styles.stage}>
+          <section className={styles.stage} aria-label="Cooking station">
             <PhaseStage phase={phase}>
               {phase === 'classify' ? (
                 <CookingStation
@@ -165,7 +165,7 @@ export function GameScreen() {
                 <UpcomingStep phase={phase} />
               )}
             </PhaseStage>
-          </main>
+          </section>
 
           <div className={styles.side}>
             <CustomerPanel
@@ -271,12 +271,12 @@ export function GameScreen() {
                     onSelect={(c) => setSelectedId((cur) => (cur === c.id ? null : c.id))}
                   />
                 ) : (
-                  <EvidenceCard card={card} state="classified" placedIn={placements[card.id]} />
+                  <EvidenceCard card={card} variant="mini" state="classified" placedIn={placements[card.id]} />
                 )
               }
             />
           </div>
-        </div>
+        </main>
       </ClassificationDnd>
 
       <RecipeModal order={order} open={recipeOpen} onClose={() => setRecipeOpen(false)} />

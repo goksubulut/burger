@@ -11,7 +11,7 @@
   margin-left: 0.25em;
   font-size: 0.6em;
   font-weight: var(--tk-weight-bold);
-  color: var(--tk-mustard-deep);
+  color: var(--tk-mustard-ink);
   white-space: nowrap;
   pointer-events: none;
 }
