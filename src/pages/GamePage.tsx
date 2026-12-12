@@ -20,13 +20,13 @@ export interface GamePageProps {
 
 const ORDER_1_COACH_TIPS: Partial<Record<GamePhase, string>> = {
   classify:
-    'Chef’s tip: Drag cards onto a station, or tap a card and press 1 (Burger), 2 (Grill), 3 (Discard). Tap Read full anytime.',
+    'Drag cards onto a station, or tap a card and press 1 (Burger), 2 (Grill), 3 (Discard). Tap Read full anytime.',
   rate:
-    'Chef’s tip: Look at your supporting vs. insufficient balance, then pick the goal rating that matches the evidence.',
+    'Weigh your strong vs. insufficient evidence, then pick the goal rating that matches the evidence.',
   defend:
-    'Chef’s tip: Counter the customer’s misconception by picking 1 concrete record and 1 matching reason.',
+    'Counter the customer’s misconception by picking 1 concrete record and 1 matching reason.',
   feedback:
-    'Chef’s tip: Expand any row to read the TMMi v2.0 rationale, then hit Next Order when ready.',
+    'Expand any row to read the TMMi v2.0 rationale, then hit Next Order when ready.',
 }
 
 function GameStageBridge({
@@ -67,26 +67,10 @@ function GameStageBridge({
 
   return (
     <div className={styles.wrap}>
-      {coachTip && (
-        <div className={styles.coachWrap}>
-          <div className={styles.coachBar} role="note" aria-label="Order 1 coach tip">
-            <div className={styles.coachLead}>
-              <Icon name="chef_hat" size="sm" />
-              <p className={styles.coachText}>{coachTip}</p>
-            </div>
-            <button
-              type="button"
-              className={styles.coachDismiss}
-              aria-label="Dismiss tip"
-              onClick={() => setCoachDismissed(true)}
-            >
-              ×
-            </button>
-          </div>
-        </div>
-      )}
-
-      <GameScreen onOpenSettings={() => setSettingsOpen(true)} />
+      <GameScreen
+        onOpenSettings={() => setSettingsOpen(true)}
+        coachTip={coachTip ? { text: coachTip, onDismiss: () => setCoachDismissed(true) } : undefined}
+      />
 
       <ChefOnboardingModal
         open={onboardingOpen}

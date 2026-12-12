@@ -17,6 +17,7 @@ export interface HintPopupProps {
  */
 export function HintPopup({ hint, open, onClose }: HintPopupProps) {
   const closeRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!open) return
@@ -25,6 +26,21 @@ export function HintPopup({ hint, open, onClose }: HintPopupProps) {
     closeRef.current?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
+      // aria-modal: keep Tab inside the hint until it is closed.
+      if (e.key === 'Tab' && dialogRef.current) {
+        const items = [...dialogRef.current.querySelectorAll<HTMLElement>('button, [href], [tabindex]:not([tabindex="-1"])')]
+        if (items.length === 0) return
+        const first = items[0]
+        const last = items[items.length - 1]
+        const inside = dialogRef.current.contains(document.activeElement)
+        if (e.shiftKey && (document.activeElement === first || !inside)) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && (document.activeElement === last || !inside)) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => {
@@ -46,6 +62,7 @@ export function HintPopup({ hint, open, onClose }: HintPopupProps) {
           }}
         >
           <motion.div
+            ref={dialogRef}
             className={styles.popup}
             role="dialog"
             aria-modal="true"

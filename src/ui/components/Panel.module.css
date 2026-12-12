@@ -27,8 +27,8 @@
 .neutral::before { display: none; }
 .red { --_tone: var(--tk-red); }
 .plum { --_tone: var(--tk-plum); }
-.green { --_tone: var(--tk-green); }
-.mustard { --_tone: var(--tk-mustard-deep); }
+.green { --_tone: var(--tk-green); --_ink: var(--tk-green-deep); }
+.mustard { --_tone: var(--tk-mustard-deep); --_ink: var(--tk-mustard-ink); }
 
 .pad-md { padding: var(--tk-space-5) var(--tk-space-6); }
 .pad-lg { padding: var(--tk-space-8); }
@@ -47,7 +47,8 @@
 }
 
 .eyebrow {
-  color: var(--_tone);
+  /* Hairline keeps the bright tone; text uses an AA-safe ink where the tone is too light. */
+  color: var(--_ink, var(--_tone));
   font-size: var(--tk-text-xs);
   font-weight: var(--tk-weight-bold);
   letter-spacing: var(--tk-tracking-caps);

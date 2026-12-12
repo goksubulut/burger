@@ -38,17 +38,45 @@
   padding: var(--tk-space-4) var(--tk-space-6) var(--tk-space-5);
 }
 
-/* Desktop: the whole kitchen fits on one screen when height allows */
-@media (min-width: 1181px) and (min-height: 920px) {
+/* Desktop: the whole kitchen fits on one screen */
+@media (min-width: 1181px) and (min-height: 760px) {
   .layout {
     height: 100dvh;
     gap: var(--tk-space-4);
   }
 }
 
+/* 13" laptops: slimmer side columns keep the station wide enough for three zones. */
+@media (min-width: 1181px) and (max-width: 1366px) {
+  .layout {
+    grid-template-columns: minmax(14rem, 16.5rem) minmax(0, 1fr) minmax(14rem, 16.5rem);
+  }
+}
+
+/* Shorter laptops: give the station room by slimming the tray and side panels.
+   Read full always shows the whole record. */
+@media (min-width: 1181px) and (min-height: 760px) and (max-height: 919px) {
+  .layout {
+    gap: var(--tk-space-3);
+    padding-block: var(--tk-space-3);
+  }
+  .tray :global([data-part='eyebrow']) { display: none; }
+  .tray :global([data-part='evidence-text']) { -webkit-line-clamp: 2; }
+}
+
+/* e.g. 1280×800, 1366×768: previews hide, the customer panel drops its label. */
+@media (min-width: 1181px) and (min-height: 760px) and (max-height: 859px) {
+  .tray :global([data-part='evidence-text']) { display: none; }
+  .side :global(header) { display: none; }
+  .side > * { padding: var(--tk-space-4) var(--tk-space-5); }
+  /* The recipe card holds the full goal text, so the ticket keeps the essentials. */
+  .ticket :global([data-part='order-description']),
+  .ticket :global([data-part='recipe-hint']) { display: none; }
+}
+
 .hud { grid-area: hud; }
 .ticket { grid-area: ticket; display: grid; }
-.stage { grid-area: stage; display: grid; min-width: 0; min-height: 24rem; }
+.stage { grid-area: stage; display: grid; min-width: 0; }
 .side {
   position: relative;
   grid-area: side;

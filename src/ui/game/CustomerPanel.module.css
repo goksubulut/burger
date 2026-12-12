@@ -47,3 +47,9 @@
   border-radius: 50%;
   background: var(--tk-plum);
 }
+
+/* Short laptops: a smaller stage so the customer is never cropped by the panel. */
+@media (min-width: 1181px) and (min-height: 760px) and (max-height: 919px) {
+  .stage { min-height: 3.5rem; }
+  .figure { gap: var(--tk-space-2); }
+}

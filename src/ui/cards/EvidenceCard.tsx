@@ -33,6 +33,7 @@ export function EvidenceCard({
 }: EvidenceCardProps) {
   const art = ingredients[card.ingredient as IngredientName]
   const interactive = Boolean(onSelect)
+  const showInspect = Boolean(onInspect) && variant !== 'full'
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
@@ -62,8 +63,8 @@ export function EvidenceCard({
           <p className={styles.type}>{card.documentType}</p>
         </div>
       </div>
-      <p className={styles.text}>{card.text}</p>
-      {(placedIn || (onInspect && variant !== 'full')) && (
+      <p className={styles.text} data-part="evidence-text">{card.text}</p>
+      {(placedIn || showInspect) && (
         <div className={styles.footer}>
           {placedIn ? (
             <p className={styles.placed}>
@@ -73,23 +74,42 @@ export function EvidenceCard({
           ) : (
             <span />
           )}
-          {onInspect && variant !== 'full' && (
-            <button
-              type="button"
-              className={styles.inspect}
-              aria-label={`Read full record ${card.id}`}
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={(e) => {
-                e.stopPropagation()
-                onInspect(card)
-              }}
-              onKeyDown={(e) => e.stopPropagation()}
-            >
-              Read full
-            </button>
-          )}
+          {/* An interactive card is itself a button, so its Read full control lives outside it
+              (see InspectButton); here we only keep the room for it. */}
+          {showInspect &&
+            (interactive ? (
+              <span className={styles.inspectSpace} aria-hidden="true" />
+            ) : (
+              <InspectButton card={card} onInspect={onInspect!} inline />
+            ))}
         </div>
       )}
     </CardFrame>
+  )
+}
+
+export interface InspectButtonProps {
+  card: EvidenceCardData
+  onInspect: (card: EvidenceCardData) => void
+  /** Inline sits in the card footer; otherwise it overlays the footer of a sibling card. */
+  inline?: boolean
+}
+
+/** Opens the full record without selecting or dragging the card. */
+export function InspectButton({ card, onInspect, inline }: InspectButtonProps) {
+  return (
+    <button
+      type="button"
+      className={[styles.inspect, !inline && styles.inspectOverlay].filter(Boolean).join(' ')}
+      aria-label={`Read full record ${card.id}`}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation()
+        onInspect(card)
+      }}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      Read full
+    </button>
   )
 }

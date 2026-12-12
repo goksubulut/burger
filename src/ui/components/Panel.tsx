@@ -36,7 +36,7 @@ export function Panel({
       {hasHeader && (
         <header className={styles.header}>
           <div className={styles.heading}>
-            {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
+            {eyebrow && <p className={styles.eyebrow} data-part="eyebrow">{eyebrow}</p>}
             {title && <h2 className={styles.title}>{title}</h2>}
           </div>
           {aside && <div className={styles.aside}>{aside}</div>}

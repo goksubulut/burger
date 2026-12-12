@@ -9,7 +9,7 @@
   --tk-paper: #fffcf6;
   --tk-panel: #fbf1e1;
   --tk-panel-strong: #f5e4c9;
-  --tk-scrim: rgb(43 24 14 / 0.42);
+  --tk-scrim: rgb(43 24 14 / 0.56);
 
   /* Ink */
   --tk-ink: #3a2318;
@@ -38,6 +38,7 @@
   --tk-plum-soft: #ebe4f5;
   --tk-blue: #3d73a8;
   --tk-blue-soft: #e0ebf6;
+  --tk-blue-ink: #335f8c; /* AA text on blue-soft */
   --tk-brown: #8a5a3c;
   --tk-brown-soft: #f1e2d5;
 

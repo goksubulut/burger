@@ -37,7 +37,7 @@ export function OrderTicket({ order, onOpenRecipe }: OrderTicketProps) {
         <Icon name="recipe" size="lg" />
         <span>
           <strong>Recipe card</strong>
-          <span className={styles.recipeHint}>Review the goal and key concepts</span>
+          <span className={styles.recipeHint} data-part="recipe-hint">Review the goal and key concepts</span>
         </span>
         <span aria-hidden="true" className={styles.chevron}>
           ›

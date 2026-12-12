@@ -64,10 +64,12 @@ function buildChecklist(state: GameState, recipeSeen: boolean): ChecklistItem[] 
 
 export interface GameScreenProps {
   onOpenSettings?: () => void
+  /** Optional coaching line shown under the current checklist step. */
+  coachTip?: { text: string; onDismiss?: () => void }
 }
 
 /** Main game screen. Reads everything from the engine; holds only view state. */
-export function GameScreen({ onOpenSettings }: GameScreenProps = {}) {
+export function GameScreen({ onOpenSettings, coachTip }: GameScreenProps = {}) {
   const engine = useGameEngine()
   const state = useGameState()
   const [recipeOpen, setRecipeOpen] = useState(false)
@@ -195,6 +197,7 @@ export function GameScreen({ onOpenSettings }: GameScreenProps = {}) {
               }}
               onShowHint={() => setHintOpenFor(order.orderId)}
               checklist={buildChecklist(state, recipeSeen)}
+              tip={coachTip}
               action={
                 phase === 'classify' ? (
                   <>
