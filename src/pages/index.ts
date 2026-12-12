@@ -2,4 +2,14 @@ export { CompanyDossierPage, type CompanyDossierPageProps } from './CompanyDossi
 export { HowToPlayPage, type HowToPlayPageProps } from './HowToPlayPage'
 export { MainMenuPage, type MainMenuPageProps } from './MainMenuPage'
 export { PageShell, type PageShellProps } from './PageShell'
+export { AssessmentPage, type AssessmentPageProps } from './assessment/AssessmentPage'
+export {
+  getQuestionsForKind,
+  gradeAssessment,
+  POST_TEST_QUESTIONS,
+  PRE_TEST_QUESTIONS,
+  type AssessmentOption,
+  type AssessmentQuestion,
+  type GradedAssessment,
+} from './assessment/questions'
 export { companyDossier, type CompanyDossierContent } from './content/companyDossier'
