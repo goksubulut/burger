@@ -3,10 +3,13 @@ import { Icon } from '../components'
 import type { Classification, EvidenceCardData, Option } from '../../types/game'
 import { zoneId } from './classify/ids'
 import { ZoneChip } from './classify/ZoneChip'
+import { Burger } from './burger/Burger'
 import { zones, type ZoneInfo } from './zones'
 import styles from './CookingStation.module.css'
 
 export interface CookingStationProps {
+  /** Changes when a new order starts: the burger is served and a fresh plate arrives. */
+  orderKey: string
   /** Cards the player placed, by zone, in tray order. */
   placed: Record<Classification, EvidenceCardData[]>
   missingInfo: Partial<Record<string, string>>
@@ -30,6 +33,7 @@ export function CookingStation(props: CookingStationProps) {
 }
 
 function DropZone({
+  orderKey,
   zone: z,
   shortcut,
   placed,
@@ -43,6 +47,7 @@ function DropZone({
   const { setNodeRef, isOver, active } = useDroppable({ id: zoneId(z.id) })
   const cards = placed[z.id]
   const filled = cards.length > 0
+  const isBurger = z.id === 'burger'
   return (
     <section
       ref={setNodeRef}
@@ -50,8 +55,14 @@ function DropZone({
       data-over={isOver || undefined}
       data-armed={Boolean(selectedCard || active) || undefined}
       data-filled={filled || undefined}
+      data-burger={isBurger || undefined}
       aria-label={`${z.action}: ${z.title}`}
     >
+      {isBurger && (
+        <div className={styles.burgerStage} onClick={() => selectedCard && onPlaceSelected(z.id)}>
+          <Burger layers={cards} open={isOver} resetKey={orderKey} />
+        </div>
+      )}
       <button
         type="button"
         className={styles.target}
@@ -60,9 +71,11 @@ function DropZone({
         aria-label={selectedCard ? `${z.action}: place ${selectedCard.title} here (key ${shortcut})` : `${z.action}`}
         aria-keyshortcuts={String(shortcut)}
       >
-        <span className={styles.art}>
-          <Icon name={z.icon} size={filled ? 26 : 60} />
-        </span>
+        {!isBurger && (
+          <span className={styles.art}>
+            <Icon name={z.icon} size={filled ? 26 : 60} />
+          </span>
+        )}
         <span className={styles.copy}>
           <span className={styles.action}>{z.action}</span>
           <span className={styles.title}>{z.title}</span>
@@ -72,11 +85,12 @@ function DropZone({
       </button>
 
       {filled && (
-        <ul className={styles.chips} aria-label={`Cards in ${z.action}`}>
+        <ul className={isBurger ? styles.pills : styles.chips} aria-label={`Cards in ${z.action}`}>
           {cards.map((c) => (
             <ZoneChip
               key={c.id}
               card={c}
+              compact={isBurger}
               needsMissingInfo={z.id === 'grill'}
               missingInfo={missingInfoOptions.find((o) => o.id === missingInfo[c.id])}
               onEditMissingInfo={() => onEditMissingInfo(c.id)}

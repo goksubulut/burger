@@ -1,0 +1,105 @@
+.frame {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.burger {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--w);
+  padding-top: calc(var(--w) * 0.3);
+  padding-bottom: calc(var(--w) * 0.06);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--w);
+}
+
+.slot img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, -50%);
+  user-select: none;
+  filter: drop-shadow(0 2px 1px rgb(58 35 24 / 0.12));
+}
+
+.lid {
+  position: relative;
+  z-index: 30;
+  transform-origin: 70% 90%;
+}
+
+.lid .slot img {
+  transform: translate(-50%, -38%);
+}
+
+.layer {
+  position: relative;
+  transform-origin: 50% 100%;
+}
+
+/* Later (upper) layers sit on top of earlier ones */
+.stack > .layer:nth-child(1) { z-index: 20; }
+.stack > .layer:nth-child(2) { z-index: 19; }
+.stack > .layer:nth-child(3) { z-index: 18; }
+.stack > .layer:nth-child(4) { z-index: 17; }
+.stack > .layer:nth-child(5) { z-index: 16; }
+.stack > .layer:nth-child(6) { z-index: 15; }
+.stack > .layer:nth-child(7) { z-index: 14; }
+.stack > .layer:nth-child(8) { z-index: 13; }
+
+.base {
+  position: relative;
+  z-index: 1;
+}
+
+.base .slot img {
+  transform: translate(-50%, -56%);
+}
+
+.shadow {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 0;
+  width: calc(var(--w) * 1.05);
+  height: calc(var(--w) * 0.12);
+  margin-left: calc(var(--w) * -0.525);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(58 35 24 / 0.9), transparent);
+  filter: blur(2px);
+}
+
+.crumbs {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 40;
+  width: 0;
+  height: 0;
+}
+
+.crumb {
+  position: absolute;
+  border-radius: 50%;
+  box-shadow: inset 0 -1px 0 rgb(58 35 24 / 0.15);
+}

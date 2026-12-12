@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react'
 import { useMemo } from 'react'
 import { GameScreen } from './ui/game'
 import { GameEngineContext } from './ui/hooks/useGameEngine'
@@ -12,9 +13,11 @@ function App() {
   const engine = useMemo(() => createMockEngine(), [])
   if (new URLSearchParams(window.location.search).has('ui-kit')) return <UiPreview />
   return (
-    <GameEngineContext.Provider value={engine}>
-      <GameScreen />
-    </GameEngineContext.Provider>
+    <MotionConfig reducedMotion="user">
+      <GameEngineContext.Provider value={engine}>
+        <GameScreen />
+      </GameEngineContext.Provider>
+    </MotionConfig>
   )
 }
 

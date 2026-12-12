@@ -111,6 +111,7 @@ export function GameScreen() {
             <PhaseStage phase={phase}>
               {phase === 'classify' ? (
                 <CookingStation
+                orderKey={order.orderId}
                   placed={placedByZone(state)}
                   missingInfo={state.decision.missingInfo}
                   missingInfoOptions={order.missingInfoOptions}

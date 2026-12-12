@@ -196,3 +196,28 @@
   font-weight: var(--tk-weight-regular);
   color: var(--tk-ink-soft);
 }
+
+/* Burger zone: the burger is the illustration */
+.burgerStage {
+  flex: 1;
+  min-height: 6rem;
+  margin: calc(var(--tk-space-2) * -1) calc(var(--tk-space-2) * -1) 0;
+}
+
+.zone[data-burger] .target {
+  flex: none;
+}
+
+.zone[data-burger][data-filled] .target {
+  order: -1;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--tk-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

@@ -147,3 +147,22 @@
 @keyframes land {
   from { opacity: 0; transform: translateY(-6px) scale(0.97); }
 }
+
+.pill {
+  display: inline-flex;
+  gap: var(--tk-space-1);
+  padding: 2px 2px 2px var(--tk-space-2);
+  border-radius: var(--tk-radius-pill);
+  border-left-width: 1px;
+  box-shadow: none;
+}
+
+.pill .chipText {
+  flex: none;
+}
+
+.pill .return {
+  width: 1.375rem;
+  height: 1.375rem;
+  font-size: var(--tk-text-md);
+}
