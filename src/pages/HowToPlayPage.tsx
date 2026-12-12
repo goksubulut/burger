@@ -1,5 +1,7 @@
+import { motion } from 'motion/react'
+import { useState } from 'react'
 import { characters } from '../ui/assets'
-import { Badge, Button, Icon, Panel } from '../ui/components'
+import { Badge, Button, Icon, Panel, StepProgress } from '../ui/components'
 import { PageShell } from './PageShell'
 import styles from './HowToPlayPage.module.css'
 
@@ -10,33 +12,15 @@ export interface HowToPlayPageProps {
   proceedLabel?: string
 }
 
-const ORDER_STEPS = [
-  {
-    num: '01',
-    title: 'Open Order & Recipe',
-    body: 'Read the target TMMi Level 2 goal and open the Recipe Card anytime for a short reminder of key concepts.',
-  },
-  {
-    num: '02',
-    title: 'Sort Every Evidence Card',
-    body: 'Place each company record into Add to Burger, Back to Grill (and pick what is missing), or Discard.',
-  },
-  {
-    num: '03',
-    title: 'Rate Goal Achievement',
-    body: 'Based on the evidence you sorted, judge whether the goal is Not, Partially, Largely, or Fully Achieved.',
-  },
-  {
-    num: '04',
-    title: 'Answer the Customer',
-    body: 'The company representative raises a common misconception. Pick the strongest record and reasoning to defend your call.',
-  },
-  {
-    num: '05',
-    title: 'Review Expert Feedback',
-    body: 'Inspect expert rationale and TMMi v2.0 references for every card, rating, and objection before moving to the next order.',
-  },
-]
+const STEP_LABELS = [
+  '1. Order & Recipe',
+  '2. Sort Evidence',
+  '3. Rate the Goal',
+  '4. Answer Customer',
+  '5. Hints & Score',
+] as const
+
+const ease = [0.22, 1, 0.36, 1] as const
 
 export function HowToPlayPage({
   onBack,
@@ -44,10 +28,14 @@ export function HowToPlayPage({
   onProceed,
   proceedLabel = 'Continue to Session',
 }: HowToPlayPageProps) {
+  const [step, setStep] = useState(0)
+  const isFirst = step === 0
+  const isLast = step === STEP_LABELS.length - 1
+
   return (
     <PageShell
       width="default"
-      meta={<Badge tone="info">How to Play</Badge>}
+      meta={<Badge tone="info">How to Play · Step {step + 1} of 5</Badge>}
       actions={
         <Button
           variant="ghost"
@@ -60,140 +48,267 @@ export function HowToPlayPage({
       }
       onGoHome={onBack}
     >
-      <Panel tone="red" padding="lg">
-        <div className={styles.intro}>
-          <div className={styles.introCopy}>
+      <Panel tone="red" padding="md">
+        <div className={styles.topCard}>
+          <div className={styles.headerRow}>
             <h1 className={styles.title}>How Each Order Works</h1>
-            <p className={styles.lead}>
-              You will complete 6 orders covering TMMi Level 2 (20 evidence cards total), bracketed
-              by an 8-question pre-test and post-test. There is no forced countdown timer—focus on
-              evidence-based reasoning.
-            </p>
+            <StepProgress current={step + 1} total={STEP_LABELS.length} label="Tutorial step" />
           </div>
-          <img src={characters.chef_thoughtful} alt="" className={styles.chef} />
+
+          <ol className={styles.stepTabs} aria-label="Walkthrough steps">
+            {STEP_LABELS.map((label, idx) => (
+              <li key={label}>
+                <button
+                  type="button"
+                  className={styles.stepTab}
+                  data-active={idx === step ? 'true' : undefined}
+                  data-done={idx < step ? 'true' : undefined}
+                  aria-current={idx === step ? 'step' : undefined}
+                  onClick={() => setStep(idx)}
+                >
+                  {label}
+                </button>
+              </li>
+            ))}
+          </ol>
         </div>
       </Panel>
 
-      <Panel eyebrow="5-step loop" title="Order Workflow" tone="plum">
-        <ol className={styles.steps}>
-          {ORDER_STEPS.map((step) => (
-            <li key={step.num} className={styles.step}>
-              <span className={styles.stepNum}>{step.num}</span>
-              <p className={styles.stepTitle}>{step.title}</p>
-              <p className={styles.stepBody}>{step.body}</p>
-            </li>
-          ))}
-        </ol>
-      </Panel>
-
-      <Panel eyebrow="Evidence sorting" title="Three Classification Zones" tone="green">
-        <div className={styles.zones}>
-          <article className={`${styles.zoneCard} ${styles.zoneBurger}`}>
-            <div className={styles.zoneHead}>
-              <Icon name="burger" size="md" />
-              <div>
-                <p className={styles.zoneTitle}>Add to Burger</p>
-                <p className={styles.zoneSub}>Supporting</p>
-              </div>
-            </div>
-            <p className={styles.zoneDesc}>
-              Directly relevant to the target goal and genuinely demonstrates the practice is in
-              place.
-            </p>
-          </article>
-
-          <article className={`${styles.zoneCard} ${styles.zoneGrill}`}>
-            <div className={styles.zoneHead}>
-              <Icon name="grill" size="md" />
-              <div>
-                <p className={styles.zoneTitle}>Back to Grill</p>
-                <p className={styles.zoneSub}>Insufficient</p>
-              </div>
-            </div>
-            <p className={styles.zoneDesc}>
-              Related to the goal, but incomplete on its own. You will also choose what key
-              information is missing.
-            </p>
-          </article>
-
-          <article className={`${styles.zoneCard} ${styles.zoneTrash}`}>
-            <div className={styles.zoneHead}>
-              <Icon name="trash" size="md" />
-              <div>
-                <p className={styles.zoneTitle}>Discard</p>
-                <p className={styles.zoneSub}>Irrelevant</p>
-              </div>
-            </div>
-            <p className={styles.zoneDesc}>
-              Does not provide meaningful evidence for this specific TMMi goal.
-            </p>
-          </article>
-        </div>
-      </Panel>
-
-      <div className={styles.twoCol}>
-        <Panel eyebrow="Special card & scoring" title="Chef’s Choice & Points" tone="mustard">
-          <ul className={styles.list}>
-            <li>
-              <strong>Chef’s Choice (3 hints total):</strong> Gives a guiding question or points to
-              the relevant recipe concept—never reveals the answer directly.
-            </li>
-            <li>
-              <strong>Game score (32 points):</strong> 20 evidence cards (grill cards also require
-              the right missing-info pick) + 6 goal ratings + 6 customer defenses.
-            </li>
-            <li>
-              <strong>Pre-test &amp; Post-test:</strong> Scored separately (8 questions each) so you
-              can see your learning gain on the final Results screen.
-            </li>
-          </ul>
-        </Panel>
-
-        <Panel eyebrow="Controls" title="Drag, Click, or Keyboard" tone="neutral">
-          <ul className={styles.list}>
-            <li>
-              <strong>Drag &amp; drop:</strong> Drag any card from the tray directly onto Burger,
-              Grill, or Discard.
-            </li>
-            <li>
-              <strong>Click / tap:</strong> Select a card in the tray, then click the target zone.
-              Click a placed chip’s return button to undo.
-            </li>
-            <li>
-              <strong>Keyboard shortcuts:</strong> While a card is selected, press{' '}
-              <kbd className={styles.kbd}>1</kbd> (Burger), <kbd className={styles.kbd}>2</kbd>{' '}
-              (Grill), <kbd className={styles.kbd}>3</kbd> (Discard), or{' '}
-              <kbd className={styles.kbd}>Esc</kbd> to deselect.
-            </li>
-          </ul>
-        </Panel>
-      </div>
-
-      <footer className={styles.footer}>
-        <Button
-          variant="secondary"
-          leadingIcon={<Icon name="back" size="sm" />}
-          onClick={onBack}
+      <Panel
+        eyebrow={`Step 0${step + 1} / 05`}
+        tone={step === 1 ? 'green' : step === 2 ? 'plum' : step === 4 ? 'mustard' : 'neutral'}
+        padding="lg"
+      >
+        <motion.div
+          key={step}
+          className={styles.stage}
+          initial={{ opacity: 0, x: 14 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.22, ease }}
         >
-          Back to Menu
-        </Button>
-        <div className={styles.footerRight}>
-          {onOpenDossier && (
-            <Button
-              variant="secondary"
-              leadingIcon={<Icon name="recipe" size="sm" />}
-              onClick={onOpenDossier}
-            >
-              Read Company Dossier
-            </Button>
-          )}
-          {onProceed && (
-            <Button leadingIcon={<Icon name="play" size="sm" />} onClick={onProceed}>
-              {proceedLabel}
-            </Button>
-          )}
-        </div>
-      </footer>
+            {step === 0 && (
+              <>
+                <div className={styles.stageCopy}>
+                  <h2 className={styles.stepHeading}>Read the Order &amp; Open the Recipe</h2>
+                  <p className={styles.stepLead}>
+                    Every order focuses on one TMMi Level 2 goal with 3–4 real-world style company
+                    records to inspect.
+                  </p>
+                  <div className={styles.miniCards}>
+                    <div className={styles.miniCard}>
+                      <Icon name="order" size="md" />
+                      <div>
+                        <p className={styles.miniTitle}>Order Ticket</p>
+                        <p className={styles.miniText}>Shows the unit (K1–K3) and target goal.</p>
+                      </div>
+                    </div>
+                    <div className={styles.miniCard}>
+                      <Icon name="recipe" size="md" />
+                      <div>
+                        <p className={styles.miniTitle}>Recipe Card</p>
+                        <p className={styles.miniText}>Open anytime for key TMMi concepts.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className={styles.characterBox}>
+                  <img src={characters.chef_curious} alt="Chef checking the recipe" className={styles.characterImg} />
+                  <p className={styles.bubble}>“Always peek at the Recipe Card before sorting!”</p>
+                </div>
+              </>
+            )}
+
+            {step === 1 && (
+              <>
+                <div className={styles.stageCopy}>
+                  <h2 className={styles.stepHeading}>Sort Every Evidence Card</h2>
+                  <p className={styles.stepLead}>
+                    Place each record into one of three kitchen stations:
+                  </p>
+                  <div className={styles.zones}>
+                    <article className={`${styles.zoneCard} ${styles.zoneBurger}`}>
+                      <div className={styles.zoneHead}>
+                        <Icon name="burger" size="sm" />
+                        <div>
+                          <p className={styles.zoneTitle}>Add to Burger</p>
+                          <p className={styles.zoneSub}>Supporting</p>
+                        </div>
+                      </div>
+                      <p className={styles.zoneDesc}>Directly proves the goal is practiced.</p>
+                    </article>
+
+                    <article className={`${styles.zoneCard} ${styles.zoneGrill}`}>
+                      <div className={styles.zoneHead}>
+                        <Icon name="grill" size="sm" />
+                        <div>
+                          <p className={styles.zoneTitle}>Back to Grill</p>
+                          <p className={styles.zoneSub}>Insufficient</p>
+                        </div>
+                      </div>
+                      <p className={styles.zoneDesc}>Related, but incomplete—pick what’s missing.</p>
+                    </article>
+
+                    <article className={`${styles.zoneCard} ${styles.zoneTrash}`}>
+                      <div className={styles.zoneHead}>
+                        <Icon name="trash" size="sm" />
+                        <div>
+                          <p className={styles.zoneTitle}>Discard</p>
+                          <p className={styles.zoneSub}>Irrelevant</p>
+                        </div>
+                      </div>
+                      <p className={styles.zoneDesc}>No meaningful evidence for this goal.</p>
+                    </article>
+                  </div>
+                  <div className={styles.controlsStrip}>
+                    <strong>Controls:</strong> Drag &amp; drop, tap card → tap station, or use keys{' '}
+                    <kbd className={styles.kbd}>1</kbd> <kbd className={styles.kbd}>2</kbd>{' '}
+                    <kbd className={styles.kbd}>3</kbd> (<kbd className={styles.kbd}>Esc</kbd> to
+                    clear).
+                  </div>
+                </div>
+                <div className={styles.characterBox}>
+                  <img src={characters.chef_happy} alt="Chef sorting ingredients" className={styles.characterImg} />
+                  <p className={styles.bubble}>“Changed your mind? Click a chip’s return button to undo.”</p>
+                </div>
+              </>
+            )}
+
+            {step === 2 && (
+              <>
+                <div className={styles.stageCopy}>
+                  <h2 className={styles.stepHeading}>Rate Goal Achievement</h2>
+                  <p className={styles.stepLead}>
+                    Look at the balance of supporting vs. missing evidence, then choose one rating:
+                  </p>
+                  <ul className={styles.scale}>
+                    <li className={styles.scaleItem}>
+                      <span className={styles.scaleName}>Not Achieved</span>
+                      <span className={styles.scaleHint}>Little or no valid supporting evidence.</span>
+                    </li>
+                    <li className={styles.scaleItem}>
+                      <span className={styles.scaleName}>Partially Achieved</span>
+                      <span className={styles.scaleHint}>Some evidence, with notable gaps.</span>
+                    </li>
+                    <li className={styles.scaleItem}>
+                      <span className={styles.scaleName}>Largely Achieved</span>
+                      <span className={styles.scaleHint}>Strong evidence, only minor weaknesses.</span>
+                    </li>
+                    <li className={styles.scaleItem}>
+                      <span className={styles.scaleName}>Fully Achieved</span>
+                      <span className={styles.scaleHint}>Complete, consistent supporting evidence.</span>
+                    </li>
+                  </ul>
+                </div>
+                <div className={styles.characterBox}>
+                  <img src={characters.chef_thoughtful} alt="Chef evaluating goal rating" className={styles.characterImg} />
+                  <p className={styles.bubble}>“Judge from the records in front of you, not assumptions.”</p>
+                </div>
+              </>
+            )}
+
+            {step === 3 && (
+              <>
+                <div className={styles.stageCopy}>
+                  <h2 className={styles.stepHeading}>Answer the Customer’s Objection</h2>
+                  <p className={styles.stepLead}>
+                    The company representative challenges your verdict with a common testing
+                    misconception. Defend your decision in two clicks:
+                  </p>
+                  <div className={styles.miniCards}>
+                    <div className={styles.miniCard}>
+                      <Icon name="evidence" size="md" />
+                      <div>
+                        <p className={styles.miniTitle}>1. Pick the Best Record</p>
+                        <p className={styles.miniText}>Point to the concrete evidence card.</p>
+                      </div>
+                    </div>
+                    <div className={styles.miniCard}>
+                      <Icon name="dialogue" size="md" />
+                      <div>
+                        <p className={styles.miniTitle}>2. Pick Your Reasoning</p>
+                        <p className={styles.miniText}>Explain why it counters the claim.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className={styles.characterBox}>
+                  <img src={characters.customer_skeptical} alt="Skeptical company representative" className={styles.characterImg} />
+                  <p className={styles.bubble}>“Are you sure? We already ran tests before release!”</p>
+                </div>
+              </>
+            )}
+
+            {step === 4 && (
+              <>
+                <div className={styles.stageCopy}>
+                  <h2 className={styles.stepHeading}>Chef’s Choice Hints &amp; Scoring</h2>
+                  <p className={styles.stepLead}>
+                    Stuck on a tricky record? Use <strong>Chef’s Choice</strong> (3 hints per
+                    session) for a guiding question without spoiling the answer. After each order,
+                    inspect expert feedback with TMMi v2.0 references.
+                  </p>
+                  <div className={styles.scoreChips}>
+                    <div className={styles.scoreChip}>
+                      <span className={styles.scoreNum}>20 pts</span>
+                      <span className={styles.scoreLabel}>Evidence cards</span>
+                    </div>
+                    <div className={styles.scoreChip}>
+                      <span className={styles.scoreNum}>6 pts</span>
+                      <span className={styles.scoreLabel}>Goal ratings</span>
+                    </div>
+                    <div className={styles.scoreChip}>
+                      <span className={styles.scoreNum}>6 pts</span>
+                      <span className={styles.scoreLabel}>Customer defenses</span>
+                    </div>
+                  </div>
+                </div>
+                <div className={styles.characterBox}>
+                  <img src={characters.chef_excited} alt="Chef ready to start" className={styles.characterImg} />
+                  <p className={styles.bubble}>“32 game points total—plus Pre &amp; Post tests to track your growth!”</p>
+                </div>
+              </>
+            )}
+        </motion.div>
+
+        <footer className={styles.footer}>
+          <Button
+            variant="secondary"
+            disabled={isFirst}
+            leadingIcon={<Icon name="back" size="sm" />}
+            onClick={() => setStep((s) => Math.max(0, s - 1))}
+          >
+            Previous Step
+          </Button>
+
+          <div className={styles.footerRight}>
+            {onOpenDossier && (
+              <Button
+                variant="ghost"
+                leadingIcon={<Icon name="recipe" size="sm" />}
+                onClick={onOpenDossier}
+              >
+                Read Company Dossier
+              </Button>
+            )}
+            {!isLast ? (
+              <Button
+                trailingIcon={<Icon name="next" size="sm" />}
+                onClick={() => setStep((s) => Math.min(STEP_LABELS.length - 1, s + 1))}
+              >
+                Next Step
+              </Button>
+            ) : onProceed ? (
+              <Button leadingIcon={<Icon name="play" size="sm" />} onClick={onProceed}>
+                {proceedLabel}
+              </Button>
+            ) : (
+              <Button leadingIcon={<Icon name="home" size="sm" />} onClick={onBack}>
+                Back to Menu
+              </Button>
+            )}
+          </div>
+        </footer>
+      </Panel>
     </PageShell>
   )
 }
