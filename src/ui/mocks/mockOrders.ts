@@ -37,7 +37,7 @@ const missingInfoOptions = [
 function mockOrder(n: number, unit: 'K1' | 'K2' | 'K3', evidenceCount: 3 | 4): OrderContent {
   const ids = Array.from({ length: evidenceCount }, (_, i) => `E${n}${i + 1}`)
   const classes = (['burger', 'grill', 'trash', 'burger'] as const).slice(0, evidenceCount)
-  const ingredients = ['patty', 'lettuce', 'tomato', 'cheese']
+  const ingredients = ['patty', 'cheese', 'tomato', 'lettuce']
   return {
     orderId: `mock-${n}`,
     unit,

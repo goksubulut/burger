@@ -1,0 +1,108 @@
+.screen {
+  position: relative;
+  min-height: 100dvh;
+  isolation: isolate;
+}
+
+.screen::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: var(--bg-image) center 35% / cover no-repeat;
+  filter: blur(6px) saturate(0.9);
+  transform: scale(1.04);
+}
+
+.screen::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgb(255 247 234 / 0.55) 0%, rgb(255 247 234 / 0.78) 55%, rgb(255 247 234 / 0.9) 100%);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr) minmax(15rem, 19rem);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'hud hud hud'
+    'ticket stage side'
+    'tray tray side';
+  gap: var(--tk-space-5);
+  max-width: var(--tk-content-max);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--tk-space-4) var(--tk-space-6) var(--tk-space-5);
+}
+
+/* Desktop: the whole kitchen fits on one screen */
+@media (min-width: 1181px) and (min-height: 760px) {
+  .layout {
+    height: 100dvh;
+    gap: var(--tk-space-4);
+  }
+}
+
+.hud { grid-area: hud; }
+.ticket { grid-area: ticket; display: grid; }
+.stage { grid-area: stage; display: grid; min-width: 0; }
+.side {
+  grid-area: side;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: inherit;
+  min-height: 0;
+}
+.tray { grid-area: tray; min-width: 0; }
+
+.ticket > *,
+.stage > *,
+.side > * {
+  min-height: 0;
+  overflow: auto;
+}
+
+.actionHint {
+  color: var(--tk-ink-muted);
+  font-size: var(--tk-text-xs);
+  text-align: center;
+}
+
+.upcoming {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--tk-space-4);
+  flex: 1;
+  min-height: 14rem;
+  border: 1.5px dashed var(--tk-line-strong);
+  border-radius: var(--tk-radius-lg);
+  color: var(--tk-ink-muted);
+  text-align: center;
+}
+
+/* Laptop: customer moves under the ticket */
+@media (max-width: 1180px) {
+  .layout {
+    grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr);
+    grid-template-areas:
+      'hud hud'
+      'ticket stage'
+      'side stage'
+      'tray tray';
+    grid-template-rows: auto auto auto auto;
+  }
+}
+
+/* Tablet / small screens: single column */
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'hud' 'ticket' 'stage' 'tray' 'side';
+    grid-template-rows: none;
+    padding: var(--tk-space-3);
+  }
+}

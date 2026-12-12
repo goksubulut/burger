@@ -1,0 +1,73 @@
+.facts {
+  display: grid;
+  gap: var(--tk-space-4);
+  margin: 0;
+}
+
+.facts dt {
+  margin-bottom: 2px;
+  color: var(--tk-red);
+  font-size: var(--tk-text-xs);
+  font-weight: var(--tk-weight-bold);
+  letter-spacing: var(--tk-tracking-caps);
+  text-transform: uppercase;
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--tk-ink);
+}
+
+.goal {
+  padding: var(--tk-space-3) var(--tk-space-4);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-panel);
+}
+
+.description {
+  color: var(--tk-ink-soft);
+  font-size: var(--tk-text-sm);
+}
+
+.recipe {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-3);
+  width: 100%;
+  margin-top: auto;
+  padding: var(--tk-space-3) var(--tk-space-4);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-green-soft);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--tk-duration-base) var(--tk-ease-out),
+    transform var(--tk-duration-fast) var(--tk-ease-out);
+}
+
+.recipe:hover {
+  background: color-mix(in srgb, var(--tk-green-soft) 70%, var(--tk-green) 12%);
+}
+
+.recipe:active {
+  transform: scale(0.99);
+}
+
+.recipe strong {
+  display: block;
+  color: var(--tk-green-deep);
+  font-family: var(--tk-font-display);
+  font-weight: var(--tk-weight-semibold);
+}
+
+.recipeHint {
+  color: var(--tk-ink-soft);
+  font-size: var(--tk-text-xs);
+}
+
+.chevron {
+  margin-left: auto;
+  color: var(--tk-green-deep);
+  font-size: var(--tk-text-xl);
+}

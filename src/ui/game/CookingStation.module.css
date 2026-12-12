@@ -1,0 +1,92 @@
+.station {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(11rem, 22rem);
+  align-content: center;
+  gap: var(--tk-space-4);
+  min-height: 0;
+}
+
+.zone {
+  --_tone: var(--tk-ink-soft);
+  --_soft: var(--tk-panel);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tk-space-3);
+    padding: var(--tk-space-6) var(--tk-space-4);
+  border: 1.5px dashed color-mix(in srgb, var(--_tone) 45%, transparent);
+  border-radius: var(--tk-radius-lg);
+  background:
+    radial-gradient(80% 60% at 50% 30%, color-mix(in srgb, var(--_soft) 90%, white) 0%, transparent 70%),
+    color-mix(in srgb, var(--_soft) 55%, var(--tk-paper));
+  text-align: center;
+  transition:
+    border-color var(--tk-duration-base) var(--tk-ease-out),
+    background-color var(--tk-duration-base) var(--tk-ease-out),
+    transform var(--tk-duration-base) var(--tk-ease-out);
+}
+
+.burger { --_tone: var(--tk-zone-burger); --_soft: var(--tk-green-soft); }
+.grill { --_tone: var(--tk-zone-grill); --_soft: var(--tk-mustard-soft); }
+.trash { --_tone: var(--tk-zone-trash); --_soft: var(--tk-red-soft); }
+
+.art {
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  background: var(--tk-paper);
+  box-shadow: var(--tk-shadow-sm), inset 0 0 0 1px var(--tk-line);
+}
+
+.copy {
+  display: grid;
+  gap: 2px;
+}
+
+.action {
+  color: var(--_tone);
+  font-size: var(--tk-text-lg);
+  font-weight: var(--tk-weight-semibold);
+  letter-spacing: 0.01em;
+}
+
+.title {
+  color: var(--tk-ink);
+  font-size: var(--tk-text-sm);
+  font-weight: var(--tk-weight-semibold);
+}
+
+.hint {
+  color: var(--tk-ink-soft);
+  font-size: var(--tk-text-xs);
+}
+
+.count {
+  position: absolute;
+  top: var(--tk-space-3);
+  right: var(--tk-space-3);
+  display: grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 var(--tk-space-2);
+  border-radius: var(--tk-radius-pill);
+  background: var(--_tone);
+  color: var(--tk-ink-inverse);
+  font-size: var(--tk-text-sm);
+  font-weight: var(--tk-weight-bold);
+}
+
+@media (max-width: 1180px) {
+  .station { align-content: start; flex: none; }
+}
+
+@media (max-width: 560px) {
+  .station { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+}
