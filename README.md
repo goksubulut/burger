@@ -1,5 +1,4 @@
-# Bug Burger
-
+# Test Kitchen
 TMMi Level 2 süreç alanlarını öğreten, tek kişilik web tabanlı kanıt sınıflandırma oyunu.
 
 ## Çalıştırma
