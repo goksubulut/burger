@@ -1,3 +1,4 @@
+export { ChefOnboardingModal, type ChefOnboardingModalProps } from './ChefOnboardingModal'
 export { CompanyDossierPage, type CompanyDossierPageProps } from './CompanyDossierPage'
 export { GamePage, type GamePageProps } from './GamePage'
 export { HowToPlayPage, type HowToPlayPageProps } from './HowToPlayPage'

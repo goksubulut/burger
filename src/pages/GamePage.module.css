@@ -2,6 +2,57 @@
   position: relative;
 }
 
+.coachWrap {
+  max-width: var(--tk-content-max);
+  margin: 0 auto;
+  padding: var(--tk-space-3) var(--tk-space-6) 0;
+}
+
+.coachBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-space-3);
+  padding: var(--tk-space-2) var(--tk-space-4);
+  border: 1px solid color-mix(in srgb, var(--tk-mustard-deep) 35%, transparent);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-mustard-soft);
+  color: var(--tk-ink);
+  font-size: var(--tk-text-sm);
+  box-shadow: var(--tk-shadow-sm);
+}
+
+.coachLead {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-2);
+  min-width: 0;
+}
+
+.coachText {
+  margin: 0;
+}
+
+.coachDismiss {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tk-ink-soft);
+  font-size: var(--tk-text-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.coachDismiss:hover {
+  background: rgb(58 35 24 / 0.08);
+  color: var(--tk-ink);
+}
+
 .settingsBody {
   display: flex;
   flex-direction: column;
@@ -40,4 +91,10 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--tk-space-2);
+}
+
+@media (max-width: 760px) {
+  .coachWrap {
+    padding: var(--tk-space-2) var(--tk-space-3) 0;
+  }
 }

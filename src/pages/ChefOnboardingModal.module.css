@@ -1,0 +1,230 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-space-4);
+}
+
+.progressRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-space-3);
+  flex-wrap: wrap;
+}
+
+.slide {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(8.5rem, 0.7fr);
+  align-items: center;
+  gap: var(--tk-space-4);
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-space-3);
+}
+
+.heading {
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-xl);
+  font-weight: var(--tk-weight-semibold);
+  color: var(--tk-ink);
+}
+
+.lead {
+  font-size: var(--tk-text-sm);
+  color: var(--tk-ink-soft);
+}
+
+.chefWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--tk-space-3);
+  border-radius: var(--tk-radius-lg);
+  border: 1px solid var(--tk-line);
+  background: radial-gradient(circle at 50% 45%, var(--tk-mustard-soft), var(--tk-panel));
+}
+
+.chefImg {
+  width: 7.5rem;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgb(58 35 24 / 0.14));
+}
+
+.chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tk-space-3);
+}
+
+.chipCard {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tk-space-2);
+  padding: var(--tk-space-3);
+  border-radius: var(--tk-radius-md);
+  border: 1px solid var(--tk-line);
+  background: var(--tk-panel);
+}
+
+.chipTitle {
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-sm);
+  font-weight: var(--tk-weight-semibold);
+  color: var(--tk-ink);
+}
+
+.chipText {
+  font-size: var(--tk-text-xs);
+  color: var(--tk-ink-soft);
+}
+
+.sampleCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-space-1);
+  padding: var(--tk-space-3) var(--tk-space-4);
+  border-radius: var(--tk-radius-md);
+  border: 1.5px solid var(--tk-plum);
+  background: var(--tk-paper);
+  box-shadow: var(--tk-shadow-sm);
+}
+
+.sampleEyebrow {
+  font-size: var(--tk-text-xs);
+  font-weight: var(--tk-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--tk-tracking-caps);
+  color: var(--tk-plum-deep);
+}
+
+.sampleText {
+  font-size: var(--tk-text-sm);
+  font-weight: var(--tk-weight-semibold);
+  color: var(--tk-ink);
+}
+
+.practiceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--tk-space-2);
+}
+
+.zoneBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: var(--tk-space-3) var(--tk-space-2);
+  border-radius: var(--tk-radius-md);
+  border: 1.5px solid var(--tk-line-strong);
+  background: var(--tk-paper);
+  cursor: pointer;
+  text-align: center;
+  transition:
+    border-color var(--tk-duration-fast) var(--tk-ease-out),
+    background var(--tk-duration-fast) var(--tk-ease-out),
+    transform var(--tk-duration-fast) var(--tk-ease-out);
+}
+
+.zoneBtn:hover {
+  transform: translateY(-2px);
+}
+
+.zoneBurger[data-picked='true'] {
+  border-color: var(--tk-green);
+  background: var(--tk-green-soft);
+}
+
+.zoneGrill[data-picked='true'] {
+  border-color: var(--tk-mustard-deep);
+  background: var(--tk-mustard-soft);
+}
+
+.zoneTrash[data-picked='true'] {
+  border-color: var(--tk-red);
+  background: var(--tk-red-soft);
+}
+
+.zoneTitle {
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-xs);
+  font-weight: var(--tk-weight-bold);
+  color: var(--tk-ink);
+}
+
+.zoneSub {
+  font-size: 0.7rem;
+  color: var(--tk-ink-muted);
+}
+
+.feedbackBox {
+  padding: var(--tk-space-3) var(--tk-space-4);
+  border-radius: var(--tk-radius-md);
+  border: 1px solid var(--tk-line-strong);
+  font-size: var(--tk-text-sm);
+  color: var(--tk-ink);
+}
+
+.feedbackGood {
+  border-color: var(--tk-green);
+  background: var(--tk-green-soft);
+}
+
+.feedbackTry {
+  border-color: var(--tk-mustard-deep);
+  background: var(--tk-mustard-soft);
+}
+
+.loopStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-space-2);
+}
+
+.hintNote {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tk-space-2);
+  padding: var(--tk-space-3);
+  border-radius: var(--tk-radius-md);
+  border: 1px solid var(--tk-line);
+  background: var(--tk-panel);
+  font-size: var(--tk-text-sm);
+  color: var(--tk-ink-soft);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-space-3);
+  width: 100%;
+}
+
+.footerRight {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-2);
+}
+
+@media (max-width: 640px) {
+  .slide,
+  .chips,
+  .practiceGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chefWrap {
+    order: -1;
+  }
+
+  .chefImg {
+    width: 5.5rem;
+  }
+}

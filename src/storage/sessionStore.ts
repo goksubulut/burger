@@ -96,6 +96,7 @@ export function createFreshSession(now: () => string = defaultNow): SessionData 
     resumeStage: 'menu',
     hasVisitedHowToPlay: false,
     hasVisitedDossier: false,
+    hasCompletedOnboarding: false,
     preTest: { answers: {} },
     game: {
       actions: [],
@@ -277,6 +278,12 @@ export function isValidSessionData(value: unknown): value is SessionData {
   }
   if (typeof value.hasVisitedHowToPlay !== 'boolean') return false
   if (typeof value.hasVisitedDossier !== 'boolean') return false
+  if (
+    value.hasCompletedOnboarding !== undefined &&
+    typeof value.hasCompletedOnboarding !== 'boolean'
+  ) {
+    return false
+  }
   if (!isValidAssessmentRecord(value.preTest)) return false
   if (!isValidGameProgress(value.game)) return false
   if (!isValidAssessmentRecord(value.postTest)) return false
