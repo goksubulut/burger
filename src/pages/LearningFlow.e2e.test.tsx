@@ -1,0 +1,160 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { createSessionStore, STORAGE_KEY, type StorageLike } from '../storage'
+import { mockOrders } from '../ui/mocks/mockOrders'
+import { POST_TEST_QUESTIONS, PRE_TEST_QUESTIONS } from './assessment/questions'
+import { LearningFlow } from './LearningFlow'
+
+function createMemoryStorage(): StorageLike {
+  const data = new Map<string, string>()
+  return {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => {
+      data.set(key, value)
+    },
+    removeItem: (key) => {
+      data.delete(key)
+    },
+  }
+}
+
+function answerAllQuestions(
+  questions: typeof PRE_TEST_QUESTIONS,
+  pickCorrect: boolean,
+  submitButtonPattern: RegExp,
+) {
+  questions.forEach((q, idx) => {
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Question ${idx + 1}`) }))
+    const option = pickCorrect
+      ? q.options.find((o) => o.id === q.correctOptionId)!
+      : q.options.find((o) => o.id !== q.correctOptionId)!
+    fireEvent.click(screen.getByRole('radio', { name: option.label }))
+  })
+  fireEvent.click(screen.getByRole('button', { name: submitButtonPattern }))
+}
+
+function completeCurrentOrderUi(orderIndex: number) {
+  const order = mockOrders[orderIndex]
+  const zone = (name: RegExp) => screen.getByRole('region', { name })
+
+  // Classify every evidence card in the current order
+  order.evidence.forEach((ev, idx) => {
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Evidence .*${ev.title}`) }))
+    if (idx === 1) {
+      fireEvent.click(within(zone(/Back to Grill/)).getByRole('button', { name: /place .* here/ }))
+      const dialog = screen.getByRole('dialog', { name: 'What is missing?' })
+      fireEvent.click(within(dialog).getByLabelText(order.missingInfoOptions[1].label))
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    } else if (idx === 2) {
+      fireEvent.click(within(zone(/Discard/)).getByRole('button', { name: /place .* here/ }))
+    } else {
+      fireEvent.click(within(zone(/Add to Burger/)).getByRole('button', { name: /place .* here/ }))
+    }
+  })
+
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm Classification' }))
+
+  // Rate goal
+  fireEvent.click(screen.getByRole('radio', { name: /Partially Achieved/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm Rating' }))
+
+  // Defend against customer objection
+  const firstEvidence = order.evidence[0]
+  fireEvent.click(
+    screen.getByRole('radio', { name: `${firstEvidence.id} ${firstEvidence.title}` }),
+  )
+  fireEvent.click(screen.getByRole('radio', { name: order.objection.justifications[0].label }))
+  fireEvent.click(screen.getByRole('button', { name: 'Answer the Customer' }))
+
+  // Proceed to next order (or completion after order 6)
+  fireEvent.click(screen.getByRole('button', { name: 'Next Order' }))
+}
+
+describe('LearningFlow end-to-end', () => {
+  it('completes the entire single-player journey from Main Menu through 6 orders to Results', () => {
+    const storage = createMemoryStorage()
+    const store = createSessionStore({ storage })
+    render(<LearningFlow store={store} />)
+
+    // 1. Main Menu -> How to Play -> Company Dossier -> Back to Menu
+    expect(screen.getByRole('button', { name: /Start Shift/ })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Read How to Play/ }))
+    expect(screen.getByRole('heading', { name: 'How Each Order Works' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /Read Company Dossier/ }))
+    expect(screen.getByText(/BistroByte Software/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /Back to Menu/ }))
+    expect(screen.getByRole('button', { name: /Start Shift/ })).toBeInTheDocument()
+
+    // 2. Start Shift -> 8-question Pre-test (pick incorrect to verify positive learning gain)
+    fireEvent.click(screen.getByRole('button', { name: /Start Shift/ }))
+    expect(screen.getByRole('heading', { name: 'Before You Enter the Kitchen' })).toBeInTheDocument()
+    answerAllQuestions(PRE_TEST_QUESTIONS, false, /Finish Pre-test & Start Orders/)
+
+    // 3. Complete all 6 orders in GameScreen
+    for (let i = 0; i < mockOrders.length; i += 1) {
+      expect(screen.getByRole('article', { name: new RegExp(`Order ${i + 1} of 6`) })).toBeInTheDocument()
+      completeCurrentOrderUi(i)
+    }
+
+    // 4. Automatically lands on 8-question Post-test -> answer all correctly
+    expect(screen.getByRole('heading', { name: 'Final Check After Service' })).toBeInTheDocument()
+    answerAllQuestions(POST_TEST_QUESTIONS, true, /Submit Post-test & View Results/)
+
+    // 5. Results screen shows K1/K2/K3, learning gain (+8), and anonymous session ID
+    expect(screen.getByRole('heading', { name: 'Your TMMi Level 2 Results' })).toBeInTheDocument()
+    expect(screen.getByText('0/8')).toBeInTheDocument()
+    expect(screen.getByText('8/8')).toBeInTheDocument()
+    expect(screen.getByText(/Gain: \+8 \(\+100 pts\)/)).toBeInTheDocument()
+    expect(screen.getByText(/Anonymous Session ID: tk-/)).toBeInTheDocument()
+
+    // 6. Restart via confirmation modal resets cleanly to fresh pre-test
+    fireEvent.click(screen.getByRole('button', { name: /Play Again/ }))
+    const dialog = screen.getByRole('dialog', { name: 'Start a new run?' })
+    fireEvent.click(within(dialog).getByRole('button', { name: /Reset & Play Again/ }))
+    expect(screen.getByRole('heading', { name: 'Before You Enter the Kitchen' })).toBeInTheDocument()
+    expect(screen.getByText('0/8 answered')).toBeInTheDocument()
+  })
+
+  it('persists and resumes mid-pre-test and mid-order across reloads', () => {
+    const storage = createMemoryStorage()
+
+    // First mount: start pre-test and answer 3 questions
+    const { unmount } = render(<LearningFlow store={createSessionStore({ storage })} />)
+    fireEvent.click(screen.getByRole('button', { name: /Start Shift/ }))
+    for (let i = 0; i < 3; i += 1) {
+      const q = PRE_TEST_QUESTIONS[i]
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Question ${i + 1}`) }))
+      fireEvent.click(screen.getByRole('radio', { name: q.options[0].label }))
+    }
+    unmount()
+
+    // Second mount (simulated reload): resumes directly in pre-test with 3/8 answered
+    const second = render(<LearningFlow store={createSessionStore({ storage })} />)
+    expect(screen.getByText('3/8 answered')).toBeInTheDocument()
+
+    // Finish pre-test and place 1 card on Order 1
+    answerAllQuestions(PRE_TEST_QUESTIONS, true, /Finish Pre-test & Start Orders/)
+    const firstCard = mockOrders[0].evidence[0]
+    fireEvent.click(
+      screen.getByRole('button', { name: new RegExp(`^Evidence .*${firstCard.title}`) }),
+    )
+    const burgerZone = screen.getByRole('region', { name: /Add to Burger/ })
+    fireEvent.click(within(burgerZone).getByRole('button', { name: /place .* here/ }))
+    second.unmount()
+
+    // Third mount (simulated reload mid-order): card is still placed in Add to Burger
+    render(<LearningFlow store={createSessionStore({ storage })} />)
+    const reloadedBurger = screen.getByRole('region', { name: /Add to Burger/ })
+    expect(within(reloadedBurger).getByTitle(firstCard.title)).toBeInTheDocument()
+  })
+
+  it('recovers safely to Main Menu when localStorage contains corrupted JSON', () => {
+    const storage = createMemoryStorage()
+    storage.setItem(STORAGE_KEY, '{corrupt-json')
+
+    render(<LearningFlow store={createSessionStore({ storage })} />)
+    expect(screen.getByRole('button', { name: /Start Shift/ })).toBeInTheDocument()
+  })
+})
