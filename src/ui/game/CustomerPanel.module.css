@@ -28,3 +28,22 @@
   margin: 0;
   text-align: center;
 }
+
+.listening {
+  display: inline-flex;
+  padding: var(--tk-space-3) var(--tk-space-5);
+}
+
+.dots {
+  display: inline-flex;
+  gap: 6px;
+  height: 1rem;
+  align-items: center;
+}
+
+.dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tk-plum);
+}

@@ -153,7 +153,11 @@ export function GameScreen() {
           </main>
 
           <div className={styles.side}>
-            <CustomerPanel customer={state.customer} fallbackLine="Ready to review the evidence, Chef?" />
+            <CustomerPanel
+              customer={state.customer}
+              fallbackLine="Ready to review the evidence, Chef?"
+              listening={phase === 'defend'}
+            />
 
             <ServicePanel
               hints={state.hints}
