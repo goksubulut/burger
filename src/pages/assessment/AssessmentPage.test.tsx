@@ -107,4 +107,23 @@ describe('assessment', () => {
     expect(pre.map((q) => q.unit)).toEqual(post.map((q) => q.unit))
     expect(pre.map((q) => q.learningObjective)).toEqual(post.map((q) => q.learningObjective))
   })
+
+  it('shuffles option positions deterministically per session across A/B/C/D while preserving grading', () => {
+    const ids = PRE_TEST_QUESTIONS.map((q) => q.id)
+    const runA1 = resolveQuestionsByIds(ids, 'pre-test', 'tk-seed-alpha')
+    const runA2 = resolveQuestionsByIds(ids, 'pre-test', 'tk-seed-alpha')
+    expect(runA1).toEqual(runA2)
+
+    const seenPositions = new Set<number>()
+    for (const seed of ['tk-seed-1', 'tk-seed-2', 'tk-seed-3', 'tk-seed-4']) {
+      const shuffled = resolveQuestionsByIds(ids, 'pre-test', seed)
+      for (const q of shuffled) {
+        seenPositions.add(q.options.findIndex((o) => o.id === q.correctOptionId))
+      }
+      const answers = Object.fromEntries(shuffled.map((q) => [q.id, q.correctOptionId]))
+      expect(gradeAssessment(shuffled, answers).score).toBe(8)
+    }
+
+    expect(seenPositions).toEqual(new Set([0, 1, 2, 3]))
+  })
 })

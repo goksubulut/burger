@@ -518,6 +518,22 @@ export const POST_TEST_QUESTIONS: AssessmentQuestion[] = SLOTS.map(
   (slot) => ASSESSMENT_QUESTION_POOL.filter((q) => q.slot === slot)[1],
 )
 
+function createSeededRng(seed: string): () => number {
+  let state = 2166136261
+  for (let i = 0; i < seed.length; i += 1) {
+    state ^= seed.charCodeAt(i)
+    state = Math.imul(state, 16777619)
+  }
+  let a = state >>> 0 || 1
+  return () => {
+    a |= 0
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
 function shuffleWithRng<T>(items: readonly T[], rng: () => number): T[] {
   const copy = [...items]
   for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -554,12 +570,23 @@ export function drawBalancedAssessmentPair(rng: () => number = Math.random): {
 export function resolveQuestionsByIds(
   ids: readonly string[] | undefined,
   fallbackKind: AssessmentKind,
+  seed?: string,
 ): AssessmentQuestion[] {
-  if (!ids || ids.length === 0) return getQuestionsForKind(fallbackKind)
-  const resolved = ids
-    .map((id) => POOL_BY_ID.get(id))
-    .filter((q): q is AssessmentQuestion => q !== undefined)
-  return resolved.length > 0 ? resolved : getQuestionsForKind(fallbackKind)
+  const base =
+    !ids || ids.length === 0
+      ? getQuestionsForKind(fallbackKind)
+      : (() => {
+          const resolved = ids
+            .map((id) => POOL_BY_ID.get(id))
+            .filter((q): q is AssessmentQuestion => q !== undefined)
+          return resolved.length > 0 ? resolved : getQuestionsForKind(fallbackKind)
+        })()
+
+  if (!seed) return base
+  return base.map((q) => ({
+    ...q,
+    options: shuffleWithRng(q.options, createSeededRng(`${seed}:${q.id}`)),
+  }))
 }
 
 export function getQuestionsForKind(kind: AssessmentKind): AssessmentQuestion[] {

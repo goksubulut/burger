@@ -228,7 +228,11 @@ export function LearningFlow({
       return (
         <AssessmentPage
           kind="pre-test"
-          questions={resolveQuestionsByIds(session.preTest.questionIds, 'pre-test')}
+          questions={resolveQuestionsByIds(
+            session.preTest.questionIds,
+            'pre-test',
+            session.sessionId,
+          )}
           answers={session.preTest.answers}
           onAnswer={handlePreTestAnswer}
           onComplete={handlePreTestComplete}
@@ -252,7 +256,11 @@ export function LearningFlow({
       return (
         <AssessmentPage
           kind="post-test"
-          questions={resolveQuestionsByIds(session.postTest.questionIds, 'post-test')}
+          questions={resolveQuestionsByIds(
+            session.postTest.questionIds,
+            'post-test',
+            session.sessionId,
+          )}
           answers={session.postTest.answers}
           onAnswer={handlePostTestAnswer}
           onComplete={handlePostTestComplete}
@@ -264,7 +272,11 @@ export function LearningFlow({
       return (
         <ResultsPage
           session={session}
-          postTestQuestions={resolveQuestionsByIds(session.postTest.questionIds, 'post-test')}
+          postTestQuestions={resolveQuestionsByIds(
+            session.postTest.questionIds,
+            'post-test',
+            session.sessionId,
+          )}
           onRestart={handleStartNew}
           onBackToMenu={() => goToStage('menu')}
         />
