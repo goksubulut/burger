@@ -3,42 +3,6 @@
   height: 100%;
 }
 
-.chef {
-  display: flex;
-  align-items: center;
-  gap: var(--tk-space-3);
-  padding: var(--tk-space-2) var(--tk-space-2) var(--tk-space-2) var(--tk-space-3);
-  border-radius: var(--tk-radius-md);
-  background: var(--tk-mustard-soft);
-}
-
-.chefCopy {
-  flex: 1;
-  min-width: 0;
-}
-
-.chefTitle {
-  font-family: var(--tk-font-display);
-  font-size: var(--tk-text-md);
-  font-weight: var(--tk-weight-semibold);
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
-.chefMeta {
-  color: var(--tk-ink-soft);
-  font-size: var(--tk-text-xs);
-}
-
-.hint {
-  padding: var(--tk-space-3) var(--tk-space-4);
-  border-left: 3px solid var(--tk-mustard);
-  border-radius: 0 var(--tk-radius-sm) var(--tk-radius-sm) 0;
-  background: var(--tk-paper);
-  color: var(--tk-ink-soft);
-  font-size: var(--tk-text-sm);
-}
-
 .caps {
   margin-bottom: var(--tk-space-2);
   color: var(--tk-red);
