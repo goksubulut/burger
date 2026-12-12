@@ -1,0 +1,110 @@
+.button {
+  --_bg: var(--tk-red);
+  --_bg-hover: var(--tk-red-deep);
+  --_fg: var(--tk-ink-inverse);
+  --_border: transparent;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tk-space-2);
+  min-height: var(--tk-control-md);
+  padding: 0 var(--tk-space-5);
+  border: 1px solid var(--_border);
+  border-radius: var(--tk-radius-pill);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-md);
+  font-weight: var(--tk-weight-medium);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--tk-shadow-sm), var(--tk-shadow-inset);
+  transition:
+    background-color var(--tk-duration-base) var(--tk-ease-out),
+    border-color var(--tk-duration-base) var(--tk-ease-out),
+    box-shadow var(--tk-duration-base) var(--tk-ease-out),
+    transform var(--tk-duration-fast) var(--tk-ease-out);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--_bg-hover);
+  box-shadow: var(--tk-shadow-md), var(--tk-shadow-inset);
+  transform: translateY(-1px);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+  box-shadow: var(--tk-shadow-sm);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--tk-focus);
+  outline-offset: 3px;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  --_bg: var(--tk-panel-strong);
+  --_bg-hover: var(--tk-panel-strong);
+  --_fg: var(--tk-ink-muted);
+  --_border: transparent;
+  box-shadow: none;
+}
+
+.button[data-loading] {
+  cursor: progress;
+}
+
+.label {
+  display: inline-block;
+}
+
+/* Variants */
+.primary {
+  /* defaults */
+}
+
+.secondary {
+  --_bg: var(--tk-paper);
+  --_bg-hover: var(--tk-panel);
+  --_fg: var(--tk-ink);
+  --_border: var(--tk-line-strong);
+}
+
+.ghost {
+  --_bg: transparent;
+  --_bg-hover: rgb(87 51 38 / 0.06);
+  --_fg: var(--tk-ink-soft);
+  box-shadow: none;
+}
+
+.ghost:hover:not(:disabled) {
+  box-shadow: none;
+  transform: none;
+}
+
+.hint {
+  --_bg: var(--tk-mustard);
+  --_bg-hover: #e5a51c;
+  --_fg: var(--tk-ink);
+}
+
+/* Sizes */
+.sm {
+  min-height: var(--tk-control-sm);
+  padding: 0 var(--tk-space-4);
+  font-size: var(--tk-text-sm);
+}
+
+.lg {
+  min-height: var(--tk-control-lg);
+  padding: 0 var(--tk-space-8);
+  font-size: var(--tk-text-lg);
+}
+
+.full {
+  width: 100%;
+}

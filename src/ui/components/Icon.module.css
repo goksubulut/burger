@@ -1,0 +1,5 @@
+.icon {
+  flex: none;
+  object-fit: contain;
+  user-select: none;
+}

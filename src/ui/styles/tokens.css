@@ -1,0 +1,123 @@
+/*
+ * Test Kitchen design tokens.
+ * Palette follows the approved brand board (red, mustard, lettuce, plum on cream),
+ * tuned down for a calm, refined look. Change values here, not in components.
+ */
+:root {
+  /* Surfaces */
+  --tk-cream: #fff7ea;
+  --tk-paper: #fffcf6;
+  --tk-panel: #fbf1e1;
+  --tk-panel-strong: #f5e4c9;
+  --tk-scrim: rgb(43 24 14 / 0.42);
+
+  /* Ink */
+  --tk-ink: #3a2318;
+  --tk-ink-soft: #6e5243;
+  --tk-ink-muted: #9a8070;
+  --tk-ink-inverse: #fffaf1;
+
+  /* Lines */
+  --tk-line: rgb(87 51 38 / 0.12);
+  --tk-line-strong: rgb(87 51 38 / 0.24);
+
+  /* Brand accents */
+  --tk-red: #c8453e;
+  --tk-red-deep: #a8342f;
+  --tk-red-soft: #f8e1dc;
+  --tk-mustard: #efb32f;
+  --tk-mustard-deep: #c98d12;
+  --tk-mustard-soft: #fcefcc;
+  --tk-green: #3f9469;
+  --tk-green-deep: #2f7652;
+  --tk-green-soft: #e1f0e5;
+  --tk-plum: #6d53a0;
+  --tk-plum-deep: #563f84;
+  --tk-plum-soft: #ebe4f5;
+  --tk-blue: #3d73a8;
+  --tk-blue-soft: #e0ebf6;
+  --tk-brown: #8a5a3c;
+  --tk-brown-soft: #f1e2d5;
+
+  /* Semantic */
+  --tk-accent: var(--tk-red);
+  --tk-accent-deep: var(--tk-red-deep);
+  --tk-focus: #2f6fb5;
+  --tk-zone-burger: var(--tk-green);
+  --tk-zone-grill: var(--tk-mustard-deep);
+  --tk-zone-trash: var(--tk-red);
+
+  /* Typography */
+  --tk-font-display: 'Fredoka Variable', 'Fredoka', 'Baloo 2', system-ui, sans-serif;
+  --tk-font-body: 'Nunito Variable', 'Nunito', system-ui, sans-serif;
+  --tk-text-xs: 0.75rem;
+  --tk-text-sm: 0.875rem;
+  --tk-text-md: 1rem;
+  --tk-text-lg: 1.125rem;
+  --tk-text-xl: 1.375rem;
+  --tk-text-2xl: 1.75rem;
+  --tk-text-3xl: 2.25rem;
+  --tk-text-4xl: 3rem;
+  --tk-leading-tight: 1.15;
+  --tk-leading-normal: 1.5;
+  --tk-tracking-caps: 0.08em;
+  --tk-weight-regular: 400;
+  --tk-weight-medium: 500;
+  --tk-weight-semibold: 600;
+  --tk-weight-bold: 700;
+
+  /* Spacing (4px grid) */
+  --tk-space-1: 0.25rem;
+  --tk-space-2: 0.5rem;
+  --tk-space-3: 0.75rem;
+  --tk-space-4: 1rem;
+  --tk-space-5: 1.25rem;
+  --tk-space-6: 1.5rem;
+  --tk-space-8: 2rem;
+  --tk-space-10: 2.5rem;
+  --tk-space-12: 3rem;
+  --tk-space-16: 4rem;
+
+  /* Sizing */
+  --tk-control-sm: 2.25rem;
+  --tk-control-md: 2.75rem;
+  --tk-control-lg: 3.25rem;
+  --tk-icon-sm: 1.25rem;
+  --tk-icon-md: 1.5rem;
+  --tk-icon-lg: 2rem;
+  --tk-content-max: 90rem;
+
+  /* Radius */
+  --tk-radius-sm: 8px;
+  --tk-radius-md: 14px;
+  --tk-radius-lg: 20px;
+  --tk-radius-xl: 28px;
+  --tk-radius-pill: 999px;
+
+  /* Elevation: soft, warm, layered */
+  --tk-shadow-sm: 0 1px 2px rgb(58 35 24 / 0.06), 0 1px 1px rgb(58 35 24 / 0.04);
+  --tk-shadow-md: 0 2px 4px rgb(58 35 24 / 0.05), 0 8px 24px -8px rgb(58 35 24 / 0.16);
+  --tk-shadow-lg: 0 4px 8px rgb(58 35 24 / 0.06), 0 24px 48px -16px rgb(58 35 24 / 0.28);
+  --tk-shadow-inset: inset 0 1px 0 rgb(255 255 255 / 0.6);
+
+  /* Motion */
+  --tk-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --tk-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --tk-duration-fast: 120ms;
+  --tk-duration-base: 200ms;
+  --tk-duration-slow: 360ms;
+
+  /* Layers */
+  --tk-z-raised: 10;
+  --tk-z-drag: 100;
+  --tk-z-tooltip: 200;
+  --tk-z-modal: 300;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --tk-duration-fast: 0ms;
+    --tk-duration-base: 0ms;
+    --tk-duration-slow: 0ms;
+  }
+}

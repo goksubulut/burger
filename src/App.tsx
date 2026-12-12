@@ -1,10 +1,8 @@
+import { UiPreview } from './ui/preview/UiPreview'
+
+/** Temporary entry: shows the UI kit until the game flow is wired up. */
 function App() {
-  return (
-    <main>
-      <h1>Bug Burger</h1>
-      <p>Less bugs. Better burgers.</p>
-    </main>
-  )
+  return <UiPreview />
 }
 
 export default App
