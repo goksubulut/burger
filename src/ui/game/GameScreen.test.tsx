@@ -26,7 +26,7 @@ describe('GameScreen', () => {
   it('shows the current order, zones, cards and customer', () => {
     const engine = setup()
     const { order } = engine.getState()
-    expect(screen.getByText('01', { exact: false })).toBeInTheDocument()
+    expect(screen.getByRole('article', { name: /Order 1 of 6/ })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: /Add to Burger/ })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: /Back to Grill/ })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: /Discard/ })).toBeInTheDocument()

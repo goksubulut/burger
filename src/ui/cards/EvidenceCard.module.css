@@ -1,0 +1,124 @@
+.card {
+  transition:
+    transform var(--tk-duration-base) var(--tk-ease-out),
+    box-shadow var(--tk-duration-base) var(--tk-ease-out),
+    opacity var(--tk-duration-base) var(--tk-ease-out);
+}
+
+.card[data-interactive] {
+  cursor: grab;
+  user-select: none;
+}
+
+.card[data-interactive]:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--tk-shadow-lg);
+}
+
+.card[data-interactive]:focus-visible {
+  outline: 3px solid var(--tk-focus);
+  outline-offset: 3px;
+}
+
+.card[data-state='selected'] {
+  transform: translateY(-4px);
+  box-shadow:
+    0 0 0 4px var(--tk-paper),
+    0 0 0 7px var(--tk-plum),
+    var(--tk-shadow-lg);
+}
+
+.card[data-state='dragging'] {
+  cursor: grabbing;
+  transform: rotate(-2deg) scale(1.03);
+  box-shadow: var(--tk-shadow-lg);
+  opacity: 0.96;
+}
+
+.card[data-state='classified'] {
+  opacity: 0.62;
+  transform: none;
+  box-shadow: var(--tk-shadow-sm);
+}
+
+.card[data-state='classified']:hover {
+  opacity: 0.9;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-3);
+}
+
+.art {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: contain;
+}
+
+.heading {
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--tk-text-md);
+  font-weight: var(--tk-weight-semibold);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.type {
+  color: var(--tk-ink-muted);
+  font-size: var(--tk-text-xs);
+  letter-spacing: 0.02em;
+}
+
+.text {
+  color: var(--tk-ink-soft);
+  font-size: var(--tk-text-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.compact .text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.full .art {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.full .title {
+  font-size: var(--tk-text-xl);
+}
+
+.full .text {
+  font-size: var(--tk-text-md);
+  white-space: pre-line;
+}
+
+.placed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-space-2);
+  margin-top: auto;
+  color: var(--tk-ink-soft);
+  font-size: var(--tk-text-xs);
+  font-weight: var(--tk-weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Neutral dot: the placement is the player's choice, not a verdict. */
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tk-ink-muted);
+}

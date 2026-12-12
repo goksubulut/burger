@@ -12,7 +12,21 @@ import {
   StepProgress,
   Tooltip,
 } from '../components'
+import { EvidenceCard, FeedbackCard, OrderCard, RecipeCard } from '../cards'
+import { createMockEngine } from '../mocks/mockEngine'
+import type { EvidenceFeedback } from '../../types/game'
 import styles from './UiPreview.module.css'
+
+const sample = createMockEngine().getState().order
+const sampleFeedback: EvidenceFeedback = {
+  evidence: sample.evidence[1],
+  player: 'burger',
+  expert: 'grill',
+  isCorrect: false,
+  expertMissingInfo: sample.missingInfoOptions[1],
+  explanation: 'Placeholder expert explanation. The real text comes from team-authored order data.',
+  reference: { reference: 'TMMi v2.0 — placeholder reference', sourcePage: 0 },
+}
 
 const swatches = [
   ['Cream', '--tk-cream'],
@@ -149,6 +163,19 @@ export function UiPreview() {
             <Button variant="secondary" fullWidth onClick={() => setModalOpen(true)}>
               Open modal
             </Button>
+          </Panel>
+
+          <Panel eyebrow="Components" title="Cards" tone="red" className={styles.span3}>
+            <div className={styles.cards}>
+              <OrderCard order={sample} />
+              <div className={styles.stack}>
+                <EvidenceCard card={sample.evidence[0]} onSelect={() => {}} />
+                <EvidenceCard card={sample.evidence[1]} state="selected" onSelect={() => {}} />
+                <EvidenceCard card={sample.evidence[2]} state="classified" placedIn="trash" />
+              </div>
+              <RecipeCard processArea={sample.unit} recipe={sample.recipe} />
+              <FeedbackCard feedback={sampleFeedback} />
+            </div>
           </Panel>
 
           <Panel eyebrow="Artwork" title="Cast" tone="plum" className={styles.span3}>

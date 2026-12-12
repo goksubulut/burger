@@ -1,0 +1,69 @@
+import type { HTMLAttributes, KeyboardEvent } from 'react'
+import { ingredients, type IngredientName } from '../assets'
+import type { Classification, EvidenceCardData } from '../../types/game'
+import { CardFrame } from './CardFrame'
+import { classificationLabel } from './labels'
+import styles from './EvidenceCard.module.css'
+
+export type EvidenceCardState = 'idle' | 'selected' | 'dragging' | 'classified'
+
+export interface EvidenceCardProps extends Omit<HTMLAttributes<HTMLElement>, 'onSelect'> {
+  card: EvidenceCardData
+  state?: EvidenceCardState
+  /** Where the player placed the card. Shows the player's choice only, never correctness. */
+  placedIn?: Classification
+  /** `compact` for the tray (excerpt), `full` for reading the whole record. */
+  variant?: 'compact' | 'full'
+  /** Makes the card a toggle button (click / Enter / Space). */
+  onSelect?: (card: EvidenceCardData) => void
+}
+
+export function EvidenceCard({
+  card,
+  state = 'idle',
+  placedIn,
+  variant = 'compact',
+  onSelect,
+  className,
+  ...rest
+}: EvidenceCardProps) {
+  const art = ingredients[card.ingredient as IngredientName]
+  const interactive = Boolean(onSelect)
+  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      onSelect?.(card)
+    }
+  }
+  return (
+    <CardFrame
+      kind="evidence"
+      meta={card.id}
+      className={[styles.card, styles[variant], className].filter(Boolean).join(' ')}
+      data-state={state}
+      data-interactive={interactive || undefined}
+      role={interactive ? 'button' : undefined}
+      tabIndex={interactive ? 0 : undefined}
+      aria-pressed={interactive ? state === 'selected' : undefined}
+      aria-label={interactive ? `Evidence ${card.id}: ${card.title}${placedIn ? `, placed in ${classificationLabel[placedIn]}` : ''}` : undefined}
+      onClick={interactive ? () => onSelect?.(card) : undefined}
+      onKeyDown={interactive ? onKeyDown : undefined}
+      {...rest}
+    >
+      <div className={styles.top}>
+        {art && <img src={art} alt="" className={styles.art} draggable={false} />}
+        <div className={styles.heading}>
+          <h3 className={styles.title}>{card.title}</h3>
+          <p className={styles.type}>{card.documentType}</p>
+        </div>
+      </div>
+      <p className={styles.text}>{card.text}</p>
+      {placedIn && (
+        <p className={styles.placed}>
+          <span className={styles.dot} aria-hidden="true" />
+          {classificationLabel[placedIn]}
+        </p>
+      )}
+    </CardFrame>
+  )
+}
