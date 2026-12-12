@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { backgrounds } from '../assets'
-import { Button, Icon } from '../components'
+import { Button, Icon, Modal } from '../components'
 import { EvidenceCard } from '../cards'
 import { useGameEngine, useGameState } from '../hooks/useGameEngine'
 import type {
@@ -70,6 +70,7 @@ export function GameScreen() {
   const [recipeSeenFor, setRecipeSeenFor] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [missingFor, setMissingFor] = useState<string | null>(null)
+  const [inspectedCard, setInspectedCard] = useState<EvidenceCardData | null>(null)
   const [hintOpenFor, setHintOpenFor] = useState<string | null>(null)
   const [defenseDraft, setDefenseDraft] = useState<{ orderId: string; value: Partial<Defense> } | null>(null)
   const [ratingDraft, setRatingDraft] = useState<{ orderId: string; value: GoalRating } | null>(null)
@@ -145,6 +146,7 @@ export function GameScreen() {
                   onPlaceSelected={(zone) => selectedCard && place(selectedCard.id, zone)}
                   onReturn={(id) => place(id, 'tray')}
                   onEditMissingInfo={setMissingFor}
+                  onInspect={setInspectedCard}
                 />
               ) : phase === 'rate' ? (
                 <RatingPanel
@@ -269,9 +271,16 @@ export function GameScreen() {
                     card={card}
                     selected={selectedId === card.id}
                     onSelect={(c) => setSelectedId((cur) => (cur === c.id ? null : c.id))}
+                    onInspect={setInspectedCard}
                   />
                 ) : (
-                  <EvidenceCard card={card} variant="mini" state="classified" placedIn={placements[card.id]} />
+                  <EvidenceCard
+                    card={card}
+                    variant="mini"
+                    state="classified"
+                    placedIn={placements[card.id]}
+                    onInspect={setInspectedCard}
+                  />
                 )
               }
             />
@@ -287,6 +296,21 @@ export function GameScreen() {
         onChoose={(optionId) => missingFor && engine.selectMissingInfo(missingFor, optionId)}
         onClose={() => setMissingFor(null)}
       />
+      <Modal
+        open={inspectedCard !== null}
+        onClose={() => setInspectedCard(null)}
+        eyebrow={inspectedCard ? `Evidence ${inspectedCard.id} · ${inspectedCard.documentType}` : undefined}
+        title={inspectedCard?.title ?? ''}
+        size="md"
+      >
+        {inspectedCard && (
+          <EvidenceCard
+            card={inspectedCard}
+            variant="full"
+            placedIn={placements[inspectedCard.id]}
+          />
+        )}
+      </Modal>
     </div>
   )
 }

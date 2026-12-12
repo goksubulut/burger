@@ -253,4 +253,26 @@ describe('GameScreen', () => {
     expect(screen.getByRole('button', { name: 'Ask' })).toBeDisabled()
     expect(screen.getByText('Hints rest during feedback')).toBeInTheDocument()
   })
+
+  it('opens the full evidence record modal from both the tray and a placed zone chip', () => {
+    const engine = setup()
+    const first = engine.getState().order.evidence[0]
+
+    // Open full record from tray without selecting the card
+    fireEvent.click(screen.getByRole('button', { name: `Read full record ${first.id}` }))
+    const trayDialog = screen.getByRole('dialog', { name: first.title })
+    expect(within(trayDialog).getByText(first.text)).toBeInTheDocument()
+    expect(card(first.title)).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(within(trayDialog).getByRole('button', { name: 'Close' }))
+
+    // Place card in burger and inspect it from the compact pill
+    act(() => engine.classify(first.id, 'burger'))
+    const burger = zone(/Add to Burger/)
+    fireEvent.click(
+      within(burger).getByRole('button', { name: `Read full record ${first.id}: ${first.title}` }),
+    )
+    const placedDialog = screen.getByRole('dialog', { name: first.title })
+    expect(within(placedDialog).getByText(first.text)).toBeInTheDocument()
+    expect(engine.getState().decision.classifications[first.id]).toBe('burger')
+  })
 })
