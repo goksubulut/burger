@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react'
 import type { GameEngine } from '../types/engine'
+import type { GamePhase } from '../types/game'
 import { Badge, Button, Icon, Modal } from '../ui/components'
 import { GameScreen } from '../ui/game'
 import { GameEngineContext, useGameState } from '../ui/hooks/useGameEngine'
+import { ChefOnboardingModal } from './ChefOnboardingModal'
 import styles from './GamePage.module.css'
 
 export interface GamePageProps {
   engine: GameEngine
+  showOnboarding?: boolean
+  onCompleteOnboarding?: () => void
   onOrdersComplete: () => void
   onOpenMenu: () => void
   onOpenHowToPlay: () => void
@@ -14,7 +18,20 @@ export interface GamePageProps {
   onRestart?: () => void
 }
 
+const ORDER_1_COACH_TIPS: Partial<Record<GamePhase, string>> = {
+  classify:
+    'Chef’s tip: Drag cards onto a station, or tap a card and press 1 (Burger), 2 (Grill), 3 (Discard). Tap Read full anytime.',
+  rate:
+    'Chef’s tip: Look at your supporting vs. insufficient balance, then pick the goal rating that matches the evidence.',
+  defend:
+    'Chef’s tip: Counter the customer’s misconception by picking 1 concrete record and 1 matching reason.',
+  feedback:
+    'Chef’s tip: Expand any row to read the TMMi v2.0 rationale, then hit Next Order when ready.',
+}
+
 function GameStageBridge({
+  showOnboarding = false,
+  onCompleteOnboarding,
   onOrdersComplete,
   onOpenMenu,
   onOpenHowToPlay,
@@ -24,6 +41,8 @@ function GameStageBridge({
   const state = useGameState()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
+  const [onboardingOpen, setOnboardingOpen] = useState(() => Boolean(showOnboarding))
+  const [coachDismissed, setCoachDismissed] = useState(false)
 
   useEffect(() => {
     if (state.phase === 'completed') {
@@ -36,9 +55,44 @@ function GameStageBridge({
     setConfirmRestart(false)
   }
 
+  const finishOnboarding = () => {
+    setOnboardingOpen(false)
+    onCompleteOnboarding?.()
+  }
+
+  const coachTip =
+    state.order.number === 1 && !coachDismissed && !onboardingOpen
+      ? ORDER_1_COACH_TIPS[state.phase]
+      : undefined
+
   return (
     <div className={styles.wrap}>
+      {coachTip && (
+        <div className={styles.coachWrap}>
+          <div className={styles.coachBar} role="note" aria-label="Order 1 coach tip">
+            <div className={styles.coachLead}>
+              <Icon name="chef_hat" size="sm" />
+              <p className={styles.coachText}>{coachTip}</p>
+            </div>
+            <button
+              type="button"
+              className={styles.coachDismiss}
+              aria-label="Dismiss tip"
+              onClick={() => setCoachDismissed(true)}
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
+
       <GameScreen onOpenSettings={() => setSettingsOpen(true)} />
+
+      <ChefOnboardingModal
+        open={onboardingOpen}
+        onComplete={finishOnboarding}
+        onSkip={finishOnboarding}
+      />
 
       <Modal
         open={settingsOpen}
@@ -64,6 +118,17 @@ function GameStageBridge({
           </p>
 
           <div className={styles.menuList}>
+            <Button
+              variant="secondary"
+              fullWidth
+              leadingIcon={<Icon name="chef_hat" size="sm" />}
+              onClick={() => {
+                closeSettings()
+                setOnboardingOpen(true)
+              }}
+            >
+              Replay Quick Intro
+            </Button>
             <Button
               variant="secondary"
               fullWidth
@@ -134,9 +199,11 @@ function GameStageBridge({
   )
 }
 
-/** Wraps Göksu's GameScreen with persistence handoff and a working Settings modal. */
+/** Wraps Göksu's GameScreen with persistence handoff, interactive onboarding, Order 1 coach tip, and Settings modal. */
 export function GamePage({
   engine,
+  showOnboarding,
+  onCompleteOnboarding,
   onOrdersComplete,
   onOpenMenu,
   onOpenHowToPlay,
@@ -146,6 +213,8 @@ export function GamePage({
   return (
     <GameEngineContext.Provider value={engine}>
       <GameStageBridge
+        showOnboarding={showOnboarding}
+        onCompleteOnboarding={onCompleteOnboarding}
         onOrdersComplete={onOrdersComplete}
         onOpenMenu={onOpenMenu}
         onOpenHowToPlay={onOpenHowToPlay}

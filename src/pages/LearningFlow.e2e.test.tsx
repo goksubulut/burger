@@ -97,6 +97,15 @@ describe('LearningFlow end-to-end', () => {
     const drawnPre = resolveQuestionsByIds(store.getSession().preTest.questionIds, 'pre-test')
     answerAllQuestions(drawnPre, false, /Finish Pre-test & Start Orders/)
 
+    // 2b. First-time interactive Chef Onboarding modal appears over Order 1
+    const onboarding = screen.getByRole('dialog', { name: 'Chef’s 15-Second Briefing' })
+    fireEvent.click(within(onboarding).getByRole('button', { name: 'Next' }))
+    fireEvent.click(within(onboarding).getByRole('button', { name: /Back to Grill/ }))
+    expect(within(onboarding).getByRole('status')).toHaveTextContent(/Spot on!/)
+    fireEvent.click(within(onboarding).getByRole('button', { name: 'Next' }))
+    fireEvent.click(within(onboarding).getByRole('button', { name: 'Let’s Cook!' }))
+    expect(screen.getByRole('note', { name: 'Order 1 coach tip' })).toBeInTheDocument()
+
     // 3. Complete all 6 orders in GameScreen
     for (let i = 0; i < realOrders.length; i += 1) {
       expect(screen.getByRole('article', { name: new RegExp(`Order ${i + 1} of 6`) })).toBeInTheDocument()
@@ -142,8 +151,11 @@ describe('LearningFlow end-to-end', () => {
     const second = render(<LearningFlow store={createSessionStore({ storage })} />)
     expect(screen.getByText('3/8 answered')).toBeInTheDocument()
 
-    // Finish pre-test and place 1 card on Order 1
+    // Finish pre-test, skip onboarding, and place 1 card on Order 1
     answerAllQuestions(drawnPre, true, /Finish Pre-test & Start Orders/)
+    const onboarding = screen.getByRole('dialog', { name: 'Chef’s 15-Second Briefing' })
+    fireEvent.click(within(onboarding).getByRole('button', { name: 'Skip' }))
+
     const firstCard = realOrders[0].evidence[0]
     fireEvent.click(
       screen.getByRole('button', { name: new RegExp(`^Evidence .*${firstCard.title}`) }),
@@ -152,8 +164,9 @@ describe('LearningFlow end-to-end', () => {
     fireEvent.click(within(burgerZone).getByRole('button', { name: /place .* here/ }))
     second.unmount()
 
-    // Third mount (simulated reload mid-order): card is still placed in Add to Burger
+    // Third mount (simulated reload mid-order): onboarding stays dismissed and card is still placed
     render(<LearningFlow store={createSessionStore({ storage })} />)
+    expect(screen.queryByRole('dialog', { name: 'Chef’s 15-Second Briefing' })).toBeNull()
     const reloadedBurger = screen.getByRole('region', { name: /Add to Burger/ })
     expect(within(reloadedBurger).getByTitle(firstCard.title)).toBeInTheDocument()
   })

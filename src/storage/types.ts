@@ -102,6 +102,7 @@ export interface SessionData {
   resumeStage: ResumeStage
   hasVisitedHowToPlay: boolean
   hasVisitedDossier: boolean
+  hasCompletedOnboarding?: boolean
   preTest: AssessmentRecord
   game: GameProgressRecord
   postTest: AssessmentRecord

@@ -244,6 +244,12 @@ export function LearningFlow({
       return (
         <GamePage
           engine={engine}
+          showOnboarding={!session.hasCompletedOnboarding}
+          onCompleteOnboarding={() =>
+            store.update((s) =>
+              s.hasCompletedOnboarding ? s : { ...s, hasCompletedOnboarding: true },
+            )
+          }
           onOrdersComplete={handleOrdersComplete}
           onOpenMenu={() => goToStage('menu')}
           onOpenHowToPlay={() => openInfoStage('how-to-play', 'game')}

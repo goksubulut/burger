@@ -87,47 +87,42 @@
   cursor: pointer;
 }
 
-/* Hint popup: the chef steps in over the customer */
-.popup {
-  position: absolute;
-  inset: 0 0 auto 0;
-  z-index: var(--tk-z-raised);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--tk-space-3);
-  max-height: 100%;
-  padding: var(--tk-space-5);
-  border: 1px solid color-mix(in srgb, var(--tk-mustard-deep) 30%, transparent);
-  border-radius: var(--tk-radius-lg);
-  background: color-mix(in srgb, var(--tk-paper) 96%, transparent);
-  box-shadow: 0 24px 48px -16px rgb(58 35 24 / 0.35), var(--tk-shadow-md);
-  backdrop-filter: blur(16px);
-  overflow: hidden;
+/* Centered Chef's Choice hint dialog */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--tk-z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--tk-space-4);
+  background: rgb(43 24 14 / 0.56);
+  backdrop-filter: blur(6px);
 }
 
-.glow {
-  position: absolute;
-  top: -30%;
-  left: 50%;
-  width: 120%;
-  aspect-ratio: 1;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--tk-mustard) 28%, transparent), transparent 62%);
-  pointer-events: none;
+.popup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-space-4);
+  width: min(100%, 34rem);
+  max-height: min(90dvh, 32rem);
+  padding: var(--tk-space-6);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius-xl);
+  background: var(--tk-paper);
+  box-shadow: var(--tk-shadow-lg);
+  isolation: isolate;
+  overflow: auto;
 }
 
 .popupHead {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  align-self: stretch;
+  gap: var(--tk-space-3);
 }
 
 .popupEyebrow {
-  color: var(--tk-mustard-deep);
+  color: var(--tk-mustard-ink);
   font-size: var(--tk-text-xs);
   font-weight: var(--tk-weight-bold);
   letter-spacing: var(--tk-tracking-caps);
@@ -158,28 +153,54 @@
   outline-offset: 2px;
 }
 
+.popupBody {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--tk-space-4);
+}
+
+.chefBadge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--tk-space-3);
+  border-radius: var(--tk-radius-lg);
+  border: 1px solid var(--tk-line);
+  background: radial-gradient(circle at 50% 45%, var(--tk-mustard-soft), var(--tk-panel));
+}
+
 .chefArt {
-  position: relative;
-  width: min(9rem, 60%);
+  width: 6.5rem;
   height: auto;
-  filter: drop-shadow(0 10px 14px rgb(58 35 24 / 0.18));
+  filter: drop-shadow(0 8px 12px rgb(58 35 24 / 0.16));
 }
 
 .hintBubble {
-  position: relative;
-  align-self: stretch;
-  text-align: center;
+  text-align: left;
 }
 
-@media (max-width: 760px) {
+.popupFooter {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 560px) {
   .popup {
-    position: fixed;
-    inset: auto var(--tk-space-3) var(--tk-space-3);
-    z-index: var(--tk-z-modal);
-    max-height: calc(100dvh - var(--tk-space-6));
+    padding: var(--tk-space-5);
+  }
+
+  .popupBody {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
   }
 
   .chefArt {
-    width: 6.5rem;
+    width: 5.5rem;
+  }
+
+  .hintBubble {
+    width: 100%;
+    text-align: center;
   }
 }
