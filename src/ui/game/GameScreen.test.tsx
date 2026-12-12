@@ -217,4 +217,40 @@ describe('GameScreen', () => {
     expect(screen.getByText(engine.getState().hints.current!)).toBeInTheDocument()
     expect(screen.getByText('2 of 3 hints left')).toBeInTheDocument()
   })
+
+  it('opens the chef hint, closes it, and reopens the last hint', () => {
+    const engine = setup()
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }))
+    const dialog = screen.getByRole('dialog', { name: 'Chef’s hint' })
+    expect(within(dialog).getByText(engine.getState().hints.current!)).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    fireEvent.click(screen.getByRole('button', { name: 'Read the hint again' }))
+    expect(screen.getByRole('dialog', { name: 'Chef’s hint' })).toBeInTheDocument()
+    expect(engine.getState().hints.remaining).toBe(2)
+  })
+
+  it('disables Ask when no hints are left', () => {
+    const engine = setup()
+    act(() => {
+      engine.requestHint()
+      engine.requestHint()
+      engine.requestHint()
+    })
+    expect(screen.getByRole('button', { name: 'Ask' })).toBeDisabled()
+    expect(screen.getByText('No hints left')).toBeInTheDocument()
+    expect(screen.getByText('0 of 3 hints left')).toBeInTheDocument()
+  })
+
+  it('rests hints during feedback', () => {
+    const engine = setup()
+    act(() => {
+      classifyAll(engine)
+      engine.confirmClassification()
+      engine.submitRating('partially-achieved')
+      const o = engine.getState().objection!
+      engine.submitDefense({ evidenceId: o.evidenceOptions[0].id, justificationId: o.justifications[0].id })
+    })
+    expect(screen.getByRole('button', { name: 'Ask' })).toBeDisabled()
+    expect(screen.getByText('Hints rest during feedback')).toBeInTheDocument()
+  })
 })

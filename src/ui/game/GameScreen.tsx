@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { backgrounds } from '../assets'
 import { Button, Icon } from '../components'
 import { EvidenceCard } from '../cards'
@@ -18,6 +18,7 @@ import { RecipeModal } from './RecipeModal'
 import { RatingPanel } from './rating/RatingPanel'
 import { DialoguePanel } from './dialogue/DialoguePanel'
 import { FeedbackView } from './feedback/FeedbackView'
+import { HintPopup } from './hint/HintPopup'
 import { ServicePanel, type ChecklistItem } from './ServicePanel'
 import styles from './GameScreen.module.css'
 
@@ -61,6 +62,7 @@ export function GameScreen() {
   const [recipeSeenFor, setRecipeSeenFor] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [missingFor, setMissingFor] = useState<string | null>(null)
+  const [hintOpenFor, setHintOpenFor] = useState<string | null>(null)
   const [defenseDraft, setDefenseDraft] = useState<{ orderId: string; value: Partial<Defense> } | null>(null)
   const [ratingDraft, setRatingDraft] = useState<{ orderId: string; value: GoalRating } | null>(null)
 
@@ -103,6 +105,8 @@ export function GameScreen() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
+
+  const closeHint = useCallback(() => setHintOpenFor(null), [])
 
   const openRecipe = () => {
     setRecipeOpen(true)
@@ -162,10 +166,20 @@ export function GameScreen() {
               listening={phase === 'defend'}
             />
 
+            <HintPopup
+              hint={state.hints.current}
+              open={hintOpenFor === order.orderId && phase !== 'feedback' && phase !== 'completed'}
+              onClose={closeHint}
+            />
+
             <ServicePanel
               hints={state.hints}
-              hintsAvailable={state.hints.remaining > 0 && phase !== 'feedback' && phase !== 'completed'}
-              onRequestHint={() => engine.requestHint()}
+              hintsAvailable={phase !== 'feedback' && phase !== 'completed'}
+              onRequestHint={() => {
+                engine.requestHint()
+                setHintOpenFor(order.orderId)
+              }}
+              onShowHint={() => setHintOpenFor(order.orderId)}
               checklist={buildChecklist(state, recipeSeen)}
               action={
                 phase === 'classify' ? (

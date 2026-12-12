@@ -50,6 +50,7 @@
 .ticket { grid-area: ticket; display: grid; }
 .stage { grid-area: stage; display: grid; min-width: 0; }
 .side {
+  position: relative;
   grid-area: side;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;

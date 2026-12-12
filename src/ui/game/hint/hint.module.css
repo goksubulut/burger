@@ -1,0 +1,184 @@
+/* Chef's Choice card */
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-3);
+  padding: var(--tk-space-2) var(--tk-space-2) var(--tk-space-2) var(--tk-space-3);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-mustard-soft);
+  transition: background-color var(--tk-duration-base) var(--tk-ease-out);
+}
+
+.card[data-empty] {
+  background: var(--tk-panel);
+}
+
+.card[data-empty] .hat {
+  filter: grayscale(0.7);
+  opacity: 0.6;
+}
+
+.hat {
+  display: grid;
+  place-items: center;
+}
+
+.copy {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.title {
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-md);
+  font-weight: var(--tk-weight-semibold);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-2);
+  color: var(--tk-ink-soft);
+  font-size: var(--tk-text-xs);
+  white-space: nowrap;
+}
+
+.pips {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.pipSlot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border: 1px solid color-mix(in srgb, var(--tk-mustard-deep) 45%, transparent);
+  border-radius: 50%;
+}
+
+.pip {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: var(--tk-mustard-deep);
+}
+
+.note {
+  margin: 2px 0 0;
+  color: var(--tk-ink-muted);
+  font-size: var(--tk-text-xs);
+}
+
+.again {
+  margin: 2px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tk-mustard-deep);
+  font: inherit;
+  font-size: var(--tk-text-xs);
+  font-weight: var(--tk-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* Hint popup: the chef steps in over the customer */
+.popup {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: var(--tk-z-raised);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tk-space-3);
+  max-height: 100%;
+  padding: var(--tk-space-5);
+  border: 1px solid color-mix(in srgb, var(--tk-mustard-deep) 30%, transparent);
+  border-radius: var(--tk-radius-lg);
+  background: color-mix(in srgb, var(--tk-paper) 96%, transparent);
+  box-shadow: 0 24px 48px -16px rgb(58 35 24 / 0.35), var(--tk-shadow-md);
+  backdrop-filter: blur(16px);
+  overflow: hidden;
+}
+
+.glow {
+  position: absolute;
+  top: -30%;
+  left: 50%;
+  width: 120%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--tk-mustard) 28%, transparent), transparent 62%);
+  pointer-events: none;
+}
+
+.popupHead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+}
+
+.popupEyebrow {
+  color: var(--tk-mustard-deep);
+  font-size: var(--tk-text-xs);
+  font-weight: var(--tk-weight-bold);
+  letter-spacing: var(--tk-tracking-caps);
+  text-transform: uppercase;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--tk-line);
+  border-radius: 50%;
+  background: var(--tk-paper);
+  color: var(--tk-ink-soft);
+  font-size: var(--tk-text-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--tk-ink);
+  border-color: var(--tk-line-strong);
+}
+
+.close:focus-visible {
+  outline: 3px solid var(--tk-focus);
+  outline-offset: 2px;
+}
+
+.chefArt {
+  position: relative;
+  width: min(9rem, 60%);
+  height: auto;
+  filter: drop-shadow(0 10px 14px rgb(58 35 24 / 0.18));
+}
+
+.hintBubble {
+  position: relative;
+  align-self: stretch;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .popup {
+    position: fixed;
+    inset: auto var(--tk-space-3) var(--tk-space-3);
+    z-index: var(--tk-z-modal);
+    max-height: calc(100dvh - var(--tk-space-6));
+  }
+
+  .chefArt {
+    width: 6.5rem;
+  }
+}
