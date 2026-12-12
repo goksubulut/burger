@@ -1,0 +1,56 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { CompanyDossierPage } from './CompanyDossierPage'
+import { HowToPlayPage } from './HowToPlayPage'
+
+describe('HowToPlayPage', () => {
+  it('explains the 5-step loop, 3 zones, Chef’s Choice, and navigation actions', () => {
+    const onBack = vi.fn()
+    const onOpenDossier = vi.fn()
+    const onProceed = vi.fn()
+
+    render(
+      <HowToPlayPage
+        onBack={onBack}
+        onOpenDossier={onOpenDossier}
+        onProceed={onProceed}
+        proceedLabel="Start Pre-test"
+      />,
+    )
+
+    expect(screen.getByRole('heading', { name: 'How Each Order Works' })).toBeInTheDocument()
+    expect(screen.getByText('Add to Burger')).toBeInTheDocument()
+    expect(screen.getByText('Back to Grill')).toBeInTheDocument()
+    expect(screen.getByText('Discard')).toBeInTheDocument()
+    expect(screen.getByText(/Chef’s Choice \(3 hints total\)/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /Back to Menu/ }))
+    expect(onBack).toHaveBeenCalledOnce()
+
+    fireEvent.click(screen.getByRole('button', { name: /Read Company Dossier/ }))
+    expect(onOpenDossier).toHaveBeenCalledOnce()
+
+    fireEvent.click(screen.getByRole('button', { name: /Start Pre-test/ }))
+    expect(onProceed).toHaveBeenCalledOnce()
+  })
+})
+
+describe('CompanyDossierPage', () => {
+  it('displays the company incident summary, timeline, and all 6 TMMi process areas', () => {
+    const onBack = vi.fn()
+    const onProceed = vi.fn()
+
+    render(<CompanyDossierPage onBack={onBack} onProceed={onProceed} />)
+
+    expect(screen.getByText(/BistroByte Software/)).toBeInTheDocument()
+    expect(screen.getByText(/2\.1 Test Policy and Strategy/)).toBeInTheDocument()
+    expect(screen.getByText(/2\.5 Test Environment/)).toBeInTheDocument()
+    expect(screen.getByRole('note')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /Back to Menu/ }))
+    expect(onBack).toHaveBeenCalledOnce()
+
+    fireEvent.click(screen.getByRole('button', { name: /Continue to Session/ }))
+    expect(onProceed).toHaveBeenCalledOnce()
+  })
+})

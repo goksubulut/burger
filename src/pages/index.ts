@@ -1,2 +1,5 @@
+export { CompanyDossierPage, type CompanyDossierPageProps } from './CompanyDossierPage'
+export { HowToPlayPage, type HowToPlayPageProps } from './HowToPlayPage'
 export { MainMenuPage, type MainMenuPageProps } from './MainMenuPage'
 export { PageShell, type PageShellProps } from './PageShell'
+export { companyDossier, type CompanyDossierContent } from './content/companyDossier'
