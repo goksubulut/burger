@@ -1,8 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { backgrounds } from '../assets'
 import { Button, Icon } from '../components'
+import { EvidenceCard } from '../cards'
 import { useGameEngine, useGameState } from '../hooks/useGameEngine'
-import type { Classification, GamePhase, GameState } from '../../types/game'
+import type { Classification, EvidenceCardData, GamePhase, GameState } from '../../types/game'
+import { ClassificationDnd } from './classify/ClassificationDnd'
+import type { DropTarget } from './classify/ids'
+import { DraggableEvidence } from './classify/DraggableEvidence'
+import { MissingInfoDialog } from './classify/MissingInfoDialog'
 import { CookingStation } from './CookingStation'
 import { CustomerPanel } from './CustomerPanel'
 import { EvidenceTray } from './EvidenceTray'
@@ -15,11 +20,16 @@ import styles from './GameScreen.module.css'
 
 const phaseOrder: GamePhase[] = ['classify', 'rate', 'defend', 'feedback', 'completed']
 
-function countByZone(state: GameState): Record<Classification, number> {
-  const counts = { burger: 0, grill: 0, trash: 0 }
-  for (const c of Object.values(state.decision.classifications)) if (c) counts[c] += 1
-  return counts
+function placedByZone(state: GameState): Record<Classification, EvidenceCardData[]> {
+  const placed: Record<Classification, EvidenceCardData[]> = { burger: [], grill: [], trash: [] }
+  for (const card of state.order.evidence) {
+    const c = state.decision.classifications[card.id]
+    if (c) placed[c].push(card)
+  }
+  return placed
 }
+
+const shortcutZones: Record<string, Classification> = { '1': 'burger', '2': 'grill', '3': 'trash' }
 
 function buildChecklist(state: GameState, recipeSeen: boolean): ChecklistItem[] {
   const at = phaseOrder.indexOf(state.phase)
@@ -40,11 +50,45 @@ export function GameScreen() {
   const state = useGameState()
   const [recipeOpen, setRecipeOpen] = useState(false)
   const [recipeSeenFor, setRecipeSeenFor] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [missingFor, setMissingFor] = useState<string | null>(null)
 
   const { order, phase } = state
   const total = order.evidence.length
   const classified = Object.keys(state.decision.classifications).length
   const recipeSeen = recipeSeenFor === order.orderId
+
+  const sorting = phase === 'classify'
+  const placements = state.decision.classifications
+  const selectedCard = sorting
+    ? order.evidence.find((e) => e.id === selectedId && !placements[e.id])
+    : undefined
+
+  const place = (evidenceId: string, target: DropTarget) => {
+    if (target === 'tray') {
+      engine.unclassify(evidenceId)
+    } else {
+      engine.classify(evidenceId, target)
+      if (target === 'grill' && !engine.getState().decision.missingInfo[evidenceId]) setMissingFor(evidenceId)
+    }
+    setSelectedId(null)
+  }
+
+  // Keyboard shortcuts while a card is selected: 1/2/3 place it, Escape clears.
+  useEffect(() => {
+    if (!selectedCard || missingFor) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === 'Escape') setSelectedId(null)
+      const zone = shortcutZones[e.key]
+      if (zone) {
+        e.preventDefault()
+        place(selectedCard.id, zone)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   const openRecipe = () => {
     setRecipeOpen(true)
@@ -53,69 +97,100 @@ export function GameScreen() {
 
   return (
     <div className={styles.screen} style={{ ['--bg-image' as string]: `url(${backgrounds.restaurant})` }}>
-      <div className={styles.layout}>
-        <div className={styles.hud}>
-          <GameHud order={order} score={state.score} />
-        </div>
+      <ClassificationDnd evidence={order.evidence} onDrop={place} disabled={!sorting}>
+        <div className={styles.layout}>
+          <div className={styles.hud}>
+            <GameHud order={order} score={state.score} />
+          </div>
 
-        <div className={styles.ticket}>
-          <OrderTicket order={order} onOpenRecipe={openRecipe} />
-        </div>
+          <div className={styles.ticket}>
+            <OrderTicket order={order} onOpenRecipe={openRecipe} />
+          </div>
 
-        <main className={styles.stage}>
-          <PhaseStage phase={phase}>
-            {phase === 'classify' ? (
-              <CookingStation counts={countByZone(state)} />
-            ) : (
-              <UpcomingStep phase={phase} />
-            )}
-          </PhaseStage>
-        </main>
+          <main className={styles.stage}>
+            <PhaseStage phase={phase}>
+              {phase === 'classify' ? (
+                <CookingStation
+                  placed={placedByZone(state)}
+                  missingInfo={state.decision.missingInfo}
+                  missingInfoOptions={order.missingInfoOptions}
+                  selectedCard={selectedCard}
+                  onPlaceSelected={(zone) => selectedCard && place(selectedCard.id, zone)}
+                  onReturn={(id) => place(id, 'tray')}
+                  onEditMissingInfo={setMissingFor}
+                />
+              ) : (
+                <UpcomingStep phase={phase} />
+              )}
+            </PhaseStage>
+          </main>
 
-        <div className={styles.side}>
-          <CustomerPanel customer={state.customer} fallbackLine="Ready to review the evidence, Chef?" />
+          <div className={styles.side}>
+            <CustomerPanel customer={state.customer} fallbackLine="Ready to review the evidence, Chef?" />
 
-          <ServicePanel
-            hints={state.hints}
-            hintsAvailable={state.hints.remaining > 0 && phase !== 'feedback' && phase !== 'completed'}
-            onRequestHint={() => engine.requestHint()}
-            checklist={buildChecklist(state, recipeSeen)}
-            action={
-              phase === 'classify' ? (
-                <>
-                  <Button
-                    size="lg"
-                    fullWidth
-                    disabled={!state.canConfirmClassification}
-                    onClick={() => engine.confirmClassification()}
-                  >
-                    Confirm Classification
+            <ServicePanel
+              hints={state.hints}
+              hintsAvailable={state.hints.remaining > 0 && phase !== 'feedback' && phase !== 'completed'}
+              onRequestHint={() => engine.requestHint()}
+              checklist={buildChecklist(state, recipeSeen)}
+              action={
+                phase === 'classify' ? (
+                  <>
+                    <Button
+                      size="lg"
+                      fullWidth
+                      disabled={!state.canConfirmClassification}
+                      onClick={() => engine.confirmClassification()}
+                    >
+                      Confirm Classification
+                    </Button>
+                    {!state.canConfirmClassification && (
+                      <p className={styles.actionHint}>
+                        {classified < total
+                          ? `Classify all ${total} cards to continue`
+                          : 'Choose what is missing for each card on the grill'}
+                      </p>
+                    )}
+                  </>
+                ) : phase === 'feedback' ? (
+                  <Button size="lg" fullWidth onClick={() => engine.nextOrder()}>
+                    Next Order
                   </Button>
-                  {!state.canConfirmClassification && (
-                    <p className={styles.actionHint}>
-                      Classify all {total} cards to continue
-                    </p>
-                  )}
-                </>
-              ) : phase === 'feedback' ? (
-                <Button size="lg" fullWidth onClick={() => engine.nextOrder()}>
-                  Next Order
-                </Button>
-              ) : undefined
-            }
-          />
-        </div>
+                ) : undefined
+              }
+            />
+          </div>
 
-        <div className={styles.tray}>
-          <EvidenceTray
-            evidence={order.evidence}
-            classifiedCount={classified}
-            placements={state.decision.classifications}
-          />
+          <div className={styles.tray}>
+            <EvidenceTray
+              cards={sorting ? order.evidence.filter((e) => !placements[e.id]) : order.evidence}
+              total={total}
+              classifiedCount={classified}
+              droppable={sorting}
+              renderCard={(card) =>
+                sorting ? (
+                  <DraggableEvidence
+                    card={card}
+                    selected={selectedId === card.id}
+                    onSelect={(c) => setSelectedId((cur) => (cur === c.id ? null : c.id))}
+                  />
+                ) : (
+                  <EvidenceCard card={card} state="classified" placedIn={placements[card.id]} />
+                )
+              }
+            />
+          </div>
         </div>
-      </div>
+      </ClassificationDnd>
 
       <RecipeModal order={order} open={recipeOpen} onClose={() => setRecipeOpen(false)} />
+      <MissingInfoDialog
+        card={order.evidence.find((e) => e.id === missingFor) ?? null}
+        options={order.missingInfoOptions}
+        value={missingFor ? state.decision.missingInfo[missingFor] : undefined}
+        onChoose={(optionId) => missingFor && engine.selectMissingInfo(missingFor, optionId)}
+        onClose={() => setMissingFor(null)}
+      />
     </div>
   )
 }
