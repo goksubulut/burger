@@ -142,6 +142,12 @@ function isValidBreakdownMap(value: unknown, allowedKeys: readonly string[]): bo
 
 function isValidAssessmentRecord(value: unknown): value is AssessmentRecord {
   if (!isRecord(value)) return false
+  if (
+    value.questionIds !== undefined &&
+    (!Array.isArray(value.questionIds) || !value.questionIds.every(isNonEmptyString))
+  ) {
+    return false
+  }
   if (!isStringRecord(value.answers)) return false
   if (value.score !== undefined && !isNonNegativeNumber(value.score)) return false
   if (value.total !== undefined && !isNonNegativeNumber(value.total)) return false

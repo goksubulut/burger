@@ -8,7 +8,11 @@ import {
 import type { GameEngine } from '../types/engine'
 import { createMockEngine } from '../ui/mocks/mockEngine'
 import { AssessmentPage } from './assessment/AssessmentPage'
-import type { GradedAssessment } from './assessment/questions'
+import {
+  drawBalancedAssessmentPair,
+  resolveQuestionsByIds,
+  type GradedAssessment,
+} from './assessment/questions'
 import { CompanyDossierPage } from './CompanyDossierPage'
 import { GamePage } from './GamePage'
 import { HowToPlayPage } from './HowToPlayPage'
@@ -85,11 +89,13 @@ export function LearningFlow({
     const freshEngine = createPersistedEngine(createBaseEngine(), store)
     setEngine(freshEngine)
     const nowIso = new Date().toISOString()
+    const { preQuestionIds, postQuestionIds } = drawBalancedAssessmentPair()
     store.update((s) => ({
       ...s,
       currentStage: 'pre-test',
       resumeStage: 'pre-test',
-      preTest: { ...s.preTest, startedAt: nowIso },
+      preTest: { ...s.preTest, questionIds: preQuestionIds, startedAt: nowIso },
+      postTest: { ...s.postTest, questionIds: postQuestionIds },
     }))
   }, [createBaseEngine, store])
 
@@ -212,6 +218,7 @@ export function LearningFlow({
       return (
         <AssessmentPage
           kind="pre-test"
+          questions={resolveQuestionsByIds(session.preTest.questionIds, 'pre-test')}
           answers={session.preTest.answers}
           onAnswer={handlePreTestAnswer}
           onComplete={handlePreTestComplete}
@@ -234,6 +241,7 @@ export function LearningFlow({
       return (
         <AssessmentPage
           kind="post-test"
+          questions={resolveQuestionsByIds(session.postTest.questionIds, 'post-test')}
           answers={session.postTest.answers}
           onAnswer={handlePostTestAnswer}
           onComplete={handlePostTestComplete}
@@ -245,6 +253,7 @@ export function LearningFlow({
       return (
         <ResultsPage
           session={session}
+          postTestQuestions={resolveQuestionsByIds(session.postTest.questionIds, 'post-test')}
           onRestart={handleStartNew}
           onBackToMenu={() => goToStage('menu')}
         />

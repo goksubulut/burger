@@ -7,10 +7,13 @@ export { PageShell, type PageShellProps } from './PageShell'
 export { ResultsPage, type ResultsPageProps } from './ResultsPage'
 export { AssessmentPage, type AssessmentPageProps } from './assessment/AssessmentPage'
 export {
+  ASSESSMENT_QUESTION_POOL,
+  drawBalancedAssessmentPair,
   getQuestionsForKind,
   gradeAssessment,
   POST_TEST_QUESTIONS,
   PRE_TEST_QUESTIONS,
+  resolveQuestionsByIds,
   type AssessmentOption,
   type AssessmentQuestion,
   type GradedAssessment,
