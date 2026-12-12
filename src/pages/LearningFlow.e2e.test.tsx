@@ -74,6 +74,7 @@ function completeCurrentOrderUi(orderIndex: number) {
 }
 
 describe('LearningFlow end-to-end', () => {
+  // Plays all 6 orders in jsdom: about 2s locally, 6s+ on GitHub runners, so it needs more than the 5s default.
   it('completes the entire single-player journey from Main Menu through 6 orders to Results', () => {
     const storage = createMemoryStorage()
     const store = createSessionStore({ storage })
@@ -120,7 +121,7 @@ describe('LearningFlow end-to-end', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: /Reset & Play Again/ }))
     expect(screen.getByRole('heading', { name: 'Before You Enter the Kitchen' })).toBeInTheDocument()
     expect(screen.getByText('0/8 answered')).toBeInTheDocument()
-  })
+  }, 30_000)
 
   it('persists and resumes mid-pre-test and mid-order across reloads', () => {
     const storage = createMemoryStorage()
