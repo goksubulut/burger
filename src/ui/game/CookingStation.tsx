@@ -30,6 +30,7 @@ export interface CookingStationProps {
   onPlaceSelected: (zone: Classification) => void
   onReturn: (evidenceId: string) => void
   onEditMissingInfo: (evidenceId: string) => void
+  onInspect?: (card: EvidenceCardData) => void
 }
 
 /** The three classification areas (drop targets and click targets). */
@@ -56,6 +57,7 @@ function DropZone({
   onPlaceSelected,
   onReturn,
   onEditMissingInfo,
+  onInspect,
 }: CookingStationProps & { zone: ZoneInfo; shortcut: number }) {
   const { setNodeRef, isOver, active } = useDroppable({ id: zoneId(z.id) })
   const cards = placed[z.id]
@@ -117,6 +119,7 @@ function DropZone({
               needsMissingInfo={z.id === 'grill'}
               missingInfo={missingInfoOptions.find((o) => o.id === missingInfo[c.id])}
               onEditMissingInfo={() => onEditMissingInfo(c.id)}
+              onInspect={onInspect}
               onReturn={() => onReturn(c.id)}
             />
           ))}

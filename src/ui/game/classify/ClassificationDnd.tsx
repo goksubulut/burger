@@ -77,16 +77,23 @@ export function ClassificationDnd({ evidence, onDrop, disabled, children }: Clas
 
   return (
     <DndContext
-      sensors={disabled ? [] : sensors}
+      sensors={sensors}
       accessibility={{ announcements }}
-      onDragStart={(e: DragStartEvent) => setActiveId(String(e.active.id))}
-      onDragOver={(e) => setOver(Boolean(parseTarget(e.over?.id)))}
+      onDragStart={(e: DragStartEvent) => {
+        if (disabled) return
+        setActiveId(String(e.active.id))
+      }}
+      onDragOver={(e) => {
+        if (disabled) return
+        setOver(Boolean(parseTarget(e.over?.id)))
+      }}
       onDragCancel={() => {
         setActiveId(null)
         setOver(false)
       }}
       onDragEnd={(e: DragEndEvent) => {
         setActiveId(null)
+        if (disabled) return
         const target = parseTarget(e.over?.id)
         if (target) onDrop(String(e.active.id), target)
         // keep overRef until the drop animation has read it

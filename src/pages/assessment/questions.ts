@@ -21,36 +21,6 @@ export interface AssessmentQuestion {
   sourcePage?: string
 }
 
-interface RawSourceQuestion {
-  id: string
-  unit: Unit
-  learningOutcome: LearningObjective
-  prompt: string
-  options: { id: string; text: string }[]
-  correctOptionId: string
-  explanation: string
-  sourcePage?: string
-}
-
-const sourceQuestionFiles = import.meta.glob<RawSourceQuestion[]>(
-  '../../data/source/questions.json',
-  { eager: true, import: 'default' },
-)
-const rawSourceQuestions = Object.values(sourceQuestionFiles)[0] ?? []
-
-/** Official team-authored TMMi v2.0 questions loaded from src/data/source/questions.json when present. */
-export const OFFICIAL_QUESTIONS: AssessmentQuestion[] = rawSourceQuestions.map((q, index) => ({
-  id: q.id,
-  slot: index + 1,
-  unit: q.unit,
-  learningObjective: q.learningOutcome,
-  prompt: q.prompt,
-  options: q.options.map((opt) => ({ id: opt.id, label: opt.text })),
-  correctOptionId: q.correctOptionId,
-  explanation: q.explanation,
-  sourcePage: q.sourcePage,
-}))
-
 export interface GradedAssessment {
   score: number
   total: number
@@ -536,25 +506,33 @@ export const ASSESSMENT_QUESTION_POOL: AssessmentQuestion[] = [
   },
 ]
 
-const POOL_BY_ID = new Map(
-  [...ASSESSMENT_QUESTION_POOL, ...OFFICIAL_QUESTIONS].map((q) => [q.id, q]),
-)
+const POOL_BY_ID = new Map(ASSESSMENT_QUESTION_POOL.map((q) => [q.id, q]))
 const SLOTS = [1, 2, 3, 4, 5, 6, 7, 8] as const
 
-const FALLBACK_PRE_QUESTIONS: AssessmentQuestion[] = SLOTS.map(
+/** Deterministic default 8-question sets (first and second variant of each slot). */
+export const PRE_TEST_QUESTIONS: AssessmentQuestion[] = SLOTS.map(
   (slot) => ASSESSMENT_QUESTION_POOL.filter((q) => q.slot === slot)[0],
 )
 
-const FALLBACK_POST_QUESTIONS: AssessmentQuestion[] = SLOTS.map(
+export const POST_TEST_QUESTIONS: AssessmentQuestion[] = SLOTS.map(
   (slot) => ASSESSMENT_QUESTION_POOL.filter((q) => q.slot === slot)[1],
 )
 
-/** Active default 8-question sets: uses official src/data/source/questions.json when available. */
-export const PRE_TEST_QUESTIONS: AssessmentQuestion[] =
-  OFFICIAL_QUESTIONS.length > 0 ? OFFICIAL_QUESTIONS : FALLBACK_PRE_QUESTIONS
-
-export const POST_TEST_QUESTIONS: AssessmentQuestion[] =
-  OFFICIAL_QUESTIONS.length > 0 ? OFFICIAL_QUESTIONS : FALLBACK_POST_QUESTIONS
+function createSeededRng(seed: string): () => number {
+  let state = 2166136261
+  for (let i = 0; i < seed.length; i += 1) {
+    state ^= seed.charCodeAt(i)
+    state = Math.imul(state, 16777619)
+  }
+  let a = state >>> 0 || 1
+  return () => {
+    a |= 0
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
 
 function shuffleWithRng<T>(items: readonly T[], rng: () => number): T[] {
   const copy = [...items]
@@ -568,23 +546,14 @@ function shuffleWithRng<T>(items: readonly T[], rng: () => number): T[] {
 }
 
 /**
- * Draws a balanced pair of 8-question Pre-test and Post-test sets.
- * When official TMMi v2.0 questions exist (src/data/source/questions.json), uses all 8 official
- * items in independently shuffled orders for pre-test and post-test; otherwise draws a
- * non-overlapping pair from the 24-question fallback pool.
+ * Draws a balanced, non-overlapping pair of 8-question Pre-test and Post-test sets
+ * from the 24-question jargon-free TMMi Level 2 pool (1 variant per slot for Pre-test,
+ * a different variant from the same slot for Post-test).
  */
 export function drawBalancedAssessmentPair(rng: () => number = Math.random): {
   preQuestionIds: string[]
   postQuestionIds: string[]
 } {
-  if (OFFICIAL_QUESTIONS.length > 0) {
-    const ids = OFFICIAL_QUESTIONS.map((q) => q.id)
-    return {
-      preQuestionIds: shuffleWithRng(ids, rng),
-      postQuestionIds: shuffleWithRng(ids, rng),
-    }
-  }
-
   const preQuestionIds: string[] = []
   const postQuestionIds: string[] = []
 
@@ -601,12 +570,23 @@ export function drawBalancedAssessmentPair(rng: () => number = Math.random): {
 export function resolveQuestionsByIds(
   ids: readonly string[] | undefined,
   fallbackKind: AssessmentKind,
+  seed?: string,
 ): AssessmentQuestion[] {
-  if (!ids || ids.length === 0) return getQuestionsForKind(fallbackKind)
-  const resolved = ids
-    .map((id) => POOL_BY_ID.get(id))
-    .filter((q): q is AssessmentQuestion => q !== undefined)
-  return resolved.length > 0 ? resolved : getQuestionsForKind(fallbackKind)
+  const base =
+    !ids || ids.length === 0
+      ? getQuestionsForKind(fallbackKind)
+      : (() => {
+          const resolved = ids
+            .map((id) => POOL_BY_ID.get(id))
+            .filter((q): q is AssessmentQuestion => q !== undefined)
+          return resolved.length > 0 ? resolved : getQuestionsForKind(fallbackKind)
+        })()
+
+  if (!seed) return base
+  return base.map((q) => ({
+    ...q,
+    options: shuffleWithRng(q.options, createSeededRng(`${seed}:${q.id}`)),
+  }))
 }
 
 export function getQuestionsForKind(kind: AssessmentKind): AssessmentQuestion[] {

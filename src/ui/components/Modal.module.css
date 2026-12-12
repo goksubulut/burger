@@ -7,6 +7,7 @@
   background: var(--tk-paper);
   color: var(--tk-ink);
   box-shadow: var(--tk-shadow-lg);
+  isolation: isolate;
   overflow: auto;
 }
 
@@ -15,7 +16,7 @@
 }
 
 .dialog::backdrop {
-  background: var(--tk-scrim);
+  background: rgb(43 24 14 / 0.56);
   backdrop-filter: blur(6px);
   animation: fade var(--tk-duration-slow) var(--tk-ease-out);
 }

@@ -2,29 +2,42 @@
   position: relative;
 }
 
-.utilityBar {
-  position: fixed;
-  right: var(--tk-space-4);
-  bottom: var(--tk-space-4);
-  z-index: var(--tk-z-raised);
+.settingsBody {
   display: flex;
-  align-items: center;
-  gap: var(--tk-space-1);
-  padding: var(--tk-space-1);
-  border: 1px solid var(--tk-line-strong);
-  border-radius: var(--tk-radius-pill);
-  background: rgb(255 252 246 / 0.92);
-  box-shadow: var(--tk-shadow-md);
-  backdrop-filter: blur(8px);
+  flex-direction: column;
+  gap: var(--tk-space-4);
 }
 
-@media (max-width: 760px) {
-  .utilityBar {
-    position: sticky;
-    right: auto;
-    bottom: var(--tk-space-2);
-    justify-content: center;
-    width: fit-content;
-    margin: 0 auto var(--tk-space-3);
-  }
+.statusRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-space-2);
+}
+
+.note {
+  font-size: var(--tk-text-sm);
+  color: var(--tk-ink-soft);
+}
+
+.menuList {
+  display: grid;
+  gap: var(--tk-space-2);
+}
+
+.confirmBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-space-3);
+  padding: var(--tk-space-4);
+  border-radius: var(--tk-radius-md);
+  border: 1px solid var(--tk-red);
+  background: var(--tk-red-soft);
+  color: var(--tk-ink);
+  font-size: var(--tk-text-sm);
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--tk-space-2);
 }

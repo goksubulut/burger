@@ -7,10 +7,11 @@ export interface DraggableEvidenceProps {
   card: EvidenceCardData
   selected: boolean
   onSelect: (card: EvidenceCardData) => void
+  onInspect?: (card: EvidenceCardData) => void
 }
 
 /** Evidence card in the tray: drag it, or click / Enter to select it. */
-export function DraggableEvidence({ card, selected, onSelect }: DraggableEvidenceProps) {
+export function DraggableEvidence({ card, selected, onSelect, onInspect }: DraggableEvidenceProps) {
   const { setNodeRef, listeners, attributes, isDragging } = useDraggable({ id: card.id })
   // Keyboard users classify with select → zone (or keys 1–3), so dnd-kit's keydown is not used.
   const { onKeyDown: _ignored, ...pointerListeners } = listeners ?? {}
@@ -21,6 +22,7 @@ export function DraggableEvidence({ card, selected, onSelect }: DraggableEvidenc
         card={card}
         state={selected ? 'selected' : 'idle'}
         onSelect={onSelect}
+        onInspect={onInspect}
         {...pointerListeners}
         aria-roledescription={attributes['aria-roledescription']}
         aria-describedby="tk-classify-help"

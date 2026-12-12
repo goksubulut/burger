@@ -17,6 +17,8 @@ export interface EvidenceCardProps extends Omit<HTMLAttributes<HTMLElement>, 'on
   variant?: 'compact' | 'full' | 'mini'
   /** Makes the card a toggle button (click / Enter / Space). */
   onSelect?: (card: EvidenceCardData) => void
+  /** Optional handler to open the full record in a modal without selecting/dragging. */
+  onInspect?: (card: EvidenceCardData) => void
 }
 
 export function EvidenceCard({
@@ -25,6 +27,7 @@ export function EvidenceCard({
   placedIn,
   variant = 'compact',
   onSelect,
+  onInspect,
   className,
   ...rest
 }: EvidenceCardProps) {
@@ -60,11 +63,32 @@ export function EvidenceCard({
         </div>
       </div>
       <p className={styles.text}>{card.text}</p>
-      {placedIn && (
-        <p className={styles.placed}>
-          <span className={styles.dot} aria-hidden="true" />
-          {classificationLabel[placedIn]}
-        </p>
+      {(placedIn || (onInspect && variant !== 'full')) && (
+        <div className={styles.footer}>
+          {placedIn ? (
+            <p className={styles.placed}>
+              <span className={styles.dot} aria-hidden="true" />
+              {classificationLabel[placedIn]}
+            </p>
+          ) : (
+            <span />
+          )}
+          {onInspect && variant !== 'full' && (
+            <button
+              type="button"
+              className={styles.inspect}
+              aria-label={`Read full record ${card.id}`}
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation()
+                onInspect(card)
+              }}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              Read full
+            </button>
+          )}
+        </div>
       )}
     </CardFrame>
   )
