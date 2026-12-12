@@ -1,5 +1,6 @@
 import { useDroppable } from '@dnd-kit/core'
-import type { ReactNode } from 'react'
+import { motion } from 'motion/react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Icon, Panel } from '../components'
 import type { EvidenceCardData } from '../../types/game'
 import { TRAY_ID } from './classify/ids'
@@ -13,12 +14,28 @@ export interface EvidenceTrayProps {
   renderCard: (card: EvidenceCardData) => ReactNode
   /** Accept cards dropped back from the station. */
   droppable?: boolean
+  /** Changes with each order, so the new hand is dealt in. */
+  dealKey?: string
 }
 
 /** Bottom strip with the order's evidence cards; also the drop target for undo. */
-export function EvidenceTray({ cards, total, classifiedCount, renderCard, droppable = false }: EvidenceTrayProps) {
+export function EvidenceTray({
+  cards,
+  total,
+  classifiedCount,
+  renderCard,
+  droppable = false,
+  dealKey,
+}: EvidenceTrayProps) {
   const { setNodeRef, isOver, active } = useDroppable({ id: TRAY_ID, disabled: !droppable })
   const left = total - classifiedCount
+  // Stagger only while a new hand is being dealt; a card sent back later just slides in.
+  const [dealt, setDealt] = useState<string | undefined>(undefined)
+  const dealing = dealt !== dealKey
+  useEffect(() => {
+    const t = setTimeout(() => setDealt(dealKey), 1200)
+    return () => clearTimeout(t)
+  }, [dealKey])
   return (
     <Panel
       eyebrow="Your mise en place"
@@ -41,16 +58,38 @@ export function EvidenceTray({ cards, total, classifiedCount, renderCard, droppa
         data-armed={(droppable && Boolean(active)) || undefined}
       >
         {cards.length > 0 ? (
-          <ul className={styles.cards} style={{ ['--count' as string]: Math.max(cards.length, 3) }}>
-            {cards.map((card) => (
-              <li key={card.id}>{renderCard(card)}</li>
+          <ul
+            key={dealKey}
+            className={styles.cards}
+            style={{ ['--count' as string]: Math.max(cards.length, 3) }}
+          >
+            {cards.map((card, i) => (
+              <motion.li
+                key={card.id}
+                layout="position"
+                initial={{ opacity: 0, y: 36, rotate: i % 2 ? 3 : -3, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
+                transition={{
+                  layout: { type: 'spring', stiffness: 380, damping: 34 },
+                  default: {
+                    type: 'spring',
+                    stiffness: 260,
+                    damping: 22,
+                    delay: dealing ? 0.35 + i * 0.07 : 0,
+                  },
+                  opacity: { duration: 0.25, delay: dealing ? 0.35 + i * 0.07 : 0 },
+                }}
+              >
+                {renderCard(card)}
+              </motion.li>
             ))}
           </ul>
         ) : (
           <div className={styles.empty}>
             <Icon name="approved" size={36} />
             <p>
-              Every card is on the station. Move any card back here to rethink it, or confirm when you are ready.
+              Every card is on the station. Move any card back here to rethink it, or confirm when you are
+              ready.
             </p>
           </div>
         )}

@@ -1,4 +1,5 @@
 import { useDroppable } from '@dnd-kit/core'
+import { motion, type TargetAndTransition } from 'motion/react'
 import { Icon } from '../components'
 import type { Classification, EvidenceCardData, Option } from '../../types/game'
 import { zoneId } from './classify/ids'
@@ -6,6 +7,16 @@ import { ZoneChip } from './classify/ZoneChip'
 import { Burger } from './burger/Burger'
 import { zones, type ZoneInfo } from './zones'
 import styles from './CookingStation.module.css'
+
+/** A small reaction from the station when a card lands: the grill flares, the bin wobbles. */
+const reaction: Partial<Record<string, TargetAndTransition>> = {
+  grill: {
+    scale: [1, 1.22, 0.96, 1],
+    filter: ['brightness(1)', 'brightness(1.35) saturate(1.3)', 'brightness(1)'],
+    transition: { duration: 0.6, ease: 'easeOut' },
+  },
+  trash: { rotate: [0, -14, 11, -6, 3, 0], y: [0, -4, 0], transition: { duration: 0.7, ease: 'easeOut' } },
+}
 
 export interface CookingStationProps {
   /** Changes when a new order starts: the burger is served and a fresh plate arrives. */
@@ -68,20 +79,30 @@ function DropZone({
         className={styles.target}
         disabled={!selectedCard}
         onClick={() => onPlaceSelected(z.id)}
-        aria-label={selectedCard ? `${z.action}: place ${selectedCard.title} here (key ${shortcut})` : `${z.action}`}
+        aria-label={
+          selectedCard ? `${z.action}: place ${selectedCard.title} here (key ${shortcut})` : `${z.action}`
+        }
         aria-keyshortcuts={String(shortcut)}
       >
         {!isBurger && (
-          <span className={styles.art}>
+          <motion.span
+            key={cards.length}
+            className={styles.art}
+            animate={cards.length ? reaction[z.id] : undefined}
+          >
             <Icon name={z.icon} size={filled ? 26 : 60} />
-          </span>
+          </motion.span>
         )}
         <span className={styles.copy}>
           <span className={styles.action}>{z.action}</span>
           <span className={styles.title}>{z.title}</span>
           {!filled && <span className={styles.hint}>{z.hint}</span>}
         </span>
-        {selectedCard && <span className={styles.key} aria-hidden="true">{shortcut}</span>}
+        {selectedCard && (
+          <span className={styles.key} aria-hidden="true">
+            {shortcut}
+          </span>
+        )}
       </button>
 
       {filled && (

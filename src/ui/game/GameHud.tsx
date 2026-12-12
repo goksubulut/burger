@@ -1,6 +1,7 @@
 import { branding } from '../assets'
 import { Badge, Icon, IconButton, StepProgress } from '../components'
 import type { OrderView } from '../../types/game'
+import { AnimatedNumber } from './motion/AnimatedNumber'
 import styles from './GameHud.module.css'
 
 export interface GameHudProps {
@@ -36,7 +37,10 @@ export function GameHud({ order, score, onOpenSettings }: GameHudProps) {
       <div className={styles.score} aria-live="polite">
         <Icon name="star" size="md" />
         <span className={styles.label}>Score</span>
-        <span className={styles.scoreValue}>{score}</span>
+        <span className="tk-visually-hidden">{score}</span>
+        <span className={styles.scoreValue} aria-hidden="true">
+          <AnimatedNumber value={score} />
+        </span>
       </div>
 
       <IconButton icon="settings" label="Settings" onClick={onOpenSettings} />

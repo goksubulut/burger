@@ -5,7 +5,7 @@ export type PanelTone = 'neutral' | 'red' | 'plum' | 'green' | 'mustard'
 
 export interface PanelProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   /** Small caps label above the title, e.g. "Order ticket". */
-  eyebrow?: string
+  eyebrow?: ReactNode
   title?: ReactNode
   /** Accent color of the eyebrow and the top hairline. */
   tone?: PanelTone
