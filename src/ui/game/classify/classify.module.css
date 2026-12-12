@@ -127,20 +127,34 @@
 .options {
   display: grid;
   gap: var(--tk-space-2);
+  max-height: min(46dvh, 22rem);
+  overflow-y: auto;
   margin: 0;
-  padding: 0;
+  padding: 2px;
   border: 0;
+}
+
+.options[data-many] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 680px) {
+  .options[data-many] {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .option {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--tk-space-3);
-  padding: var(--tk-space-3) var(--tk-space-4);
+  padding: var(--tk-space-3);
   border: 1px solid var(--tk-line);
   border-radius: var(--tk-radius-md);
   background: var(--tk-paper);
   color: var(--tk-ink);
+  font-size: var(--tk-text-sm);
+  line-height: 1.4;
   cursor: pointer;
   transition: border-color var(--tk-duration-base), background-color var(--tk-duration-base);
 }
@@ -155,6 +169,8 @@
 }
 
 .option input {
+  margin-top: 3px;
+  flex-shrink: 0;
   accent-color: var(--tk-mustard-deep);
 }
 

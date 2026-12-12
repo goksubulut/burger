@@ -62,8 +62,12 @@ function buildChecklist(state: GameState, recipeSeen: boolean): ChecklistItem[] 
   return items.map((item, i) => ({ ...item, current: i === current }))
 }
 
+export interface GameScreenProps {
+  onOpenSettings?: () => void
+}
+
 /** Main game screen. Reads everything from the engine; holds only view state. */
-export function GameScreen() {
+export function GameScreen({ onOpenSettings }: GameScreenProps = {}) {
   const engine = useGameEngine()
   const state = useGameState()
   const [recipeOpen, setRecipeOpen] = useState(false)
@@ -127,7 +131,7 @@ export function GameScreen() {
       <ClassificationDnd evidence={order.evidence} onDrop={place} disabled={!sorting}>
         <main className={styles.layout}>
           <div className={styles.hud}>
-            <GameHud order={order} score={state.score} />
+            <GameHud order={order} score={state.score} onOpenSettings={onOpenSettings} />
           </div>
 
           <div className={styles.ticket}>

@@ -244,6 +244,7 @@ export function LearningFlow({
           onOpenMenu={() => goToStage('menu')}
           onOpenHowToPlay={() => openInfoStage('how-to-play', 'game')}
           onOpenDossier={() => openInfoStage('dossier', 'game')}
+          onRestart={handleStartNew}
         />
       )
 

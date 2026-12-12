@@ -6,7 +6,6 @@ import {
   ASSESSMENT_QUESTION_POOL,
   drawBalancedAssessmentPair,
   gradeAssessment,
-  OFFICIAL_QUESTIONS,
   POST_TEST_QUESTIONS,
   PRE_TEST_QUESTIONS,
   resolveQuestionsByIds,
@@ -90,8 +89,7 @@ describe('assessment', () => {
     expect(screen.getByText(POST_TEST_QUESTIONS[0].prompt)).toBeInTheDocument()
   })
 
-  it('loads official TMMi v2.0 questions and keeps fallback 24-question pool jargon-free', () => {
-    expect(OFFICIAL_QUESTIONS).toHaveLength(8)
+  it('draws balanced non-overlapping pre/post pairs from a jargon-free 24-question pool', () => {
     expect(ASSESSMENT_QUESTION_POOL).toHaveLength(24)
 
     for (const q of ASSESSMENT_QUESTION_POOL) {
@@ -102,10 +100,11 @@ describe('assessment', () => {
     const { preQuestionIds, postQuestionIds } = drawBalancedAssessmentPair(() => 0.42)
     expect(preQuestionIds).toHaveLength(8)
     expect(postQuestionIds).toHaveLength(8)
+    expect(preQuestionIds.filter((id) => postQuestionIds.includes(id))).toHaveLength(0)
 
     const pre = resolveQuestionsByIds(preQuestionIds, 'pre-test')
     const post = resolveQuestionsByIds(postQuestionIds, 'post-test')
-    expect(pre).toHaveLength(8)
-    expect(post).toHaveLength(8)
+    expect(pre.map((q) => q.unit)).toEqual(post.map((q) => q.unit))
+    expect(pre.map((q) => q.learningObjective)).toEqual(post.map((q) => q.learningObjective))
   })
 })

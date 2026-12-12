@@ -13,8 +13,15 @@ export interface MissingInfoDialogProps {
 
 /** Asked when a card goes back to the grill: what would make this evidence sufficient? */
 export function MissingInfoDialog({ card, options, value, onChoose, onClose }: MissingInfoDialogProps) {
+  const manyOptions = options.length > 3
   return (
-    <Modal open={Boolean(card)} onClose={onClose} eyebrow="Back to Grill" title="What is missing?" size="sm">
+    <Modal
+      open={Boolean(card)}
+      onClose={onClose}
+      eyebrow="Back to Grill"
+      title="What is missing?"
+      size={manyOptions ? 'lg' : 'md'}
+    >
       {card && <MissingInfoForm key={card.id} card={card} options={options} value={value} onChoose={onChoose} onClose={onClose} />}
     </Modal>
   )
@@ -23,6 +30,7 @@ export function MissingInfoDialog({ card, options, value, onChoose, onClose }: M
 function MissingInfoForm({ card, options, value, onChoose, onClose }: Omit<MissingInfoDialogProps, 'card'> & { card: EvidenceCardData }) {
   const [choice, setChoice] = useState(value)
   const name = useId()
+  const manyOptions = options.length > 3
   return (
     <form
       className={styles.missingForm}
@@ -37,7 +45,7 @@ function MissingInfoForm({ card, options, value, onChoose, onClose }: Omit<Missi
       <p>
         <strong>{card.title}</strong> is relevant but not enough on its own. Choose the information it lacks.
       </p>
-      <fieldset className={styles.options}>
+      <fieldset className={styles.options} data-many={manyOptions || undefined}>
         <legend className="tk-visually-hidden">Missing information</legend>
         {options.map((o) => (
           <label key={o.id} className={styles.option} data-checked={choice === o.id || undefined}>
