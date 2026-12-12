@@ -54,3 +54,13 @@
   color: var(--tk-green-deep);
   font-size: var(--tk-text-xl);
 }
+
+.slot {
+  display: grid;
+  min-height: 0;
+}
+
+.slotItem {
+  display: grid;
+  min-height: 0;
+}

@@ -1,9 +1,16 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { backgrounds } from '../assets'
 import { Button, Icon } from '../components'
 import { EvidenceCard } from '../cards'
 import { useGameEngine, useGameState } from '../hooks/useGameEngine'
-import type { Classification, EvidenceCardData, GamePhase, GameState, GoalRating, Defense } from '../../types/game'
+import type {
+  Classification,
+  EvidenceCardData,
+  GamePhase,
+  GameState,
+  GoalRating,
+  Defense,
+} from '../../types/game'
 import { ClassificationDnd } from './classify/ClassificationDnd'
 import type { DropTarget } from './classify/ids'
 import { DraggableEvidence } from './classify/DraggableEvidence'
@@ -20,6 +27,7 @@ import { DialoguePanel } from './dialogue/DialoguePanel'
 import { FeedbackView } from './feedback/FeedbackView'
 import { HintPopup } from './hint/HintPopup'
 import { ServicePanel, type ChecklistItem } from './ServicePanel'
+import motionStyles from './motion/motion.module.css'
 import styles from './GameScreen.module.css'
 
 const phaseOrder: GamePhase[] = ['classify', 'rate', 'defend', 'feedback', 'completed']
@@ -184,14 +192,16 @@ export function GameScreen() {
               action={
                 phase === 'classify' ? (
                   <>
-                    <Button
-                      size="lg"
-                      fullWidth
-                      disabled={!state.canConfirmClassification}
-                      onClick={() => engine.confirmClassification()}
-                    >
-                      Confirm Classification
-                    </Button>
+                    <Ready on={state.canConfirmClassification}>
+                      <Button
+                        size="lg"
+                        fullWidth
+                        disabled={!state.canConfirmClassification}
+                        onClick={() => engine.confirmClassification()}
+                      >
+                        Confirm Classification
+                      </Button>
+                    </Ready>
                     {!state.canConfirmClassification && (
                       <p className={styles.actionHint}>
                         {classified < total
@@ -202,31 +212,45 @@ export function GameScreen() {
                   </>
                 ) : phase === 'rate' ? (
                   <>
-                    <Button size="lg" fullWidth disabled={!rating} onClick={() => rating && engine.submitRating(rating)}>
-                      Confirm Rating
-                    </Button>
+                    <Ready on={!!rating}>
+                      <Button
+                        size="lg"
+                        fullWidth
+                        disabled={!rating}
+                        onClick={() => rating && engine.submitRating(rating)}
+                      >
+                        Confirm Rating
+                      </Button>
+                    </Ready>
                     {!rating && <p className={styles.actionHint}>Choose a rating to continue</p>}
                   </>
                 ) : phase === 'defend' ? (
                   <>
-                    <Button
-                      size="lg"
-                      fullWidth
-                      disabled={!defenseReady}
-                      onClick={() =>
-                        defense.evidenceId &&
-                        defense.justificationId &&
-                        engine.submitDefense({ evidenceId: defense.evidenceId, justificationId: defense.justificationId })
-                      }
-                    >
-                      Answer the Customer
-                    </Button>
+                    <Ready on={defenseReady}>
+                      <Button
+                        size="lg"
+                        fullWidth
+                        disabled={!defenseReady}
+                        onClick={() =>
+                          defense.evidenceId &&
+                          defense.justificationId &&
+                          engine.submitDefense({
+                            evidenceId: defense.evidenceId,
+                            justificationId: defense.justificationId,
+                          })
+                        }
+                      >
+                        Answer the Customer
+                      </Button>
+                    </Ready>
                     {!defenseReady && <p className={styles.actionHint}>Pick a record and a reasoning</p>}
                   </>
                 ) : phase === 'feedback' ? (
-                  <Button size="lg" fullWidth onClick={() => engine.nextOrder()}>
-                    Next Order
-                  </Button>
+                  <Ready on>
+                    <Button size="lg" fullWidth onClick={() => engine.nextOrder()}>
+                      Next Order
+                    </Button>
+                  </Ready>
                 ) : undefined
               }
             />
@@ -238,6 +262,7 @@ export function GameScreen() {
               total={total}
               classifiedCount={classified}
               droppable={sorting}
+              dealKey={order.orderId}
               renderCard={(card) =>
                 sorting ? (
                   <DraggableEvidence
@@ -278,4 +303,9 @@ function UpcomingStep({ phase }: { phase: GamePhase }) {
       <p>{upcoming[phase]}</p>
     </div>
   )
+}
+
+/** Wraps a primary action; it glows once when it becomes available. */
+function Ready({ on, children }: { on: boolean; children: ReactNode }) {
+  return <div className={on ? motionStyles.ready : undefined}>{children}</div>
 }
