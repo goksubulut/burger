@@ -2,6 +2,7 @@ export { CompanyDossierPage, type CompanyDossierPageProps } from './CompanyDossi
 export { HowToPlayPage, type HowToPlayPageProps } from './HowToPlayPage'
 export { MainMenuPage, type MainMenuPageProps } from './MainMenuPage'
 export { PageShell, type PageShellProps } from './PageShell'
+export { ResultsPage, type ResultsPageProps } from './ResultsPage'
 export { AssessmentPage, type AssessmentPageProps } from './assessment/AssessmentPage'
 export {
   getQuestionsForKind,
