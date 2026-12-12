@@ -28,6 +28,8 @@ export interface AssessmentBreakdown {
 }
 
 export interface AssessmentRecord {
+  /** Optional ordered question IDs drawn from the question pool for this session. */
+  questionIds?: string[]
   answers: Record<string, string>
   score?: number
   total?: number

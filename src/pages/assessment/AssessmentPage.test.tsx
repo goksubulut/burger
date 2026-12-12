@@ -3,9 +3,12 @@ import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { AssessmentPage } from './AssessmentPage'
 import {
+  ASSESSMENT_QUESTION_POOL,
+  drawBalancedAssessmentPair,
   gradeAssessment,
   POST_TEST_QUESTIONS,
   PRE_TEST_QUESTIONS,
+  resolveQuestionsByIds,
   type GradedAssessment,
 } from './questions'
 
@@ -83,5 +86,25 @@ describe('assessment', () => {
     )
     expect(screen.getByRole('heading', { name: 'Final Check After Service' })).toBeInTheDocument()
     expect(screen.getByText(POST_TEST_QUESTIONS[0].prompt)).toBeInTheDocument()
+  })
+
+  it('draws balanced non-overlapping pre/post pairs from a jargon-free 24-question pool', () => {
+    expect(ASSESSMENT_QUESTION_POOL).toHaveLength(24)
+
+    // Ensure no kitchen/game-mechanic jargon leaks into academic questions or options
+    for (const q of ASSESSMENT_QUESTION_POOL) {
+      const combined = `${q.prompt} ${q.options.map((o) => o.label).join(' ')}`
+      expect(combined).not.toMatch(/Add to Burger|Back to Grill|Discard/i)
+    }
+
+    const { preQuestionIds, postQuestionIds } = drawBalancedAssessmentPair(() => 0.42)
+    expect(preQuestionIds).toHaveLength(8)
+    expect(postQuestionIds).toHaveLength(8)
+    expect(preQuestionIds.filter((id) => postQuestionIds.includes(id))).toHaveLength(0)
+
+    const pre = resolveQuestionsByIds(preQuestionIds, 'pre-test')
+    const post = resolveQuestionsByIds(postQuestionIds, 'post-test')
+    expect(pre.map((q) => q.unit)).toEqual(post.map((q) => q.unit))
+    expect(pre.map((q) => q.learningObjective)).toEqual(post.map((q) => q.learningObjective))
   })
 })

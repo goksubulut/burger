@@ -2,7 +2,10 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { createSessionStore, STORAGE_KEY, type StorageLike } from '../storage'
 import { mockOrders } from '../ui/mocks/mockOrders'
-import { POST_TEST_QUESTIONS, PRE_TEST_QUESTIONS } from './assessment/questions'
+import {
+  resolveQuestionsByIds,
+  type AssessmentQuestion,
+} from './assessment/questions'
 import { LearningFlow } from './LearningFlow'
 
 function createMemoryStorage(): StorageLike {
@@ -19,7 +22,7 @@ function createMemoryStorage(): StorageLike {
 }
 
 function answerAllQuestions(
-  questions: typeof PRE_TEST_QUESTIONS,
+  questions: AssessmentQuestion[],
   pickCorrect: boolean,
   submitButtonPattern: RegExp,
 ) {
@@ -90,7 +93,8 @@ describe('LearningFlow end-to-end', () => {
     // 2. Start Shift -> 8-question Pre-test (pick incorrect to verify positive learning gain)
     fireEvent.click(screen.getByRole('button', { name: /Start Shift/ }))
     expect(screen.getByRole('heading', { name: 'Before You Enter the Kitchen' })).toBeInTheDocument()
-    answerAllQuestions(PRE_TEST_QUESTIONS, false, /Finish Pre-test & Start Orders/)
+    const drawnPre = resolveQuestionsByIds(store.getSession().preTest.questionIds, 'pre-test')
+    answerAllQuestions(drawnPre, false, /Finish Pre-test & Start Orders/)
 
     // 3. Complete all 6 orders in GameScreen
     for (let i = 0; i < mockOrders.length; i += 1) {
@@ -100,7 +104,8 @@ describe('LearningFlow end-to-end', () => {
 
     // 4. Automatically lands on 8-question Post-test -> answer all correctly
     expect(screen.getByRole('heading', { name: 'Final Check After Service' })).toBeInTheDocument()
-    answerAllQuestions(POST_TEST_QUESTIONS, true, /Submit Post-test & View Results/)
+    const drawnPost = resolveQuestionsByIds(store.getSession().postTest.questionIds, 'post-test')
+    answerAllQuestions(drawnPost, true, /Submit Post-test & View Results/)
 
     // 5. Results screen shows K1/K2/K3, learning gain (+8), and anonymous session ID
     expect(screen.getByRole('heading', { name: 'Your TMMi Level 2 Results' })).toBeInTheDocument()
@@ -121,10 +126,12 @@ describe('LearningFlow end-to-end', () => {
     const storage = createMemoryStorage()
 
     // First mount: start pre-test and answer 3 questions
-    const { unmount } = render(<LearningFlow store={createSessionStore({ storage })} />)
+    const initialStore = createSessionStore({ storage })
+    const { unmount } = render(<LearningFlow store={initialStore} />)
     fireEvent.click(screen.getByRole('button', { name: /Start Shift/ }))
+    const drawnPre = resolveQuestionsByIds(initialStore.getSession().preTest.questionIds, 'pre-test')
     for (let i = 0; i < 3; i += 1) {
-      const q = PRE_TEST_QUESTIONS[i]
+      const q = drawnPre[i]
       fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Question ${i + 1}`) }))
       fireEvent.click(screen.getByRole('radio', { name: q.options[0].label }))
     }
@@ -135,7 +142,7 @@ describe('LearningFlow end-to-end', () => {
     expect(screen.getByText('3/8 answered')).toBeInTheDocument()
 
     // Finish pre-test and place 1 card on Order 1
-    answerAllQuestions(PRE_TEST_QUESTIONS, true, /Finish Pre-test & Start Orders/)
+    answerAllQuestions(drawnPre, true, /Finish Pre-test & Start Orders/)
     const firstCard = mockOrders[0].evidence[0]
     fireEvent.click(
       screen.getByRole('button', { name: new RegExp(`^Evidence .*${firstCard.title}`) }),
