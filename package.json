@@ -1,5 +1,5 @@
 {
-  "name": "bug-burger",
+  "name": "test-kitchen",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -11,6 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/fredoka": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

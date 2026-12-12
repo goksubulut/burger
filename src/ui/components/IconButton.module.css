@@ -1,0 +1,36 @@
+.iconButton {
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--tk-radius-pill);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--tk-duration-base) var(--tk-ease-out),
+    transform var(--tk-duration-fast) var(--tk-ease-out),
+    box-shadow var(--tk-duration-base) var(--tk-ease-out);
+}
+
+.soft {
+  background: var(--tk-paper);
+  border-color: var(--tk-line);
+  box-shadow: var(--tk-shadow-sm);
+}
+
+.iconButton:hover:not(:disabled) {
+  background: var(--tk-panel);
+  transform: translateY(-1px);
+}
+
+.iconButton:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.iconButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sm { width: var(--tk-control-sm); height: var(--tk-control-sm); }
+.md { width: var(--tk-control-md); height: var(--tk-control-md); }
+.lg { width: var(--tk-control-lg); height: var(--tk-control-lg); }

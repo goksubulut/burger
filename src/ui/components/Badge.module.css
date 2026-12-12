@@ -1,0 +1,25 @@
+.badge {
+  --_bg: var(--tk-panel);
+  --_fg: var(--tk-ink-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-space-1);
+  height: 1.625rem;
+  padding: 0 var(--tk-space-3);
+  border-radius: var(--tk-radius-pill);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-size: var(--tk-text-xs);
+  font-weight: var(--tk-weight-bold);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.k1 { --_bg: var(--tk-brown-soft); --_fg: var(--tk-brown); }
+.k2 { --_bg: var(--tk-plum-soft); --_fg: var(--tk-plum-deep); }
+.k3 { --_bg: var(--tk-blue-soft); --_fg: var(--tk-blue); }
+.success { --_bg: var(--tk-green-soft); --_fg: var(--tk-green-deep); }
+.warning { --_bg: var(--tk-mustard-soft); --_fg: #8a5d00; }
+.danger { --_bg: var(--tk-red-soft); --_fg: var(--tk-red-deep); }
+.info { --_bg: var(--tk-blue-soft); --_fg: var(--tk-blue); }
+.accent { --_bg: var(--tk-red); --_fg: var(--tk-ink-inverse); }
