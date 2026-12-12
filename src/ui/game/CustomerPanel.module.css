@@ -21,35 +21,10 @@
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
-  animation: settle var(--tk-duration-slow) var(--tk-ease-out);
+  transform-origin: 50% 100%;
 }
 
-.bubble {
-  position: relative;
-  padding: var(--tk-space-3) var(--tk-space-4);
-  border: 1px solid color-mix(in srgb, var(--tk-plum) 28%, transparent);
-  border-radius: var(--tk-radius-md);
-  background: var(--tk-paper);
-  color: var(--tk-ink);
-  font-family: var(--tk-font-display);
-  font-size: var(--tk-text-md);
+.caption {
+  margin: 0;
   text-align: center;
-}
-
-.bubble::before {
-  content: '';
-  position: absolute;
-  top: -7px;
-  left: 50%;
-  width: 12px;
-  height: 12px;
-  border-top: 1px solid color-mix(in srgb, var(--tk-plum) 28%, transparent);
-  border-left: 1px solid color-mix(in srgb, var(--tk-plum) 28%, transparent);
-  background: var(--tk-paper);
-  transform: translateX(-50%) rotate(45deg);
-}
-
-@keyframes settle {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
 }

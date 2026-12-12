@@ -1,6 +1,8 @@
+import { AnimatePresence, motion, type TargetAndTransition } from 'motion/react'
 import { characters } from '../assets'
 import { Panel } from '../components'
-import type { CustomerState } from '../../types/game'
+import type { CustomerExpression, CustomerState } from '../../types/game'
+import { SpeechBubble } from './dialogue/SpeechBubble'
 import { customerPortrait } from './expressions'
 import styles from './CustomerPanel.module.css'
 
@@ -10,6 +12,15 @@ export interface CustomerPanelProps {
   fallbackLine?: string
 }
 
+/** A small body-language beat for each expression, played when the portrait changes. */
+const reaction: Record<CustomerExpression, TargetAndTransition> = {
+  neutral: { y: 0, rotate: 0, scale: 1 },
+  confused: { rotate: [0, -3, 2, 0], transition: { duration: 0.9, ease: 'easeInOut' } },
+  skeptical: { x: [0, 6, 4], rotate: [0, 3, 2], transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
+  happy: { y: [0, -14, 0, -5, 0], transition: { duration: 0.75, times: [0, 0.3, 0.55, 0.75, 1], ease: 'easeOut' } },
+  disappointed: { y: [0, 6, 5], scale: [1, 0.98, 0.985], transition: { duration: 0.8, ease: 'easeOut' } },
+}
+
 export function CustomerPanel({ customer, fallbackLine }: CustomerPanelProps) {
   const mood = customerPortrait[customer.expression]
   const line = customer.line ?? fallbackLine
@@ -17,16 +28,24 @@ export function CustomerPanel({ customer, fallbackLine }: CustomerPanelProps) {
     <Panel eyebrow="Customer" tone="plum" as="aside" aria-label="Customer" style={{ height: '100%' }}>
       <figure className={styles.figure}>
         <div className={styles.stage}>
-          <img
-            key={mood}
-            src={characters[`customer_${mood}`]}
-            alt={`Customer looks ${customer.expression}`}
-            className={styles.portrait}
-          />
+          <AnimatePresence initial={false}>
+            <motion.img
+              key={mood}
+              src={characters[`customer_${mood}`]}
+              alt={`Customer looks ${customer.expression}`}
+              className={styles.portrait}
+              initial={{ opacity: 0, scale: 1.02 }}
+              animate={{ opacity: 1, scale: 1, ...reaction[customer.expression] }}
+              exit={{ opacity: 0, transition: { duration: 0.25 } }}
+              transition={{ opacity: { duration: 0.3 } }}
+            />
+          </AnimatePresence>
         </div>
         {line && (
-          <figcaption className={styles.bubble} aria-live="polite">
-            “{line}”
+          <figcaption className={styles.caption} aria-live="polite">
+            <SpeechBubble key={line} tone="customer" tail="top">
+              {`“${line}”`}
+            </SpeechBubble>
           </figcaption>
         )}
       </figure>
