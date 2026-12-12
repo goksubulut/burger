@@ -11,7 +11,7 @@ export interface ZoneInfo {
 
 /** Copy follows the approved English terminology. */
 export const zones: ZoneInfo[] = [
-  { id: 'burger', icon: 'burger', action: 'Add to Burger', title: 'Supporting evidence', hint: 'Relevant and supports the goal.' },
+  { id: 'burger', icon: 'burger', action: 'Add to Burger', title: 'Strong evidence', hint: 'Shows achievement or a gap on its own.' },
   { id: 'grill', icon: 'grill', action: 'Back to Grill', title: 'Insufficient evidence', hint: 'Relevant, but not enough on its own.' },
   { id: 'trash', icon: 'trash', action: 'Discard', title: 'Irrelevant evidence', hint: 'Not related to this goal.' },
 ]

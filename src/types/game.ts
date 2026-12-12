@@ -37,7 +37,7 @@ export interface Option {
 /* ------------------------------------------------------------------ */
 
 export interface TmmiReference {
-  /** e.g. "TMMi v2.0, 2.1 Test Policy and Strategy, SG1" */
+  /** e.g. "TMMi v2.0, 2.1 Test Policy and Strategy (TPS), G1 Establish a Test Policy" */
   reference: string
   sourcePage: number
 }
