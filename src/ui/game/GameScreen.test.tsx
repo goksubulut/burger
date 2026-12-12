@@ -149,6 +149,35 @@ describe('GameScreen', () => {
     expect(summary).toHaveTextContent('0 irrelevant')
   })
 
+  it('defends the decision: pick a record and a reasoning, then answer the customer', () => {
+    const engine = setup()
+    act(() => {
+      classifyAll(engine)
+      engine.confirmClassification()
+      engine.submitRating('partially-achieved')
+    })
+    const objection = engine.getState().objection!
+    expect(screen.getAllByText(objection.customerLine).length).toBeGreaterThan(0)
+    const submit = screen.getByRole('button', { name: 'Answer the Customer' })
+    expect(submit).toBeDisabled()
+
+    const [first, second] = objection.evidenceOptions
+    fireEvent.click(screen.getByRole('radio', { name: `${first.id} ${first.title}` }))
+    fireEvent.click(screen.getByRole('radio', { name: `${second.id} ${second.title}` }))
+    expect(screen.getByRole('radio', { name: `${first.id} ${first.title}` })).not.toBeChecked()
+    expect(submit).toBeDisabled()
+
+    fireEvent.click(screen.getByRole('radio', { name: objection.justifications[2].label }))
+    expect(submit).toBeEnabled()
+    fireEvent.click(submit)
+    expect(engine.getState().decision.defense).toEqual({
+      evidenceId: second.id,
+      justificationId: objection.justifications[2].id,
+    })
+    expect(engine.getState().phase).toBe('feedback')
+    expect(screen.getByAltText(/Customer looks (happy|disappointed)/)).toBeInTheDocument()
+  })
+
   it('opens the recipe and ticks the checklist item', () => {
     setup()
     fireEvent.click(screen.getByRole('button', { name: /Recipe card/ }))

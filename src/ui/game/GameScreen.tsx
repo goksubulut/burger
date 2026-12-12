@@ -3,7 +3,7 @@ import { backgrounds } from '../assets'
 import { Button, Icon } from '../components'
 import { EvidenceCard } from '../cards'
 import { useGameEngine, useGameState } from '../hooks/useGameEngine'
-import type { Classification, EvidenceCardData, GamePhase, GameState, GoalRating } from '../../types/game'
+import type { Classification, EvidenceCardData, GamePhase, GameState, GoalRating, Defense } from '../../types/game'
 import { ClassificationDnd } from './classify/ClassificationDnd'
 import type { DropTarget } from './classify/ids'
 import { DraggableEvidence } from './classify/DraggableEvidence'
@@ -16,6 +16,7 @@ import { OrderTicket } from './OrderTicket'
 import { PhaseStage } from './PhaseStage'
 import { RecipeModal } from './RecipeModal'
 import { RatingPanel } from './rating/RatingPanel'
+import { DialoguePanel } from './dialogue/DialoguePanel'
 import { ServicePanel, type ChecklistItem } from './ServicePanel'
 import styles from './GameScreen.module.css'
 
@@ -59,12 +60,15 @@ export function GameScreen() {
   const [recipeSeenFor, setRecipeSeenFor] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [missingFor, setMissingFor] = useState<string | null>(null)
+  const [defenseDraft, setDefenseDraft] = useState<{ orderId: string; value: Partial<Defense> } | null>(null)
   const [ratingDraft, setRatingDraft] = useState<{ orderId: string; value: GoalRating } | null>(null)
 
   const { order, phase } = state
   const total = order.evidence.length
   const classified = Object.keys(state.decision.classifications).length
   const recipeSeen = recipeSeenFor === order.orderId
+  const defense = defenseDraft?.orderId === order.orderId ? defenseDraft.value : {}
+  const defenseReady = !!defense.evidenceId && !!defense.justificationId
   const rating = ratingDraft?.orderId === order.orderId ? ratingDraft.value : undefined
 
   const sorting = phase === 'classify'
@@ -136,6 +140,12 @@ export function GameScreen() {
                   onChange={(value) => setRatingDraft({ orderId: order.orderId, value })}
                   counts={countByZone(state)}
                 />
+              ) : phase === 'defend' && state.objection ? (
+                <DialoguePanel
+                  objection={state.objection}
+                  value={defense}
+                  onChange={(value) => setDefenseDraft({ orderId: order.orderId, value })}
+                />
               ) : (
                 <UpcomingStep phase={phase} />
               )}
@@ -143,7 +153,11 @@ export function GameScreen() {
           </main>
 
           <div className={styles.side}>
-            <CustomerPanel customer={state.customer} fallbackLine="Ready to review the evidence, Chef?" />
+            <CustomerPanel
+              customer={state.customer}
+              fallbackLine="Ready to review the evidence, Chef?"
+              listening={phase === 'defend'}
+            />
 
             <ServicePanel
               hints={state.hints}
@@ -175,6 +189,22 @@ export function GameScreen() {
                       Confirm Rating
                     </Button>
                     {!rating && <p className={styles.actionHint}>Choose a rating to continue</p>}
+                  </>
+                ) : phase === 'defend' ? (
+                  <>
+                    <Button
+                      size="lg"
+                      fullWidth
+                      disabled={!defenseReady}
+                      onClick={() =>
+                        defense.evidenceId &&
+                        defense.justificationId &&
+                        engine.submitDefense({ evidenceId: defense.evidenceId, justificationId: defense.justificationId })
+                      }
+                    >
+                      Answer the Customer
+                    </Button>
+                    {!defenseReady && <p className={styles.actionHint}>Pick a record and a reasoning</p>}
                   </>
                 ) : phase === 'feedback' ? (
                   <Button size="lg" fullWidth onClick={() => engine.nextOrder()}>
@@ -220,7 +250,6 @@ export function GameScreen() {
 }
 
 const upcoming: Partial<Record<GamePhase, string>> = {
-  defend: 'The customer dialogue is plated in Phase 7.',
   feedback: 'The expert feedback view is plated in Phase 8.',
   completed: 'Results are handled by the results screen.',
 }
