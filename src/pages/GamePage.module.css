@@ -1,0 +1,30 @@
+.wrap {
+  position: relative;
+}
+
+.utilityBar {
+  position: fixed;
+  right: var(--tk-space-4);
+  bottom: var(--tk-space-4);
+  z-index: var(--tk-z-raised);
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-1);
+  padding: var(--tk-space-1);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-pill);
+  background: rgb(255 252 246 / 0.92);
+  box-shadow: var(--tk-shadow-md);
+  backdrop-filter: blur(8px);
+}
+
+@media (max-width: 760px) {
+  .utilityBar {
+    position: sticky;
+    right: auto;
+    bottom: var(--tk-space-2);
+    justify-content: center;
+    width: fit-content;
+    margin: 0 auto var(--tk-space-3);
+  }
+}
