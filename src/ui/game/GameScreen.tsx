@@ -17,6 +17,7 @@ import { PhaseStage } from './PhaseStage'
 import { RecipeModal } from './RecipeModal'
 import { RatingPanel } from './rating/RatingPanel'
 import { DialoguePanel } from './dialogue/DialoguePanel'
+import { FeedbackView } from './feedback/FeedbackView'
 import { ServicePanel, type ChecklistItem } from './ServicePanel'
 import styles from './GameScreen.module.css'
 
@@ -146,6 +147,8 @@ export function GameScreen() {
                   value={defense}
                   onChange={(value) => setDefenseDraft({ orderId: order.orderId, value })}
                 />
+              ) : phase === 'feedback' && state.feedback ? (
+                <FeedbackView key={order.orderId} feedback={state.feedback} objection={state.objection} />
               ) : (
                 <UpcomingStep phase={phase} />
               )}
@@ -250,7 +253,6 @@ export function GameScreen() {
 }
 
 const upcoming: Partial<Record<GamePhase, string>> = {
-  feedback: 'The expert feedback view is plated in Phase 8.',
   completed: 'Results are handled by the results screen.',
 }
 

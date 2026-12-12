@@ -178,6 +178,32 @@ describe('GameScreen', () => {
     expect(screen.getByAltText(/Customer looks (happy|disappointed)/)).toBeInTheDocument()
   })
 
+  it('shows expert feedback with the score, opens rows and moves to the next order', () => {
+    const engine = setup()
+    act(() => {
+      classifyAll(engine)
+      engine.confirmClassification()
+      engine.submitRating('partially-achieved')
+      const o = engine.getState().objection!
+      engine.submitDefense({ evidenceId: o.evidenceOptions[0].id, justificationId: o.justifications[0].id })
+    })
+    const { feedback, order } = engine.getState()
+    expect(screen.getByRole('img', { name: `Order score: ${feedback!.score.earned} of ${feedback!.score.max}` })).toBeInTheDocument()
+
+    for (const e of order.evidence) expect(screen.getByRole('button', { name: new RegExp(e.title) })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Your answer to the customer/ })).toBeInTheDocument()
+
+    const ratingRow = screen.getByRole('button', { name: /Goal rating/ })
+    fireEvent.click(ratingRow)
+    expect(ratingRow).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText(feedback!.rating.explanation)).toBeInTheDocument()
+    expect(screen.getAllByText(feedback!.rating.reference.reference, { exact: false }).length).toBeGreaterThan(0)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next Order' }))
+    expect(engine.getState().order.number).toBe(2)
+    expect(screen.getByText('Sort the evidence')).toBeInTheDocument()
+  })
+
   it('opens the recipe and ticks the checklist item', () => {
     setup()
     fireEvent.click(screen.getByRole('button', { name: /Recipe card/ }))
