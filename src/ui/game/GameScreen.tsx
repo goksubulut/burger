@@ -3,7 +3,7 @@ import { backgrounds } from '../assets'
 import { Button, Icon } from '../components'
 import { EvidenceCard } from '../cards'
 import { useGameEngine, useGameState } from '../hooks/useGameEngine'
-import type { Classification, EvidenceCardData, GamePhase, GameState } from '../../types/game'
+import type { Classification, EvidenceCardData, GamePhase, GameState, GoalRating } from '../../types/game'
 import { ClassificationDnd } from './classify/ClassificationDnd'
 import type { DropTarget } from './classify/ids'
 import { DraggableEvidence } from './classify/DraggableEvidence'
@@ -15,6 +15,7 @@ import { GameHud } from './GameHud'
 import { OrderTicket } from './OrderTicket'
 import { PhaseStage } from './PhaseStage'
 import { RecipeModal } from './RecipeModal'
+import { RatingPanel } from './rating/RatingPanel'
 import { ServicePanel, type ChecklistItem } from './ServicePanel'
 import styles from './GameScreen.module.css'
 
@@ -27,6 +28,12 @@ function placedByZone(state: GameState): Record<Classification, EvidenceCardData
     if (c) placed[c].push(card)
   }
   return placed
+}
+
+function countByZone(state: GameState): Record<Classification, number> {
+  const counts: Record<Classification, number> = { burger: 0, grill: 0, trash: 0 }
+  for (const c of Object.values(state.decision.classifications)) if (c) counts[c] += 1
+  return counts
 }
 
 const shortcutZones: Record<string, Classification> = { '1': 'burger', '2': 'grill', '3': 'trash' }
@@ -52,11 +59,13 @@ export function GameScreen() {
   const [recipeSeenFor, setRecipeSeenFor] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [missingFor, setMissingFor] = useState<string | null>(null)
+  const [ratingDraft, setRatingDraft] = useState<{ orderId: string; value: GoalRating } | null>(null)
 
   const { order, phase } = state
   const total = order.evidence.length
   const classified = Object.keys(state.decision.classifications).length
   const recipeSeen = recipeSeenFor === order.orderId
+  const rating = ratingDraft?.orderId === order.orderId ? ratingDraft.value : undefined
 
   const sorting = phase === 'classify'
   const placements = state.decision.classifications
@@ -111,7 +120,7 @@ export function GameScreen() {
             <PhaseStage phase={phase}>
               {phase === 'classify' ? (
                 <CookingStation
-                orderKey={order.orderId}
+                  orderKey={order.orderId}
                   placed={placedByZone(state)}
                   missingInfo={state.decision.missingInfo}
                   missingInfoOptions={order.missingInfoOptions}
@@ -119,6 +128,13 @@ export function GameScreen() {
                   onPlaceSelected={(zone) => selectedCard && place(selectedCard.id, zone)}
                   onReturn={(id) => place(id, 'tray')}
                   onEditMissingInfo={setMissingFor}
+                />
+              ) : phase === 'rate' ? (
+                <RatingPanel
+                  options={state.ratingOptions}
+                  value={rating}
+                  onChange={(value) => setRatingDraft({ orderId: order.orderId, value })}
+                  counts={countByZone(state)}
                 />
               ) : (
                 <UpcomingStep phase={phase} />
@@ -152,6 +168,13 @@ export function GameScreen() {
                           : 'Choose what is missing for each card on the grill'}
                       </p>
                     )}
+                  </>
+                ) : phase === 'rate' ? (
+                  <>
+                    <Button size="lg" fullWidth disabled={!rating} onClick={() => rating && engine.submitRating(rating)}>
+                      Confirm Rating
+                    </Button>
+                    {!rating && <p className={styles.actionHint}>Choose a rating to continue</p>}
                   </>
                 ) : phase === 'feedback' ? (
                   <Button size="lg" fullWidth onClick={() => engine.nextOrder()}>
@@ -197,7 +220,6 @@ export function GameScreen() {
 }
 
 const upcoming: Partial<Record<GamePhase, string>> = {
-  rate: 'The rating panel is plated in Phase 6.',
   defend: 'The customer dialogue is plated in Phase 7.',
   feedback: 'The expert feedback view is plated in Phase 8.',
   completed: 'Results are handled by the results screen.',

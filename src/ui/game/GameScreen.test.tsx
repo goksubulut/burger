@@ -116,6 +116,39 @@ describe('GameScreen', () => {
     expect(screen.getByText('How well is the goal achieved?')).toBeInTheDocument()
   })
 
+  it('rates the goal: choose, change, then confirm sends the rating to the engine', () => {
+    const engine = setup()
+    act(() => {
+      classifyAll(engine)
+      engine.confirmClassification()
+    })
+    const confirm = screen.getByRole('button', { name: 'Confirm Rating' })
+    expect(confirm).toBeDisabled()
+    expect(screen.getAllByRole('radio')).toHaveLength(engine.getState().ratingOptions.length)
+
+    fireEvent.click(screen.getByRole('radio', { name: /Partially Achieved/ }))
+    expect(screen.getByRole('radio', { name: /Partially Achieved/ })).toBeChecked()
+    fireEvent.click(screen.getByRole('radio', { name: /Largely Achieved/ }))
+    expect(screen.getByRole('radio', { name: /Partially Achieved/ })).not.toBeChecked()
+    expect(engine.getState().decision.rating).toBeUndefined()
+
+    fireEvent.click(confirm)
+    expect(engine.getState().decision.rating).toBe('largely-achieved')
+    expect(engine.getState().phase).toBe('defend')
+  })
+
+  it('shows the classification summary while rating', () => {
+    const engine = setup()
+    act(() => {
+      classifyAll(engine)
+      engine.confirmClassification()
+    })
+    const summary = screen.getByRole('list', { name: 'Your classification' })
+    expect(summary).toHaveTextContent('3 supporting')
+    expect(summary).toHaveTextContent('1 insufficient')
+    expect(summary).toHaveTextContent('0 irrelevant')
+  })
+
   it('opens the recipe and ticks the checklist item', () => {
     setup()
     fireEvent.click(screen.getByRole('button', { name: /Recipe card/ }))
