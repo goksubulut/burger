@@ -10,6 +10,13 @@
   transition: background-color var(--tk-duration-base) var(--tk-ease-out);
 }
 
+/* Narrow side column: drop the hat so the copy keeps one line per item. */
+.slot { container-type: inline-size; }
+
+@container (max-width: 15rem) {
+  .hat { display: none; }
+}
+
 .card[data-empty] {
   background: var(--tk-panel);
 }

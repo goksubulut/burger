@@ -32,7 +32,7 @@ export function OrderCard({ order, className }: OrderCardProps) {
           <dd>{order.goal}</dd>
         </div>
       </dl>
-      {order.description && <p className={styles.description}>{order.description}</p>}
+      {order.description && <p className={styles.description} data-part="order-description" title={order.description}>{order.description}</p>}
     </CardFrame>
   )
 }

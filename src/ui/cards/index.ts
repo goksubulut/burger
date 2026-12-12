@@ -1,5 +1,5 @@
 export { CardFrame, type CardFrameProps, type CardKind } from './CardFrame'
-export { EvidenceCard, type EvidenceCardProps, type EvidenceCardState } from './EvidenceCard'
+export { EvidenceCard, InspectButton, type EvidenceCardProps, type EvidenceCardState, type InspectButtonProps } from './EvidenceCard'
 export { FeedbackCard, type FeedbackCardProps } from './FeedbackCard'
 export { OrderCard, type OrderCardProps } from './OrderCard'
 export { RecipeCard, type RecipeCardProps } from './RecipeCard'

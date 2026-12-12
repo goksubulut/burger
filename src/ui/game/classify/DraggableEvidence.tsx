@@ -1,5 +1,5 @@
 import { useDraggable } from '@dnd-kit/core'
-import { EvidenceCard } from '../../cards'
+import { EvidenceCard, InspectButton } from '../../cards'
 import type { EvidenceCardData } from '../../../types/game'
 import styles from './classify.module.css'
 
@@ -27,6 +27,7 @@ export function DraggableEvidence({ card, selected, onSelect, onInspect }: Dragg
         aria-roledescription={attributes['aria-roledescription']}
         aria-describedby="tk-classify-help"
       />
+      {onInspect && <InspectButton card={card} onInspect={onInspect} />}
     </div>
   )
 }

@@ -4,6 +4,7 @@
 }
 
 .draggable {
+  position: relative;
   display: grid;
   height: 100%;
   touch-action: manipulation;

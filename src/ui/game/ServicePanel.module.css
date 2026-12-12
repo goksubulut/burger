@@ -24,6 +24,7 @@
 
 .checklist li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--tk-space-3);
   transition: color var(--tk-duration-base) var(--tk-ease-out);
@@ -74,4 +75,61 @@
   display: grid;
   gap: var(--tk-space-2);
   margin-top: auto;
+}
+
+/* First-order coaching: a quiet note under the current step, no extra chrome. */
+.tip {
+  position: relative;
+  flex-basis: 100%;
+  margin: 2px 0 4px calc(1rem + var(--tk-space-3));
+  padding: 6px 1.75rem 6px 10px;
+  border-left: 2px solid var(--tk-mustard);
+  border-radius: 0 var(--tk-radius-sm) var(--tk-radius-sm) 0;
+  background: var(--tk-mustard-soft);
+  color: var(--tk-ink);
+  font-size: var(--tk-text-xs);
+  font-weight: var(--tk-weight-regular);
+  line-height: 1.45;
+  animation: tip-in var(--tk-duration-slow) var(--tk-ease-out);
+}
+
+.tipLabel {
+  color: var(--tk-mustard-ink);
+  font-weight: var(--tk-weight-bold);
+}
+
+.tipDismiss {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tk-ink-soft);
+  font-size: var(--tk-text-md);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tipDismiss:hover { background: rgb(58 35 24 / 0.08); color: var(--tk-ink); }
+
+@keyframes tip-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tip { animation: none; }
+}
+
+/* Narrow side column (13" laptops): the main action keeps its full label. */
+.action :global(button) {
+  padding-inline: var(--tk-space-4);
+}
+
+@media (min-width: 1181px) and (min-height: 760px) and (max-height: 919px) {
+  .checklist { gap: 4px; }
 }

@@ -104,7 +104,7 @@ describe('LearningFlow end-to-end', () => {
     expect(within(onboarding).getByRole('status')).toHaveTextContent(/Spot on!/)
     fireEvent.click(within(onboarding).getByRole('button', { name: 'Next' }))
     fireEvent.click(within(onboarding).getByRole('button', { name: 'Let’s Cook!' }))
-    expect(screen.getByRole('note', { name: 'Order 1 coach tip' })).toBeInTheDocument()
+    expect(screen.getByRole('note', { name: 'Chef’s tip' })).toBeInTheDocument()
 
     // 3. Complete all 6 orders in GameScreen
     for (let i = 0; i < realOrders.length; i += 1) {
