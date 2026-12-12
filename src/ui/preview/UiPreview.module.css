@@ -145,7 +145,20 @@
 .pantry img { height: 4rem; width: auto; transition: transform var(--tk-duration-base) var(--tk-ease-spring); }
 .pantry li:hover img { transform: translateY(-4px) rotate(-3deg); }
 
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--tk-space-6);
+}
+
+.stack {
+  display: grid;
+  gap: var(--tk-space-4);
+}
+
 @media (max-width: 960px) {
+  .cards { grid-template-columns: 1fr; }
   .grid { grid-template-columns: 1fr; }
   .span2, .span3 { grid-column: auto; }
   .hero { flex-direction: column; align-items: flex-start; gap: var(--tk-space-6); }

@@ -107,7 +107,11 @@ export function GameScreen() {
         </div>
 
         <div className={styles.tray}>
-          <EvidenceTray evidence={order.evidence} classifiedCount={classified} />
+          <EvidenceTray
+            evidence={order.evidence}
+            classifiedCount={classified}
+            placements={state.decision.classifications}
+          />
         </div>
       </div>
 

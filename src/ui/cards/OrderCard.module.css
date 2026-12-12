@@ -1,0 +1,42 @@
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--tk-space-3);
+}
+
+.name {
+  font-size: var(--tk-text-xl);
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: grid;
+  gap: var(--tk-space-3);
+  margin: 0;
+}
+
+.facts dt {
+  margin-bottom: 2px;
+  color: var(--tk-red);
+  font-size: var(--tk-text-xs);
+  font-weight: var(--tk-weight-bold);
+  letter-spacing: var(--tk-tracking-caps);
+  text-transform: uppercase;
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.goal {
+  padding: var(--tk-space-3);
+  border-radius: var(--tk-radius-sm);
+  background: var(--tk-red-soft);
+}
+
+.description {
+  color: var(--tk-ink-soft);
+  font-size: var(--tk-text-sm);
+}
