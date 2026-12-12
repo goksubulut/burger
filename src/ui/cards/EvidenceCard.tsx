@@ -13,7 +13,8 @@ export interface EvidenceCardProps extends Omit<HTMLAttributes<HTMLElement>, 'on
   /** Where the player placed the card. Shows the player's choice only, never correctness. */
   placedIn?: Classification
   /** `compact` for the tray (excerpt), `full` for reading the whole record. */
-  variant?: 'compact' | 'full'
+  /** `mini` is compact without the body text, for when the tray is only a reminder. */
+  variant?: 'compact' | 'full' | 'mini'
   /** Makes the card a toggle button (click / Enter / Space). */
   onSelect?: (card: EvidenceCardData) => void
 }
@@ -37,9 +38,10 @@ export function EvidenceCard({
   }
   return (
     <CardFrame
+      as={interactive ? 'div' : 'article'}
       kind="evidence"
       meta={card.id}
-      className={[styles.card, styles[variant], className].filter(Boolean).join(' ')}
+      className={[styles.card, styles[variant], variant === 'mini' && styles.compact, className].filter(Boolean).join(' ')}
       data-state={state}
       data-interactive={interactive || undefined}
       role={interactive ? 'button' : undefined}
@@ -53,7 +55,7 @@ export function EvidenceCard({
       <div className={styles.top}>
         {art && <img src={art} alt="" className={styles.art} draggable={false} />}
         <div className={styles.heading}>
-          <h3 className={styles.title}>{card.title}</h3>
+          <h3 className={styles.title} title={card.title}>{card.title}</h3>
           <p className={styles.type}>{card.documentType}</p>
         </div>
       </div>

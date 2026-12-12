@@ -66,3 +66,22 @@
 @media (max-width: 900px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Phones: one swipeable row, so titles keep their width instead of breaking mid-word. */
+@media (max-width: 560px) {
+  .cards {
+    display: flex;
+    gap: var(--tk-space-3);
+    margin: 0 calc(var(--tk-space-2) * -1);
+    padding: var(--tk-space-2) var(--tk-space-2) var(--tk-space-3);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--tk-space-2);
+    overscroll-behavior-x: contain;
+  }
+
+  .cards > li {
+    flex: 0 0 min(17rem, 82%);
+    scroll-snap-align: start;
+  }
+}

@@ -13,7 +13,7 @@
 
 .order { --_tone: var(--tk-red); --_soft: var(--tk-red-soft); }
 .evidence { --_tone: var(--tk-plum); --_soft: var(--tk-plum-soft); }
-.recipe { --_tone: var(--tk-green); --_soft: var(--tk-green-soft); }
+.recipe { --_tone: var(--tk-green-deep); --_soft: var(--tk-green-soft); }
 .feedback { --_tone: var(--tk-mustard-deep); --_soft: var(--tk-mustard-soft); }
 .chef { --_tone: var(--tk-mustard); --_soft: var(--tk-mustard-soft); }
 
@@ -76,7 +76,6 @@
   font-size: var(--tk-text-xs);
   font-weight: var(--tk-weight-bold);
   letter-spacing: 0.06em;
-  opacity: 0.9;
   font-variant-numeric: tabular-nums;
 }
 

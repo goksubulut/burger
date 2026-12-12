@@ -56,11 +56,11 @@
 }
 
 .slot {
+  /* Never shrink below the card: with a long goal the whole column scrolls instead of overlapping. */
+  flex: 1 0 auto;
   display: grid;
-  min-height: 0;
 }
 
 .slotItem {
   display: grid;
-  min-height: 0;
 }

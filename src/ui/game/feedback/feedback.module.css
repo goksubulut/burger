@@ -100,7 +100,7 @@
 }
 
 .row {
-  --_tone: var(--tk-green);
+  --_tone: var(--tk-green-deep);
   flex: none;
   border: 1px solid var(--tk-line);
   border-radius: var(--tk-radius-md);
@@ -109,7 +109,7 @@
   transition: border-color var(--tk-duration-base) var(--tk-ease-out), box-shadow var(--tk-duration-base) var(--tk-ease-out);
 }
 
-.row[data-verdict='partly'] { --_tone: var(--tk-mustard-deep); }
+.row[data-verdict='partly'] { --_tone: var(--tk-mustard-ink); }
 .row[data-verdict='incorrect'] { --_tone: var(--tk-red); }
 
 .row[data-open] {

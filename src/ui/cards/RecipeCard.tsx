@@ -17,16 +17,16 @@ export function RecipeCard({ processArea, recipe, defaultExpanded = false, class
   return (
     <CardFrame kind="recipe" meta={processArea} className={className}>
       <section>
-        <h4 className={styles.caps}>Goal</h4>
+        <h3 className={styles.caps}>Goal</h3>
         <p>{recipe.goalDescription}</p>
       </section>
       <div id={detailsId} className={styles.details} hidden={!expanded}>
         <section>
-          <h4 className={styles.caps}>Process area</h4>
+          <h3 className={styles.caps}>Process area</h3>
           <p className={styles.soft}>{recipe.processAreaDescription}</p>
         </section>
         <section>
-          <h4 className={styles.caps}>Key concepts</h4>
+          <h3 className={styles.caps}>Key concepts</h3>
           <ul className={styles.concepts}>
             {recipe.keyConcepts.map((c) => (
               <li key={c}>{c}</li>

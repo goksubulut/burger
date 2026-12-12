@@ -35,10 +35,12 @@ export interface CookingStationProps {
 /** The three classification areas (drop targets and click targets). */
 export function CookingStation(props: CookingStationProps) {
   return (
-    <div className={styles.station}>
-      {zones.map((z, i) => (
-        <DropZone key={z.id} zone={z} shortcut={i + 1} {...props} />
-      ))}
+    <div className={styles.container}>
+      <div className={styles.station}>
+        {zones.map((z, i) => (
+          <DropZone key={z.id} zone={z} shortcut={i + 1} {...props} />
+        ))}
+      </div>
     </div>
   )
 }

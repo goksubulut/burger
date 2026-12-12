@@ -1,3 +1,11 @@
+.container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  container-type: inline-size;
+}
+
 .station {
   flex: 1;
   display: grid;
@@ -172,8 +180,46 @@
   .station { grid-auto-rows: minmax(11rem, auto); }
 }
 
-@media (max-width: 560px) {
-  .station { grid-template-columns: minmax(0, 1fr); }
+/* Narrow station (tablet portrait, phones): zones stack as rows instead of thin columns. */
+@container (max-width: 540px) {
+  .station {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    align-content: start;
+    gap: var(--tk-space-3);
+  }
+
+  .zone[data-burger] {
+    grid-column: 1 / -1;
+  }
+
+  .zone:not([data-burger]) .target {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--tk-space-4);
+    text-align: left;
+  }
+
+  .zone:not([data-burger]) .art {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  .zone:not([data-burger]) .art img {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  .burgerStage {
+    min-height: 9rem;
+  }
+}
+
+@container (max-width: 360px) {
+  .station {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Filled zones: compact header, room for chips */

@@ -19,10 +19,15 @@ export function HintPopup({ hint, open, onClose }: HintPopupProps) {
 
   useEffect(() => {
     if (!open) return
+    // Return focus to whatever opened the hint (the Ask button) when it closes.
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     closeRef.current?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      if (opener?.isConnected) opener.focus({ preventScroll: true })
+    }
   }, [open, onClose])
 
   return (
