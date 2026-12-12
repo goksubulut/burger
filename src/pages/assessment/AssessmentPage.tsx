@@ -141,9 +141,10 @@ export function AssessmentPage({
         </p>
 
         <fieldset className={styles.options} aria-labelledby={`${groupName}-prompt`}>
-          {current.options.map((option) => {
+          {current.options.map((option, optIndex) => {
             const checked = answers[current.id] === option.id
             const inputId = `${groupName}-${current.id}-${option.id}`
+            const optionLetter = String.fromCharCode(65 + optIndex)
             return (
               <label
                 key={option.id}
@@ -161,7 +162,7 @@ export function AssessmentPage({
                   className={styles.radio}
                 />
                 <span className={styles.optionKey} aria-hidden="true">
-                  {option.id}
+                  {optionLetter}
                 </span>
                 <span className={styles.optionLabel}>{option.label}</span>
               </label>

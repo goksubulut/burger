@@ -30,41 +30,39 @@ export interface CompanyDossierContent {
 }
 
 /**
- * PLACEHOLDER / DRAFT scenario data for UI & learning-flow development.
- * Replace with the team's finalized fictional company & release incident copy
- * once academic content is cross-checked against TMMi v2.0.
+ * Shared fictional company & incident brief aligned with src/data/source/orders.json.
  */
 export const companyDossier: CompanyDossierContent = {
-  isPlaceholderDraft: true,
-  companyName: 'BistroByte Software (Draft Case)',
+  isPlaceholderDraft: false,
+  companyName: 'Test Kitchen Delivery Platform',
   industry: 'Online Food Ordering & Delivery Platform',
-  teamSize: '28 engineers · 5 QA testers · 2 release leads',
-  productName: 'QuickBite Checkout v2.4',
-  incidentTitle: 'Peak-Hour Checkout Failure After v2.4 Release',
+  teamSize: '2 dev teams (Courier & Restaurant) · 2 QA engineers · ~25 staff',
+  productName: 'Friday Feast Campaign (Sprint 14)',
+  incidentTitle: 'Friday Feast Multi-Coupon Stacking & 0-TL Orders Incident',
   incidentSummary:
-    'Following the v2.4 release, duplicate discount calculations and intermittent payment timeouts disrupted peak dinner orders. Leadership requested an internal TMMi Level 2 review of the records produced before and during the release to understand which test practices are truly in place versus merely claimed.',
+    'At Friday 18:00, the platform launched its Friday Feast campaign with a mid-sprint change enabling sequential multi-coupon stacking. After 20:00, 18 partner restaurants received hundreds of 0-TL orders because discounts exceeded cart totals and staging lacked production’s 1-TL minimum cart feature flag. Support halted the campaign at 20:15, and 20 company records were gathered across 6 TMMi Level 2 process areas.',
   customerRepRole:
-    'Engineering Delivery Lead — joins your station during each order to question your evidence decisions and challenge common testing misconceptions.',
+    'Company Representative — challenges your rating at every order with common testing misconceptions. Counter each objection with concrete evidence and TMMi v2.0 reasoning.',
   timeline: [
     {
-      date: 'Week 1',
-      title: 'Release kickoff & test policy discussion',
-      detail: 'Stakeholders referenced an existing test policy draft and high-level strategy notes.',
+      date: 'Mon 09:30',
+      title: 'Initial Sprint 14 test plan shared',
+      detail: 'Göksu (QA) published a risk-based single-coupon test plan with entry/exit criteria for both dev teams.',
     },
     {
-      date: 'Week 2–3',
-      title: 'Test planning & schedule tracking',
-      detail: 'Risk items, test estimates, and sprint progress charts were circulated before feature freeze.',
+      date: 'Wed 14:15',
+      title: 'Mid-sprint scope change: multi-coupon stacking',
+      detail: 'Zeynep (PM) enabled sequential coupon stacking for Friday 18:00 without a plan review; Mert (Dev) added two happy-path unit tests.',
     },
     {
-      date: 'Week 4',
-      title: 'Test design, execution & staging run',
-      detail: 'Test cases were executed in a shared staging environment with partial production-like data.',
+      date: 'Thu 13:10 – 16:30',
+      title: 'Staging data overwrite & payment sandbox outage',
+      detail: 'An unannounced database migration wiped shared staging test data and the staging payment API key expired for two hours.',
     },
     {
-      date: 'Release Day',
-      title: 'Production incident & post-release audit',
-      detail: 'Checkout errors surfaced under load; 20 company records were collected across 6 TMMi Level 2 areas.',
+      date: 'Fri 11:30 – 20:15',
+      title: 'Unmet exit criteria, 18:00 launch & 0-TL incident',
+      detail: 'Only 14 of 24 tests finished before launch; hundreds of 0-TL orders hit 18 restaurants after 20:00 until Ops halted the campaign.',
     },
   ],
   processAreas: [
@@ -72,61 +70,61 @@ export const companyDossier: CompanyDossierContent = {
       orderNumber: 1,
       unit: 'K1',
       code: '2.1',
-      name: 'Test Policy and Strategy',
+      name: 'Test Policy and Strategy (TPS)',
       evidenceCount: 4,
       purposeSummary:
-        'Develop and establish an agreed test policy and an organization-wide or program-level test strategy aligned with business objectives.',
-      focusNote: 'Distinguishing approved, actionable policy/strategy artifacts from informal notes.',
+        'Define high-level test objectives, principles, and organization-wide direction aligned with business goals (G1 Establish a Test Policy).',
+      focusNote: 'Distinguishing approved, distributed policy artifacts from quality slogans or personal drafts.',
     },
     {
       orderNumber: 2,
       unit: 'K1',
       code: '2.6',
-      name: 'Implementation and Habit',
+      name: 'Implementation and Habit (IH)',
       evidenceCount: 3,
       purposeSummary:
-        'Institutionalize managed testing practices so teams apply them consistently across projects rather than ad-hoc.',
-      focusNote: 'Verifying sustained habit and repeatable practice rather than one-off heroics.',
+        'Establish and maintain an environment where test processes are supported and sustained as a habit even under deadline pressure (G2 Implement Infrastructure).',
+      focusNote: 'Verifying documented processes, training, resources, and ongoing compliance monitoring.',
     },
     {
       orderNumber: 3,
       unit: 'K2',
       code: '2.2',
-      name: 'Test Planning',
+      name: 'Test Planning (TPL)',
       evidenceCount: 4,
       purposeSummary:
-        'Define a structured test approach based on identified risks, estimates, schedule, entry/exit criteria, and stakeholder commitment.',
-      focusNote: 'Checking whether plans are risk-based, estimated, and committed to.',
+        'Define a risk-based test approach, realistic estimates, and well-founded plans for managing testing activities (G5 Obtain Commitment to the Test Plan).',
+      focusNote: 'Reconciling work with resources and re-obtaining genuine stakeholder commitment after scope changes.',
     },
     {
       orderNumber: 4,
       unit: 'K2',
       code: '2.3',
-      name: 'Test Monitoring and Control',
+      name: 'Test Monitoring and Control (TMC)',
       evidenceCount: 3,
       purposeSummary:
-        'Track test progress and product quality against the plan and take corrective action when deviations occur.',
-      focusNote: 'Looking for both monitoring metrics and documented control actions.',
+        'Provide visibility into test progress and product quality so appropriate corrective actions are taken on significant deviations (G3 Manage Corrective Actions to Closure).',
+      focusNote: 'Separating informal status meetings from documented corrective actions tracked to closure.',
     },
     {
       orderNumber: 5,
       unit: 'K3',
       code: '2.4',
-      name: 'Test Design and Execution',
+      name: 'Test Design and Execution (TDE)',
       evidenceCount: 3,
       purposeSummary:
-        'Design structured test cases using test design techniques, execute them systematically, and log defects with traceability.',
-      focusNote: 'Separating systematic design/execution logs from unstructured exploratory claims.',
+        'Derive test conditions and cases from requirements and risks, implement and execute tests, and manage incidents to closure (G1 Perform Test Analysis and Design).',
+      focusNote: 'Checking for boundary and negative test cases traced to updated risks rather than happy-path checks alone.',
     },
     {
       orderNumber: 6,
       unit: 'K3',
       code: '2.5',
-      name: 'Test Environment',
+      name: 'Test Environment (TEV)',
       evidenceCount: 3,
       purposeSummary:
-        'Specify, build, verify, and manage stable test environments and test data needed for reliable test execution.',
-      focusNote: 'Checking environment requirements, intake verification, and data readiness.',
+        'Establish and maintain an adequate test environment and generic test data for manageable, repeatable test execution (G3 Manage and Control Test Environments).',
+      focusNote: 'Verifying managed settings/feature flags, test data restore, shared bookings, and incident tracking.',
     },
   ],
 }

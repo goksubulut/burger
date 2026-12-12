@@ -302,6 +302,9 @@ export function ResultsPage({
                     </p>
                   )}
                   <p className={styles.reviewDetail}>{question.explanation}</p>
+                  {question.sourcePage && (
+                    <p className={styles.pilotMeta}>Reference: {question.sourcePage}</p>
+                  )}
                 </li>
               )
             })}
