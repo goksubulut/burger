@@ -73,6 +73,17 @@ describe('GameScreen', () => {
     expect(screen.getAllByText(first.title)).toHaveLength(1)
   })
 
+  it('shows burger cards as compact pills with a burger layer each', () => {
+    const engine = setup()
+    const [a, b] = engine.getState().order.evidence
+    act(() => engine.classify(a.id, 'burger'))
+    act(() => engine.classify(b.id, 'burger'))
+    const burger = zone(/Add to Burger/)
+    expect(within(burger).getByTitle(a.title)).toBeInTheDocument()
+    expect(within(burger).getByRole('button', { name: `Return ${b.title} to the tray` })).toBeInTheDocument()
+    expect(burger.querySelectorAll('[data-layer]')).toHaveLength(2)
+  })
+
   it('moving a card between zones keeps it in exactly one zone', () => {
     const engine = setup()
     const first = engine.getState().order.evidence[0]

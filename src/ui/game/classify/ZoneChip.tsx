@@ -4,6 +4,8 @@ import styles from './classify.module.css'
 
 export interface ZoneChipProps {
   card: EvidenceCardData
+  /** One-line pill (used under the burger). */
+  compact?: boolean
   /** Only for cards in the grill. */
   needsMissingInfo?: boolean
   missingInfo?: Option
@@ -12,15 +14,17 @@ export interface ZoneChipProps {
 }
 
 /** A classified card inside a zone. Drag it to another zone, or send it back to the tray. */
-export function ZoneChip({ card, needsMissingInfo, missingInfo, onEditMissingInfo, onReturn }: ZoneChipProps) {
+export function ZoneChip({ card, compact = false, needsMissingInfo, missingInfo, onEditMissingInfo, onReturn }: ZoneChipProps) {
   const { setNodeRef, listeners, isDragging } = useDraggable({ id: card.id })
   const { onKeyDown: _ignored, ...pointerListeners } = listeners ?? {}
   void _ignored
   return (
-    <li ref={setNodeRef} className={styles.chip} data-dragging={isDragging || undefined} {...pointerListeners}>
+    <li
+      title={compact ? card.title : undefined}
+      ref={setNodeRef} className={compact ? `${styles.chip} ${styles.pill}` : styles.chip} data-dragging={isDragging || undefined} {...pointerListeners}>
       <span className={styles.chipText}>
         <span className={styles.chipId}>{card.id}</span>
-        <span className={styles.chipTitle}>{card.title}</span>
+        {!compact && <span className={styles.chipTitle}>{card.title}</span>}
         {needsMissingInfo && (
           <button
             type="button"

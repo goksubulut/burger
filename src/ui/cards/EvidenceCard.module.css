@@ -31,7 +31,6 @@
 
 .card[data-state='dragging'] {
   cursor: grabbing;
-  transform: rotate(-2deg) scale(1.03);
   box-shadow: var(--tk-shadow-lg);
   opacity: 0.96;
 }
