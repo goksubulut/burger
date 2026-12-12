@@ -20,7 +20,8 @@
   outline-offset: 3px;
 }
 
-.card[data-state='selected'] {
+.card[data-state='selected'],
+.card[data-state='selected']:hover {
   transform: translateY(-4px);
   box-shadow:
     0 0 0 4px var(--tk-paper),
