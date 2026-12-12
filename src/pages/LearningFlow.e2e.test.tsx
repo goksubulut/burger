@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { orders as realOrders } from '../data/content'
 import { createSessionStore, STORAGE_KEY, type StorageLike } from '../storage'
-import { mockOrders } from '../ui/mocks/mockOrders'
 import {
   resolveQuestionsByIds,
   type AssessmentQuestion,
@@ -37,7 +37,7 @@ function answerAllQuestions(
 }
 
 function completeCurrentOrderUi(orderIndex: number) {
-  const order = mockOrders[orderIndex]
+  const order = realOrders[orderIndex]
   const zone = (name: RegExp) => screen.getByRole('region', { name })
 
   // Classify every evidence card in the current order
@@ -46,7 +46,7 @@ function completeCurrentOrderUi(orderIndex: number) {
     if (idx === 1) {
       fireEvent.click(within(zone(/Back to Grill/)).getByRole('button', { name: /place .* here/ }))
       const dialog = screen.getByRole('dialog', { name: 'What is missing?' })
-      fireEvent.click(within(dialog).getByLabelText(order.missingInfoOptions[1].label))
+      fireEvent.click(within(dialog).getByLabelText(order.missingInfoOptions[0].label))
       fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
     } else if (idx === 2) {
       fireEvent.click(within(zone(/Discard/)).getByRole('button', { name: /place .* here/ }))
@@ -86,7 +86,7 @@ describe('LearningFlow end-to-end', () => {
     expect(screen.getByRole('heading', { name: 'How Each Order Works' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /Read Company Dossier/ }))
-    expect(screen.getByText(/BistroByte Software/)).toBeInTheDocument()
+    expect(screen.getByText(/Test Kitchen Delivery Platform/)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /Back to Menu/ }))
     expect(screen.getByRole('button', { name: /Start Shift/ })).toBeInTheDocument()
@@ -98,7 +98,7 @@ describe('LearningFlow end-to-end', () => {
     answerAllQuestions(drawnPre, false, /Finish Pre-test & Start Orders/)
 
     // 3. Complete all 6 orders in GameScreen
-    for (let i = 0; i < mockOrders.length; i += 1) {
+    for (let i = 0; i < realOrders.length; i += 1) {
       expect(screen.getByRole('article', { name: new RegExp(`Order ${i + 1} of 6`) })).toBeInTheDocument()
       completeCurrentOrderUi(i)
     }
@@ -144,7 +144,7 @@ describe('LearningFlow end-to-end', () => {
 
     // Finish pre-test and place 1 card on Order 1
     answerAllQuestions(drawnPre, true, /Finish Pre-test & Start Orders/)
-    const firstCard = mockOrders[0].evidence[0]
+    const firstCard = realOrders[0].evidence[0]
     fireEvent.click(
       screen.getByRole('button', { name: new RegExp(`^Evidence .*${firstCard.title}`) }),
     )

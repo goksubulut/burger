@@ -49,10 +49,11 @@ describe('CompanyDossierPage', () => {
 
     render(<CompanyDossierPage onBack={onBack} onProceed={onProceed} />)
 
-    expect(screen.getByText(/BistroByte Software/)).toBeInTheDocument()
+    expect(screen.getByText(/Test Kitchen Delivery Platform/)).toBeInTheDocument()
+    expect(screen.getByText(/Friday Feast Multi-Coupon Stacking/)).toBeInTheDocument()
     expect(screen.getByText(/2\.1 Test Policy and Strategy/)).toBeInTheDocument()
     expect(screen.getByText(/2\.5 Test Environment/)).toBeInTheDocument()
-    expect(screen.getByRole('note')).toBeInTheDocument()
+    expect(screen.queryByRole('note')).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: /Back to Menu/ }))
     expect(onBack).toHaveBeenCalledOnce()

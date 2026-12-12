@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { orders as realOrders, ratingOptions as realRatingOptions } from '../data/content'
+import { createGameEngine } from '../game'
 import {
   createPersistedEngine,
   createSessionStore,
@@ -6,7 +8,7 @@ import {
   type SessionStore,
 } from '../storage'
 import type { GameEngine } from '../types/engine'
-import { createMockEngine } from '../ui/mocks/mockEngine'
+import { mockOrders } from '../ui/mocks/mockOrders'
 import { AssessmentPage } from './assessment/AssessmentPage'
 import {
   drawBalancedAssessmentPair,
@@ -22,18 +24,26 @@ import { ResultsPage } from './ResultsPage'
 export interface LearningFlowProps {
   /** Optional custom SessionStore (primarily for testing). */
   store?: SessionStore
-  /** Factory for the underlying GameEngine (defaults to mockEngine until real engine lands). */
-  createBaseEngine?: () => GameEngine
+  /** Factory for the underlying GameEngine (defaults to real TMMi GameEngine + orders.json). */
+  createBaseEngine?: (seed: string) => GameEngine
+}
+
+function createDefaultEngine(seed: string): GameEngine {
+  const activeOrders = realOrders.length > 0 ? realOrders : mockOrders
+  return createGameEngine(activeOrders, {
+    ratingOptions: realRatingOptions,
+    seed,
+  })
 }
 
 export function LearningFlow({
   store: providedStore,
-  createBaseEngine = () => createMockEngine(),
+  createBaseEngine = createDefaultEngine,
 }: LearningFlowProps) {
   const [store] = useState<SessionStore>(() => providedStore ?? createSessionStore())
   const session = useSyncExternalStore(store.subscribe, store.getSession)
   const [engine, setEngine] = useState<GameEngine>(() =>
-    createPersistedEngine(createBaseEngine(), store),
+    createPersistedEngine(createBaseEngine(store.getSession().sessionId), store),
   )
   const [returnStage, setReturnStage] = useState<LearningStage>('menu')
 
@@ -85,8 +95,8 @@ export function LearningFlow({
   )
 
   const handleStartNew = useCallback(() => {
-    store.reset()
-    const freshEngine = createPersistedEngine(createBaseEngine(), store)
+    const fresh = store.reset()
+    const freshEngine = createPersistedEngine(createBaseEngine(fresh.sessionId), store)
     setEngine(freshEngine)
     const nowIso = new Date().toISOString()
     const { preQuestionIds, postQuestionIds } = drawBalancedAssessmentPair()

@@ -17,7 +17,39 @@ export interface AssessmentQuestion {
   /** Never rendered while taking the test; used only during grading and results review. */
   correctOptionId: string
   explanation: string
+  /** Optional TMMi v2.0 reference shown in Results answer review. */
+  sourcePage?: string
 }
+
+interface RawSourceQuestion {
+  id: string
+  unit: Unit
+  learningOutcome: LearningObjective
+  prompt: string
+  options: { id: string; text: string }[]
+  correctOptionId: string
+  explanation: string
+  sourcePage?: string
+}
+
+const sourceQuestionFiles = import.meta.glob<RawSourceQuestion[]>(
+  '../../data/source/questions.json',
+  { eager: true, import: 'default' },
+)
+const rawSourceQuestions = Object.values(sourceQuestionFiles)[0] ?? []
+
+/** Official team-authored TMMi v2.0 questions loaded from src/data/source/questions.json when present. */
+export const OFFICIAL_QUESTIONS: AssessmentQuestion[] = rawSourceQuestions.map((q, index) => ({
+  id: q.id,
+  slot: index + 1,
+  unit: q.unit,
+  learningObjective: q.learningOutcome,
+  prompt: q.prompt,
+  options: q.options.map((opt) => ({ id: opt.id, label: opt.text })),
+  correctOptionId: q.correctOptionId,
+  explanation: q.explanation,
+  sourcePage: q.sourcePage,
+}))
 
 export interface GradedAssessment {
   score: number
@@ -504,39 +536,61 @@ export const ASSESSMENT_QUESTION_POOL: AssessmentQuestion[] = [
   },
 ]
 
-const POOL_BY_ID = new Map(ASSESSMENT_QUESTION_POOL.map((q) => [q.id, q]))
+const POOL_BY_ID = new Map(
+  [...ASSESSMENT_QUESTION_POOL, ...OFFICIAL_QUESTIONS].map((q) => [q.id, q]),
+)
 const SLOTS = [1, 2, 3, 4, 5, 6, 7, 8] as const
 
-/** Deterministic default 8-question sets (first and second variant of each slot). */
-export const PRE_TEST_QUESTIONS: AssessmentQuestion[] = SLOTS.map(
+const FALLBACK_PRE_QUESTIONS: AssessmentQuestion[] = SLOTS.map(
   (slot) => ASSESSMENT_QUESTION_POOL.filter((q) => q.slot === slot)[0],
 )
 
-export const POST_TEST_QUESTIONS: AssessmentQuestion[] = SLOTS.map(
+const FALLBACK_POST_QUESTIONS: AssessmentQuestion[] = SLOTS.map(
   (slot) => ASSESSMENT_QUESTION_POOL.filter((q) => q.slot === slot)[1],
 )
 
+/** Active default 8-question sets: uses official src/data/source/questions.json when available. */
+export const PRE_TEST_QUESTIONS: AssessmentQuestion[] =
+  OFFICIAL_QUESTIONS.length > 0 ? OFFICIAL_QUESTIONS : FALLBACK_PRE_QUESTIONS
+
+export const POST_TEST_QUESTIONS: AssessmentQuestion[] =
+  OFFICIAL_QUESTIONS.length > 0 ? OFFICIAL_QUESTIONS : FALLBACK_POST_QUESTIONS
+
+function shuffleWithRng<T>(items: readonly T[], rng: () => number): T[] {
+  const copy = [...items]
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1))
+    const tmp = copy[i]
+    copy[i] = copy[j]
+    copy[j] = tmp
+  }
+  return copy
+}
+
 /**
- * Draws a balanced, non-overlapping pair of 8-question Pre-test and Post-test sets
- * from the 24-question pool (1 variant per slot for Pre-test, a different variant
- * from the same slot for Post-test).
+ * Draws a balanced pair of 8-question Pre-test and Post-test sets.
+ * When official TMMi v2.0 questions exist (src/data/source/questions.json), uses all 8 official
+ * items in independently shuffled orders for pre-test and post-test; otherwise draws a
+ * non-overlapping pair from the 24-question fallback pool.
  */
 export function drawBalancedAssessmentPair(rng: () => number = Math.random): {
   preQuestionIds: string[]
   postQuestionIds: string[]
 } {
+  if (OFFICIAL_QUESTIONS.length > 0) {
+    const ids = OFFICIAL_QUESTIONS.map((q) => q.id)
+    return {
+      preQuestionIds: shuffleWithRng(ids, rng),
+      postQuestionIds: shuffleWithRng(ids, rng),
+    }
+  }
+
   const preQuestionIds: string[] = []
   const postQuestionIds: string[] = []
 
   for (const slot of SLOTS) {
     const variants = ASSESSMENT_QUESTION_POOL.filter((q) => q.slot === slot)
-    const shuffled = [...variants]
-    for (let i = shuffled.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(rng() * (i + 1))
-      const tmp = shuffled[i]
-      shuffled[i] = shuffled[j]
-      shuffled[j] = tmp
-    }
+    const shuffled = shuffleWithRng(variants, rng)
     preQuestionIds.push(shuffled[0].id)
     postQuestionIds.push(shuffled[1].id)
   }
