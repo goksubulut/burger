@@ -9,7 +9,8 @@ import type {
   OrderView,
   PlayerDecision,
 } from '../../types/game'
-import { mockOrders, mockRatingOptions } from './mockOrders'
+import { ratingOptions } from '../../data/content'
+import { mockOrders } from './mockOrders'
 
 /**
  * Minimal in-memory engine so the UI can be built before the real engine exists.
@@ -70,7 +71,7 @@ export function createMockEngine(
       order: view,
       decision,
       canConfirmClassification: phase === 'classify' && canConfirm(),
-      ratingOptions: mockRatingOptions,
+      ratingOptions,
       objection: showObjection
         ? {
             customerLine: o.objection.customerLine,

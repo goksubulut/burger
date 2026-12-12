@@ -1,0 +1,681 @@
+[
+  {
+    "orderId": "order-01",
+    "orderNumber": 1,
+    "unit": "K1",
+    "processArea": "2.1 Test Policy and Strategy (TPS)",
+    "goal": "G1 Establish a Test Policy",
+    "practices": [
+      "P1.1 Define test goals",
+      "P1.2 Define test policy",
+      "P1.3 Distribute the test policy to stakeholders"
+    ],
+    "sourcePage": "TMMi v2.0, PA 2.1 (p. 27), G1 (pp. 28–30)",
+    "recipe": {
+      "purpose": "Define high-level test objectives, principles, and organization-wide direction aligned with business goals.",
+      "focus": "A formal test policy must be defined, approved by senior management, and shared across the organization.",
+      "otherGoals": [
+        "G2 Establish a Test Strategy (pp. 30–31)",
+        "G3 Establish Test Performance Indicators (pp. 31–32)"
+      ],
+      "checklist": [
+        "Is the test policy formally documented and approved by senior management?",
+        "Are high-level test objectives and principles aligned with business goals?",
+        "Has the policy been distributed and discussed across all teams?"
+      ]
+    },
+    "hint": "Do a general quality slogan or an unapproved personal draft count as an official policy? Check whether teams actually know it exists.",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Company Culture Handbook",
+        "subtitle": "Handbook · 6 Months Ago · Senior Management",
+        "recordType": "Handbook",
+        "date": "6 Months Ago",
+        "author": "Senior Management",
+        "text": "We strive for fast, reliable food delivery with a zero-defect mindset. Quality is a shared value across all product and tech teams.",
+        "correctClass": "grill",
+        "rationale": "Relevant to organizational quality, but a generic slogan does not define test goals, test principles, or a formal test policy.",
+        "missingInfoOptions": [
+          {
+            "id": "E01-M1",
+            "text": "Annual revenue targets and restaurant satisfaction survey results."
+          },
+          {
+            "id": "E01-M2",
+            "text": "A dedicated test policy defining explicit test goals and principles—not just a generic quality slogan."
+          },
+          {
+            "id": "E01-M3",
+            "text": "A list of automated regression tools required for every sprint."
+          }
+        ],
+        "correctMissingInfoId": "E01-M2"
+      },
+      {
+        "id": "E02",
+        "title": "Unapproved Policy Draft",
+        "subtitle": "Drive Draft · 4 Months Ago · Göksu (QA)",
+        "recordType": "Drive Draft",
+        "date": "4 Months Ago",
+        "author": "Göksu (QA)",
+        "text": "Drafted a two-page test policy covering risk-based testing and release standards. Saved in my personal folder; I haven't sent it to anyone yet.",
+        "correctClass": "grill",
+        "rationale": "Directly related to test policy, but an unapproved draft kept in a personal folder is insufficient evidence of an established and distributed policy.",
+        "missingInfoOptions": [
+          {
+            "id": "E02-M1",
+            "text": "Proof that this draft was reviewed, approved by senior management, and shared across all teams."
+          },
+          {
+            "id": "E02-M2",
+            "text": "Version-controlled storage inside Jira instead of a shared cloud drive."
+          },
+          {
+            "id": "E02-M3",
+            "text": "Specific multi-coupon test cases for the Friday Feast campaign."
+          }
+        ],
+        "correctMissingInfoId": "E02-M1"
+      },
+      {
+        "id": "E03",
+        "title": "Developer Interview Note",
+        "subtitle": "Interview · Post-Incident Mon 10:00 · Mert (Dev)",
+        "recordType": "Interview",
+        "date": "Post-Incident Mon 10:00",
+        "author": "Mert (Dev)",
+        "text": "In six months here, I have never seen a written test policy. Each sprint, teams decide testing depth by habit and available time.",
+        "correctClass": "burger",
+        "rationale": "Valid evidence directly demonstrating that no approved, distributed test policy exists or guides engineering teams."
+      },
+      {
+        "id": "E04",
+        "title": "Support Ticket Spike",
+        "subtitle": "Support Log · Fri 20:15 · Ops Team",
+        "recordType": "Support Log",
+        "date": "Fri 20:15",
+        "author": "Ops Team",
+        "text": "Eighteen partner restaurants reported hundreds of 0-TL orders after 20:00. Support halted the Friday Feast campaign and started refund tracking.",
+        "correctClass": "discard",
+        "rationale": "Describes the production incident impact and customer support response, which does not provide evidence for evaluating PA 2.1 Test Policy."
+      }
+    ],
+    "rating": "not_achieved",
+    "objection": {
+      "prompt": "Hold on, Chef! 'Not Achieved' feels harsh. Our handbook commits to quality, and Göksu already wrote a policy draft—surely that earns at least 'Partially Achieved'?",
+      "misconception": "Treating a generic quality slogan and an unapproved personal draft as a valid test policy.",
+      "correctEvidenceId": "E03",
+      "reasoningOptions": [
+        {
+          "id": "O1-R1",
+          "text": "Quality slogans and unapproved personal drafts do not constitute a formal, distributed test policy."
+        },
+        {
+          "id": "O1-R2",
+          "text": "A valid test policy must be co-signed by all partner restaurants and end customers."
+        },
+        {
+          "id": "O1-R3",
+          "text": "Göksu's draft satisfies G1, but Friday's live incident automatically downgrades the rating to Not Achieved."
+        },
+        {
+          "id": "O1-R4",
+          "text": "The handbook satisfies G1 partially, yet expired because TMMi requires re-approval every three months."
+        }
+      ],
+      "correctReasoningId": "O1-R1"
+    },
+    "feedback": {
+      "ratingRationale": "Neither a generic quality slogan (E01) nor an unapproved personal draft (E02) establishes a test policy. E03 confirms that teams have no formal, approved, and distributed policy guiding their testing decisions.",
+      "objectionRationale": "E03 directly refutes the claim that a usable policy exists in practice; without management agreement (P1.2) and distribution (P1.3), G1 is Not Achieved."
+    }
+  },
+  {
+    "orderId": "order-02",
+    "orderNumber": 2,
+    "unit": "K1",
+    "processArea": "2.6 Implementation and Habit (IH)",
+    "goal": "G2 Implement Infrastructure",
+    "practices": [
+      "P2.1 Develop and maintain test processes",
+      "P2.2 Train people",
+      "P2.3 Provide resources to perform the test processes",
+      "P2.4 Monitor implementation"
+    ],
+    "sourcePage": "TMMi v2.0, PA 2.6 (p. 66), G2 (pp. 68–70)",
+    "recipe": {
+      "purpose": "Establish and maintain an environment where test processes are supported and sustained as a habit—even under deadline pressure.",
+      "focus": "Document and maintain test processes, train staff, provide adequate resources, and monitor process implementation across teams.",
+      "otherGoals": [
+        "G1 Establish Governance (pp. 67–68)",
+        "G3 Manage Configurations (pp. 70–71)"
+      ],
+      "checklist": [
+        "Are test processes documented, maintained, and used consistently across teams?",
+        "Are people trained and given adequate resources to perform them?",
+        "Is process implementation monitored to sustain habits under pressure?"
+      ]
+    },
+    "hint": "Does one team following a process in a calm sprint prove sustained infrastructure? Check documented processes, training and compliance monitoring.",
+    "evidence": [
+      {
+        "id": "E05",
+        "title": "Past Sprint Retrospectives",
+        "subtitle": "Confluence · Sprint 13 End · Göksu (QA)",
+        "recordType": "Confluence",
+        "date": "Sprint 13 End",
+        "author": "Göksu (QA)",
+        "text": "Courier Team followed test planning in Sprint 12 but skipped it under Sprint 13 pressure. Restaurant Team has used no standard process for three sprints.",
+        "correctClass": "burger",
+        "rationale": "Strong evidence showing practices occurred sporadically in one calm sprint but broke down under pressure and were absent in the other team."
+      },
+      {
+        "id": "E06",
+        "title": "Manager Reminder Message",
+        "subtitle": "Slack #general · Sprint 11 Start · Zeynep (PM)",
+        "recordType": "Slack",
+        "date": "Sprint 11 Start",
+        "author": "Zeynep (PM)",
+        "text": "Critical release this sprint—please test carefully and stay organized. Let's avoid last-minute rushes and ping me if any blockers come up.",
+        "correctClass": "grill",
+        "rationale": "Shows informal encouragement, which is relevant to process adoption, but an ad-hoc Slack reminder does not establish documented processes, training, or implementation monitoring.",
+        "missingInfoOptions": [
+          {
+            "id": "E06-M1",
+            "text": "Emoji reaction counts proving every team member read the Slack message."
+          },
+          {
+            "id": "E06-M2",
+            "text": "A Jira chart showing bug fixes split evenly across both dev teams."
+          },
+          {
+            "id": "E06-M3",
+            "text": "Documented test processes, staff training records, adequate time/resources, and ongoing implementation monitoring."
+          }
+        ],
+        "correctMissingInfoId": "E06-M3"
+      },
+      {
+        "id": "E07",
+        "title": "Training & Oversight Note",
+        "subtitle": "Email · Sprint 12 Mid · Engineering Manager",
+        "recordType": "Email",
+        "date": "Sprint 12 Mid",
+        "author": "Engineering Manager",
+        "text": "We have two QA engineers for two dev teams, but no onboarding test guide or training yet. Regular process compliance checks are not in place.",
+        "correctClass": "burger",
+        "rationale": "Directly demonstrates partial resource allocation (P2.3) alongside clear gaps in documented guides/training (P2.1–P2.2) and implementation monitoring (P2.4)."
+      }
+    ],
+    "rating": "partially_achieved",
+    "objection": {
+      "prompt": "Wait, Chef! Courier Team followed the process in Sprint 12, and Zeynep reminded everyone to test carefully in Sprint 11. Why only 'Partially Achieved' for 2.6?",
+      "misconception": "Assuming one team applying a practice in a single calm sprint proves sustained process infrastructure and habit.",
+      "correctEvidenceId": "E05",
+      "reasoningOptions": [
+        {
+          "id": "O2-R1",
+          "text": "Sprint 12 proves habit, but two QA engineers for 25 staff violates TMMi's mandatory ratio."
+        },
+        {
+          "id": "O2-R2",
+          "text": "Zeynep's reminder establishes process infrastructure, yet fails because reminders were not posted every sprint."
+        },
+        {
+          "id": "O2-R3",
+          "text": "Sustained habit requires documented processes, training, adequate resources, and compliance monitoring across all teams."
+        },
+        {
+          "id": "O2-R4",
+          "text": "Agile retrospective notes are invalid in TMMi 2.6; only formal external audit reports count."
+        }
+      ],
+      "correctReasoningId": "O2-R3"
+    },
+    "feedback": {
+      "ratingRationale": "Dedicated QA staff exist (E07) and one team applied practices in a calm sprint (E05), so achievement is not zero. However, practices collapsed under pressure, were missing in the second team, and lacked training or implementation monitoring (P2.1–P2.4).",
+      "objectionRationale": "E05 proves the process is not yet a sustained habit—true infrastructure keeps practices alive across all teams even under deadline pressure."
+    }
+  },
+  {
+    "orderId": "order-03",
+    "orderNumber": 3,
+    "unit": "K2",
+    "processArea": "2.2 Test Planning (TPL)",
+    "goal": "G5 Obtain Commitment to the Test Plan",
+    "practices": [
+      "P5.1 Review test plan and obtain commitments",
+      "P5.2 Reconcile work and resource levels"
+    ],
+    "sourcePage": "TMMi v2.0, PA 2.2 (p. 33), G5 (pp. 42–43)",
+    "recipe": {
+      "purpose": "Define a risk-based test approach, realistic estimates, and well-founded plans for managing testing activities.",
+      "focus": "Review the test plan with stakeholders, reconcile work with available resources, and re-obtain commitment when scope changes.",
+      "otherGoals": [
+        "G1 Perform a Product Risk Assessment (pp. 34–35)",
+        "G2 Establish a Test Approach (pp. 35–38)",
+        "G3 Establish Test Estimates (pp. 38–39)",
+        "G4 Develop a Test Plan (pp. 40–42)"
+      ],
+      "checklist": [
+        "Was an initial risk-based test plan created and shared?",
+        "When scope changed, were work levels and available resources reconciled?",
+        "Was genuine stakeholder commitment obtained for the updated plan?"
+      ]
+    },
+    "hint": "Does a manager saying 'it counts as approved' replace a real review and commitment after a scope change?",
+    "evidence": [
+      {
+        "id": "E08",
+        "title": "Sprint Test Plan",
+        "subtitle": "Confluence · Mon 09:30 · Göksu (QA)",
+        "recordType": "Confluence",
+        "date": "Mon 09:30",
+        "author": "Göksu (QA)",
+        "text": "Defined single-coupon test scope, entry/exit criteria, and high-priority cart calculation risks. Shared with both development teams during sprint planning.",
+        "correctClass": "burger",
+        "rationale": "Concrete evidence that a structured, risk-based test plan was established and shared with teams at sprint start."
+      },
+      {
+        "id": "E09",
+        "title": "Coupon Rule Change",
+        "subtitle": "Email · Wed 14:15 · Zeynep (PM)",
+        "recordType": "Email",
+        "date": "Wed 14:15",
+        "author": "Zeynep (PM)",
+        "text": "Multi-coupon stacking is now enabled for Friday's 18:00 launch. Monday's test plan already counts as approved—no review meeting needed.",
+        "correctClass": "grill",
+        "rationale": "Relevant to test plan commitment, but a manager's unilateral claim that an outdated plan 'counts as approved' is insufficient proof of review and commitment.",
+        "missingInfoOptions": [
+          {
+            "id": "E09-M1",
+            "text": "Code commits showing automated multi-coupon test cases added to the suite."
+          },
+          {
+            "id": "E09-M2",
+            "text": "Infrastructure sign-off confirming the staging payment sandbox is back online."
+          },
+          {
+            "id": "E09-M3",
+            "text": "Records of test plan review, reconciled work and resource levels, and renewed stakeholder commitment."
+          }
+        ],
+        "correctMissingInfoId": "E09-M3"
+      },
+      {
+        "id": "E10",
+        "title": "Unupdated Plan & Risk Gap",
+        "subtitle": "Jira KAMP-412 · Thu 10:45 · Göksu (QA)",
+        "recordType": "Jira",
+        "date": "Thu 10:45",
+        "author": "Göksu (QA)",
+        "text": "Stacking coupons risks zero-TL carts, which Monday's plan omits. I asked for time to revise the plan and have no answer yet; the Friday 18:00 release is unchanged.",
+        "correctClass": "burger",
+        "rationale": "Valid evidence directly proving that new risks were not incorporated, work and resource levels were not reconciled (P5.2), and the changed scope lacked commitment (P5.1)."
+      },
+      {
+        "id": "E11",
+        "title": "Payment Sandbox Outage",
+        "subtitle": "Slack #tech-support · Thu 16:30 · Mert (Dev)",
+        "recordType": "Slack",
+        "date": "Thu 16:30",
+        "author": "Mert (Dev)",
+        "text": "Shared staging payment API key expired, returning 503 errors for two hours. Testing coupon logic locally with mocks until tomorrow's fix.",
+        "correctClass": "discard",
+        "rationale": "Although part of the same incident timeline, this record concerns test environment availability (PA 2.5), not test planning (PA 2.2)."
+      }
+    ],
+    "rating": "partially_achieved",
+    "objection": {
+      "prompt": "Hold on, Chef! Göksu wrote a risk-based test plan on Monday, and Zeynep confirmed it was approved on Wednesday. Doesn't 2.2 deserve 'Largely' or 'Fully Achieved'?",
+      "misconception": "Treating a manager's claim that an outdated plan 'counts as approved' as valid stakeholder commitment after a scope change.",
+      "correctEvidenceId": "E10",
+      "reasoningOptions": [
+        {
+          "id": "O3-R1",
+          "text": "Skipping Wednesday's plan update invalidates Monday's plan completely, forcing a 'Not Achieved' rating."
+        },
+        {
+          "id": "O3-R2",
+          "text": "Scope changes require re-assessing risks, reconciling work with resources, and securing genuine stakeholder commitment."
+        },
+        {
+          "id": "O3-R3",
+          "text": "The PM's email counts as commitment, but missing coupon test cases lower 2.2's rating."
+        },
+        {
+          "id": "O3-R4",
+          "text": "Monday's shared plan satisfies 2.2; the defect stemmed from Thursday's staging outage, not planning."
+        }
+      ],
+      "correctReasoningId": "O3-R2"
+    },
+    "feedback": {
+      "ratingRationale": "An initial risk-based plan existed and was shared (E08), preventing a Not Achieved rating. Yet after scope changed, work and resources were not reconciled (P5.2, E10) and a unilateral email (E09) replaced genuine review and commitment (P5.1).",
+      "objectionRationale": "E10 shows the test plan no longer matched the changed scope, and no revision or renewed commitment had followed."
+    }
+  },
+  {
+    "orderId": "order-04",
+    "orderNumber": 4,
+    "unit": "K2",
+    "processArea": "2.3 Test Monitoring and Control (TMC)",
+    "goal": "G3 Manage Corrective Actions to Closure",
+    "practices": [
+      "P3.1 Analyze issues",
+      "P3.2 Take corrective action",
+      "P3.3 Manage corrective action"
+    ],
+    "sourcePage": "TMMi v2.0, PA 2.3 (p. 44), G3 (pp. 50–51)",
+    "recipe": {
+      "purpose": "Provide visibility into test progress and product quality so appropriate corrective actions are taken on significant deviations.",
+      "focus": "Analyze significant deviations or issues, define concrete corrective actions, and track them until closed.",
+      "otherGoals": [
+        "G1 Monitor Test Progress (pp. 45–47)",
+        "G2 Monitor Product Quality (pp. 47–50)"
+      ],
+      "checklist": [
+        "Were test progress and exit criteria tracked objectively against the plan?",
+        "When a major deviation occurred, was a concrete corrective action defined?",
+        "Was that corrective action managed and tracked to closure?"
+      ]
+    },
+    "hint": "Does holding a meeting and saying 'we are tracking it' control a deviation?",
+    "evidence": [
+      {
+        "id": "E12",
+        "title": "Daily Test Status Report",
+        "subtitle": "Slack #friday-feast · Fri 11:30 · Göksu (QA)",
+        "recordType": "Slack",
+        "date": "Fri 11:30",
+        "author": "Göksu (QA)",
+        "text": "Only 14 of 24 tests finished; high-risk cart exit criteria remain unmet. I recommend delaying the launch.\nUpdate 17:00: no corrective action has been logged; the release stays at 18:00.",
+        "correctClass": "burger",
+        "rationale": "Directly shows objective progress monitoring alongside a clear failure to initiate and manage a corrective action (P3.2–P3.3) for unmet exit criteria."
+      },
+      {
+        "id": "E13",
+        "title": "Afternoon Status Update",
+        "subtitle": "Slack #sprint-14 · Fri 14:30 · Zeynep (PM)",
+        "recordType": "Slack",
+        "date": "Fri 14:30",
+        "author": "Zeynep (PM)",
+        "text": "Met with Göksu and Mert—despite yesterday's hiccups, the team feels confident and well-aligned. We are closely monitoring progress toward the 18:00 release.",
+        "correctClass": "grill",
+        "rationale": "Mentions a status meeting and monitoring, but subjective reassurance is insufficient without documented corrective actions and closure tracking.",
+        "missingInfoOptions": [
+          {
+            "id": "E13-M1",
+            "text": "A documented corrective action with an owner, agreed mitigation steps, and closure tracking for the deviation."
+          },
+          {
+            "id": "E13-M2",
+            "text": "Calendar invites and attendance logs proving both dev teams joined Friday's meeting."
+          },
+          {
+            "id": "E13-M3",
+            "text": "Monday's approved product risk priority table and initial entry criteria."
+          }
+        ],
+        "correctMissingInfoId": "E13-M1"
+      },
+      {
+        "id": "E14",
+        "title": "Campaign Banner & Push",
+        "subtitle": "Slack #marketing · Fri 15:00 · Zeynep (PM)",
+        "recordType": "Slack",
+        "date": "Fri 15:00",
+        "author": "Zeynep (PM)",
+        "text": "Homepage banner and 18:00 push notification copy are finalized with Design. Social posts are scheduled, and partner restaurants received promotional assets.",
+        "correctClass": "discard",
+        "rationale": "Marketing launch communication provides no evidence regarding test monitoring or corrective action control (PA 2.3)."
+      }
+    ],
+    "rating": "partially_achieved",
+    "objection": {
+      "prompt": "Wait, Chef! Zeynep, Göksu, and Mert met on Friday afternoon, discussed the bumps, and stayed on top of things. If the team meets regularly, why only 'Partially Achieved'?",
+      "misconception": "Assuming that holding a status meeting and saying 'we are tracking it' satisfies test control without taking corrective action.",
+      "correctEvidenceId": "E12",
+      "reasoningOptions": [
+        {
+          "id": "O4-R1",
+          "text": "Slack reports are invalid; TMMi 2.3 requires signed formal minutes uploaded for every status meeting."
+        },
+        {
+          "id": "O4-R2",
+          "text": "Meetings led by a PM count as project management; TMMi 2.3 allows QA-only control meetings."
+        },
+        {
+          "id": "O4-R3",
+          "text": "Progress monitoring was complete, but the post-launch incident automatically forces a 'Not Achieved' rating."
+        },
+        {
+          "id": "O4-R4",
+          "text": "Holding a meeting is not control; 2.3 requires analyzing deviations, defining corrective actions, and tracking closure."
+        }
+      ],
+      "correctReasoningId": "O4-R4"
+    },
+    "feedback": {
+      "ratingRationale": "Progress and unmet exit criteria were monitored with concrete numbers (E12). However, meeting to express confidence (E13) without logging, agreeing on, and tracking a corrective action (P3.1–P3.3) leaves the control loop incomplete.",
+      "objectionRationale": "E12 demonstrates that a critical exit-criteria deviation was identified but left without any corrective action or closure tracking."
+    }
+  },
+  {
+    "orderId": "order-05",
+    "orderNumber": 5,
+    "unit": "K3",
+    "processArea": "2.4 Test Design and Execution (TDE)",
+    "goal": "G1 Perform Test Analysis and Design",
+    "practices": [
+      "P1.1 Study and analyze the test basis",
+      "P1.2 Identify and prioritize test conditions",
+      "P1.3 Identify and prioritize test cases",
+      "P1.4 Identify specific test data",
+      "P1.5 Maintain horizontal traceability with requirements"
+    ],
+    "sourcePage": "TMMi v2.0, PA 2.4 (p. 52), G1 (pp. 53–55)",
+    "recipe": {
+      "purpose": "Derive test conditions and cases from requirements and risks, implement and execute tests, and manage incidents to closure.",
+      "focus": "Analyze the test basis and design systematic test cases—including boundary and negative scenarios—traced to current requirements and risks.",
+      "otherGoals": [
+        "G2 Perform Test Implementation (pp. 55–56)",
+        "G3 Perform Test Execution (pp. 57–58)",
+        "G4 Manage Test Incidents to Closure (pp. 58–59)"
+      ],
+      "checklist": [
+        "Were test conditions and cases derived using test design techniques?",
+        "Do test cases cover boundary values and negative scenarios, not just happy paths?",
+        "Is horizontal traceability maintained when requirements change?"
+      ]
+    },
+    "hint": "Do two passing happy-path unit tests prove thorough test design for a new stacking rule? Look closely at which scenarios were never designed.",
+    "evidence": [
+      {
+        "id": "E15",
+        "title": "Test Case & Execution Log",
+        "subtitle": "Test Tool · Fri 10:15 · Göksu (QA)",
+        "recordType": "Test Tool",
+        "date": "Fri 10:15",
+        "author": "Göksu (QA)",
+        "text": "14 single-coupon test cases have been run so far. The test tool holds no boundary or negative tests (discounts exceeding cart total) for multi-coupon stacking.",
+        "correctClass": "burger",
+        "rationale": "Clearly documents both baseline single-coupon test design and the complete absence of boundary and negative test cases (P1.2–P1.3) for the updated multi-coupon rule."
+      },
+      {
+        "id": "E16",
+        "title": "Developer Unit Test Note",
+        "subtitle": "Git PR #284 · Wed 17:50 · Mert (Dev)",
+        "recordType": "Git PR",
+        "date": "Wed 17:50",
+        "author": "Mert (Dev)",
+        "text": "Removed single-coupon limit to allow sequential coupon stacking. Added two happy-path unit tests with positive cart totals; both passed locally before merging.",
+        "correctClass": "grill",
+        "rationale": "Relevant to testing the new feature, but two happy-path unit tests alone are insufficient evidence of systematic risk-based test analysis and design.",
+        "missingInfoOptions": [
+          {
+            "id": "E16-M1",
+            "text": "IDE version and local compiler configuration used during unit test runs."
+          },
+          {
+            "id": "E16-M2",
+            "text": "Boundary and negative test cases traced to updated requirements and risks, with specific test data."
+          },
+          {
+            "id": "E16-M3",
+            "text": "Senior management approval verifying the pull request matches the company test policy."
+          }
+        ],
+        "correctMissingInfoId": "E16-M2"
+      },
+      {
+        "id": "E17",
+        "title": "Restaurant Commission Terms",
+        "subtitle": "Email · Tue 11:20 · Business Dev",
+        "recordType": "Email",
+        "date": "Tue 11:20",
+        "author": "Business Dev",
+        "text": "Weekend commission discount agreements for participating restaurants are uploaded. The platform covers 70% of discount costs and restaurants cover 30%; billing tables updated.",
+        "correctClass": "discard",
+        "rationale": "Commercial commission terms and accounting updates are unrelated to test analysis, design, or execution (PA 2.4)."
+      }
+    ],
+    "rating": "partially_achieved",
+    "objection": {
+      "prompt": "Chef, isn't 'Partially Achieved' too strict for 2.4? Göksu ran 14 test cases and Mert's new unit tests turned green—surely that deserves 'Largely Achieved'!",
+      "misconception": "Believing that passing a few happy-path tests proves adequate test analysis and design.",
+      "correctEvidenceId": "E15",
+      "reasoningOptions": [
+        {
+          "id": "O5-R1",
+          "text": "Passing happy-path tests is not enough; 2.4 requires systematic boundary and negative cases covering updated risks."
+        },
+        {
+          "id": "O5-R2",
+          "text": "Developer unit tests do not count in 2.4; only manual execution by independent QA qualifies."
+        },
+        {
+          "id": "O5-R3",
+          "text": "Leaving any of the 24 planned cases unexecuted automatically lowers test design to 'Not Achieved'."
+        },
+        {
+          "id": "O5-R4",
+          "text": "Missing boundary cases were caused solely by Thursday's sandbox outage, not a test design gap."
+        }
+      ],
+      "correctReasoningId": "O5-R1"
+    },
+    "feedback": {
+      "ratingRationale": "Baseline single-coupon test cases were designed and run (E15) alongside happy-path unit tests (E16). Because boundary and negative scenarios for the high-risk multi-coupon rule were never designed (P1.2–P1.5), G1 is only Partially Achieved.",
+      "objectionRationale": "E15 directly confirms that critical edge cases (discounts exceeding cart totals) were omitted from test analysis and design."
+    }
+  },
+  {
+    "orderId": "order-06",
+    "orderNumber": 6,
+    "unit": "K3",
+    "processArea": "2.5 Test Environment (TEV)",
+    "goal": "G3 Manage and Control Test Environments",
+    "practices": [
+      "P3.1 Perform test environment management",
+      "P3.2 Perform generic test data management",
+      "P3.3 Coordinate the availability and usage of the test environments",
+      "P3.4 Report and manage test environment incidents"
+    ],
+    "sourcePage": "TMMi v2.0, PA 2.5 (p. 60), G3 (pp. 64–65)",
+    "recipe": {
+      "purpose": "Establish and maintain an adequate test environment and generic test data for manageable, repeatable test execution.",
+      "focus": "Manage environment settings and feature flags, archive and restore generic test data, coordinate shared usage, and track environment incidents.",
+      "otherGoals": [
+        "G1 Develop Test Environment Requirements (pp. 61–62)",
+        "G2 Perform Test Environment Implementation (pp. 62–64)"
+      ],
+      "checklist": [
+        "Are environment settings, API endpoints, and feature flags actively managed?",
+        "Is generic test data archived, restored, and protected from interference?",
+        "Is shared usage coordinated via reservations and are environment incidents tracked to closure?"
+      ]
+    },
+    "hint": "Does merely having a staging server prove that its settings, test data, bookings and incidents are managed?",
+    "evidence": [
+      {
+        "id": "E18",
+        "title": "Live vs. Staging Postmortem",
+        "subtitle": "Postmortem-14 · Post-Incident Mon 11:30 · Mert (Dev)",
+        "recordType": "Postmortem",
+        "date": "Post-Incident Mon 11:30",
+        "author": "Mert (Dev)",
+        "text": "Staging lacked production's feature flag for the minimum cart total (1 TL) and pointed to a dummy payment API endpoint. No system management logs or environment backup/restore controls existed.",
+        "correctClass": "burger",
+        "rationale": "Direct evidence of unmanaged environment settings, API endpoints, and feature flags (P3.1) causing severe production-staging drift."
+      },
+      {
+        "id": "E19",
+        "title": "Staging Server Setup Wiki",
+        "subtitle": "Infra Wiki · 5 Months Ago · Infra Team",
+        "recordType": "Infra Wiki",
+        "date": "5 Months Ago",
+        "author": "Infra Team",
+        "text": "Provisioned shared server staging.company.internal hosting customer, restaurant, and courier apps. Accessible to both dev teams via VPN with an initial database snapshot.",
+        "correctClass": "grill",
+        "rationale": "Shows an environment was provisioned (related to G2), but does not demonstrate ongoing environment management, data control, usage coordination, or incident tracking (G3).",
+        "missingInfoOptions": [
+          {
+            "id": "E19-M1",
+            "text": "Monthly cloud hosting invoices and compute cost breakdowns for the staging server."
+          },
+          {
+            "id": "E19-M2",
+            "text": "Records of environment configuration management, generic test data restore, shared reservation schedules, and incident tracking."
+          },
+          {
+            "id": "E19-M3",
+            "text": "Priority rankings for the 24 functional test cases written for the campaign."
+          }
+        ],
+        "correctMissingInfoId": "E19-M2"
+      },
+      {
+        "id": "E20",
+        "title": "Shared Environment Overwrite",
+        "subtitle": "Slack #eng-shared · Thu 13:10 · Göksu (QA)",
+        "recordType": "Slack",
+        "date": "Thu 13:10",
+        "author": "Göksu (QA)",
+        "text": "The other team pushed a database migration to staging unannounced and wiped our generic test data. We only found out when our tests failed.",
+        "correctClass": "burger",
+        "rationale": "Concrete evidence that generic test data management (P3.2), cross-team reservation coordination (P3.3), and environment incident tracking (P3.4) are missing."
+      }
+    ],
+    "rating": "not_achieved",
+    "objection": {
+      "prompt": "Wait, Chef! Why 'Not Achieved' for 2.5? Our staging server is live, runs all three apps, and both teams access it over VPN!",
+      "misconception": "Equating the mere existence of a running staging server with a managed and controlled test environment.",
+      "correctEvidenceId": "E18",
+      "reasoningOptions": [
+        {
+          "id": "O6-R1",
+          "text": "Sharing one staging server violates TMMi 2.5; every team must own an isolated physical data center."
+        },
+        {
+          "id": "O6-R2",
+          "text": "A five-month-old wiki invalidates the server; TMMi 2.5 requires rebuilding staging from scratch each sprint."
+        },
+        {
+          "id": "O6-R3",
+          "text": "The dummy payment endpoint is purely a unit testing gap under 2.4, unrelated to environment management."
+        },
+        {
+          "id": "O6-R4",
+          "text": "Having a running server is insufficient; 2.5 G3 requires managing settings, test data, shared bookings, and environment incidents."
+        }
+      ],
+      "correctReasoningId": "O6-R4"
+    },
+    "feedback": {
+      "ratingRationale": "Provisioning an accessible server (E19) does not satisfy G3. Unmanaged feature flags and API endpoints (P3.1, E18), uncoordinated overwrites wiping generic test data (P3.2–P3.3), and missing incident tracking (P3.4, E20) confirm G3 is Not Achieved.",
+      "objectionRationale": "E18 proves staging settings and endpoints were unmanaged and diverged critically from production."
+    }
+  }
+]

@@ -1,0 +1,242 @@
+[
+  {
+    "id": "Q1",
+    "unit": "K1",
+    "processArea": "2.1 Test Policy and Strategy (TPS)",
+    "goal": "G1 Establish a Test Policy",
+    "learningOutcome": "LO1",
+    "bloomLevel": "Analyze",
+    "sourcePage": "TMMi v2.0, PA 2.1 G1 (P1.2–P1.3), pp. 28–30",
+    "prompt": "During a PA 2.1 (G1 Establish a Test Policy) review, you find a 2-page test policy draft saved in a QA engineer's personal drive that has never been reviewed by management or shared with teams. How should you classify this record?",
+    "options": [
+      {
+        "id": "Q1-A",
+        "text": "Valid and sufficient evidence (Burger) showing G1 is Largely Achieved."
+      },
+      {
+        "id": "Q1-B",
+        "text": "Irrelevant evidence (Discard) because QA engineers are not allowed to draft policies."
+      },
+      {
+        "id": "Q1-C",
+        "text": "Insufficient evidence (Back to Grill) because it lacks stakeholder approval and company-wide distribution."
+      },
+      {
+        "id": "Q1-D",
+        "text": "Valid evidence proving G1 is Fully Achieved once converted to PDF."
+      }
+    ],
+    "correctOptionId": "Q1-C",
+    "explanation": "Under TMMi v2.0 PA 2.1 G1, a test policy must be agreed upon with stakeholders such as senior management (P1.2) and distributed across the organization (P1.3). An unapproved personal draft is relevant but insufficient on its own."
+  },
+  {
+    "id": "Q2",
+    "unit": "K1",
+    "processArea": "2.6 Implementation and Habit (IH)",
+    "goal": "G2 Implement Infrastructure",
+    "learningOutcome": "LO2",
+    "bloomLevel": "Evaluate",
+    "sourcePage": "TMMi v2.0, PA 2.6 G2 (P2.1–P2.4), pp. 68–70",
+    "prompt": "A company hires two QA engineers for two dev teams. Team A followed a test plan in one calm sprint but abandoned it under deadline pressure, Team B never followed a documented test process, and no onboarding training or process compliance checks exist. Which rating best fits PA 2.6 G2 (Implement Infrastructure)?",
+    "options": [
+      {
+        "id": "Q2-A",
+        "text": "Fully Achieved — hiring dedicated QA engineers proves the infrastructure is complete."
+      },
+      {
+        "id": "Q2-B",
+        "text": "Partially Achieved — some resources and sporadic execution exist, but processes, training, and monitoring do not sustain the habit under pressure."
+      },
+      {
+        "id": "Q2-C",
+        "text": "Largely Achieved — applying the process in one calm sprint meets >50% of TMMi requirements."
+      },
+      {
+        "id": "Q2-D",
+        "text": "Not Applicable — TMMi Level 2 does not expect practices to hold under deadline pressure."
+      }
+    ],
+    "correctOptionId": "Q2-B",
+    "explanation": "PA 2.6 G2 requires documented processes (P2.1), trained staff (P2.2), adequate resources (P2.3), and implementation monitoring (P2.4) so processes persist during stress. Dedicated QA staff and one calm sprint show partial progress, but major gaps remain."
+  },
+  {
+    "id": "Q3",
+    "unit": "K2",
+    "processArea": "2.2 Test Planning (TPL)",
+    "goal": "G5 Obtain Commitment to the Test Plan",
+    "learningOutcome": "LO3",
+    "bloomLevel": "Evaluate",
+    "sourcePage": "TMMi v2.0, PA 2.2 G5 (P5.1–P5.2), pp. 42–43",
+    "prompt": "Mid-sprint, a Product Manager adds a complex new pricing rule without extending the release date and emails the team: 'Monday's test plan already counts as approved—no review needed.' How should an assessor counter the claim that PA 2.2 G5 is Fully Achieved?",
+    "options": [
+      {
+        "id": "Q3-A",
+        "text": "By stating that Agile sprints never allow mid-sprint scope changes under TMMi."
+      },
+      {
+        "id": "Q3-B",
+        "text": "By arguing that only the CTO, not a Product Manager, can approve a test plan."
+      },
+      {
+        "id": "Q3-C",
+        "text": "By noting that email approvals are invalid unless printed and physically signed."
+      },
+      {
+        "id": "Q3-D",
+        "text": "By explaining that G5 requires reconciling changed work with available resources and obtaining renewed stakeholder commitment, not a unilateral declaration."
+      }
+    ],
+    "correctOptionId": "Q3-D",
+    "explanation": "PA 2.2 G5 requires reviewing the plan with stakeholders to obtain real commitments (P5.1) and reconciling differences between estimated work and available resources (P5.2) when scope changes."
+  },
+  {
+    "id": "Q4",
+    "unit": "K2",
+    "processArea": "2.2 Test Planning (TPL)",
+    "goal": "G5 Obtain Commitment to the Test Plan",
+    "learningOutcome": "LO1",
+    "bloomLevel": "Apply",
+    "sourcePage": "TMMi v2.0, PA 2.2 (p. 33) vs PA 2.5 (p. 60)",
+    "prompt": "While collecting evidence specifically for PA 2.2 (Test Planning), you receive a Slack message from a developer reporting that the staging payment API key expired and returned 503 errors for two hours. How should you classify this record for PA 2.2?",
+    "options": [
+      {
+        "id": "Q4-A",
+        "text": "Irrelevant (Discard) — it concerns test environment availability (PA 2.5), not test planning (PA 2.2)."
+      },
+      {
+        "id": "Q4-B",
+        "text": "Valid evidence (Burger) proving the test plan was never created."
+      },
+      {
+        "id": "Q4-C",
+        "text": "Insufficient evidence (Back to Grill) because the developer did not attach the error stack trace."
+      },
+      {
+        "id": "Q4-D",
+        "text": "Valid evidence proving PA 2.2 G5 is Not Achieved."
+      }
+    ],
+    "correctOptionId": "Q4-A",
+    "explanation": "A record can be authentic and part of the same incident timeline yet belong to a different TMMi process area. Staging API outages fall under PA 2.5 (Test Environment), not PA 2.2 (Test Planning)."
+  },
+  {
+    "id": "Q5",
+    "unit": "K2",
+    "processArea": "2.3 Test Monitoring and Control (TMC)",
+    "goal": "G3 Manage Corrective Actions to Closure",
+    "learningOutcome": "LO3",
+    "bloomLevel": "Evaluate",
+    "sourcePage": "TMMi v2.0, PA 2.3 G3 (P3.1–P3.3), pp. 50–51",
+    "prompt": "QA reports that high-risk exit criteria are unmet hours before release. The PM holds a brief meeting and posts 'We talked it over and are closely tracking progress,' yet releases on schedule without logging or executing any mitigation. A stakeholder argues PA 2.3 G3 is achieved because the team met. Which response is most accurate?",
+    "options": [
+      {
+        "id": "Q5-A",
+        "text": "Meetings involving Product Managers do not count; only QA-only meetings satisfy PA 2.3."
+      },
+      {
+        "id": "Q5-B",
+        "text": "G3 is achieved because discussing a deviation verbally counts as taking corrective action."
+      },
+      {
+        "id": "Q5-C",
+        "text": "Meeting and expressing confidence is not control; G3 requires analyzing issues, defining agreed corrective actions, and tracking them to closure."
+      },
+      {
+        "id": "Q5-D",
+        "text": "PA 2.3 only monitors defect counts; unmet exit criteria belong solely to PA 2.4."
+      }
+    ],
+    "correctOptionId": "Q5-C",
+    "explanation": "PA 2.3 G3 requires analyzing significant deviations (P3.1), determining and agreeing on appropriate corrective actions such as deferring release or reducing scope (P3.2), and monitoring those actions to closure (P3.3)."
+  },
+  {
+    "id": "Q6",
+    "unit": "K3",
+    "processArea": "2.4 Test Design and Execution (TDE)",
+    "goal": "G1 Perform Test Analysis and Design",
+    "learningOutcome": "LO2",
+    "bloomLevel": "Evaluate",
+    "sourcePage": "TMMi v2.0, PA 2.4 G1 (P1.2–P1.5), pp. 53–55",
+    "prompt": "For a release, QA executes 14 existing single-coupon test cases and a developer adds two passing happy-path unit tests for a new multi-coupon feature. However, no boundary or negative test cases (such as discounts exceeding cart totals) are designed or traced to the updated rule. How should PA 2.4 G1 be rated?",
+    "options": [
+      {
+        "id": "Q6-A",
+        "text": "Fully Achieved — all executed tests passed with zero failures."
+      },
+      {
+        "id": "Q6-B",
+        "text": "Partially Achieved — baseline and happy-path tests exist, but systematic test design techniques and traceability were skipped for the high-risk change."
+      },
+      {
+        "id": "Q6-C",
+        "text": "Largely Achieved — developer unit tests always cover >50% of system risk."
+      },
+      {
+        "id": "Q6-D",
+        "text": "Not Achieved — developer unit tests are excluded from TMMi Level 2."
+      }
+    ],
+    "correctOptionId": "Q6-B",
+    "explanation": "PA 2.4 G1 covers deriving prioritized test conditions and cases using test design techniques such as boundary value analysis (P1.2–P1.3), identifying specific test data (P1.4), and maintaining horizontal traceability with requirements (P1.5)."
+  },
+  {
+    "id": "Q7",
+    "unit": "K3",
+    "processArea": "2.5 Test Environment (TEV)",
+    "goal": "G3 Manage and Control Test Environments",
+    "learningOutcome": "LO3",
+    "bloomLevel": "Evaluate",
+    "sourcePage": "TMMi v2.0, PA 2.5 G3 (P3.1–P3.4), pp. 64–65",
+    "prompt": "An engineering lead argues PA 2.5 G3 is achieved because a shared staging server is up and accessible via VPN. However, staging feature flags differ from production, teams overwrite each other's generic test data without warning, and outages are not logged. Which counter-argument is grounded in TMMi v2.0?",
+    "options": [
+      {
+        "id": "Q7-A",
+        "text": "TMMi 2.5 prohibits shared staging servers; every team must own a separate physical server."
+      },
+      {
+        "id": "Q7-B",
+        "text": "Staging servers must be rebuilt from scratch every sprint to satisfy PA 2.5."
+      },
+      {
+        "id": "Q7-C",
+        "text": "VPN access proves environment management, so only a minor deduction applies."
+      },
+      {
+        "id": "Q7-D",
+        "text": "Merely having a running server is insufficient; G3 requires managing configurations, controlling generic test data, coordinating shared usage, and tracking environment incidents."
+      }
+    ],
+    "correctOptionId": "Q7-D",
+    "explanation": "PA 2.5 G3 explicitly comprises environment configuration/systems management (P3.1), generic test data management (P3.2), coordinating shared availability/reservations (P3.3), and reporting/managing environment incidents to closure (P3.4)."
+  },
+  {
+    "id": "Q8",
+    "unit": "K1",
+    "processArea": "2.1 Test Policy and Strategy (TPS)",
+    "goal": "G1 Establish a Test Policy",
+    "learningOutcome": "LO1",
+    "bloomLevel": "Analyze",
+    "sourcePage": "TMMi v2.0, PA 2.1 G1 (P1.3), pp. 28–30",
+    "prompt": "In an interview for PA 2.1 G1, a developer states: 'In six months here, I have never seen a written test policy; teams just test by habit.' Should an assessor classify this interview note as valid evidence (Burger) or irrelevant (Discard)?",
+    "options": [
+      {
+        "id": "Q8-A",
+        "text": "Valid evidence (Burger) — credible records demonstrating a practice gap are essential evidence for justifying a low rating."
+      },
+      {
+        "id": "Q8-B",
+        "text": "Irrelevant (Discard) — only records showing successful compliance count as valid evidence."
+      },
+      {
+        "id": "Q8-C",
+        "text": "Irrelevant (Discard) — developer interviews are never accepted in TMMi assessments."
+      },
+      {
+        "id": "Q8-D",
+        "text": "Insufficient (Back to Grill) — it is only valid if the developer also writes a test policy."
+      }
+    ],
+    "correctOptionId": "Q8-A",
+    "explanation": "Valid assessment evidence does not mean 'positive compliance.' An interview confirming that engineers are unaware of any test policy directly proves PA 2.1 G1 (especially P1.3 distribution) is not satisfied."
+  }
+]
