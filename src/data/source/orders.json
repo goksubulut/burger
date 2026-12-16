@@ -157,18 +157,18 @@
         "Is process implementation monitored to sustain habits under pressure?"
       ]
     },
-    "hint": "Does one team following a process in a calm sprint prove sustained infrastructure? Check documented processes, training and compliance monitoring.",
+    "hint": "Does an incident caused somewhere else cancel process infrastructure that works? Check documentation, training, resources and monitoring, then ask how big the remaining gaps really are.",
     "evidence": [
       {
         "id": "E05",
-        "title": "Past Sprint Retrospectives",
-        "subtitle": "Confluence · Sprint 13 End · Göksu (QA)",
+        "title": "Test Process Handbook & Training Log",
+        "subtitle": "Confluence · Sprint 10 End · Göksu (QA)",
         "recordType": "Confluence",
-        "date": "Sprint 13 End",
+        "date": "Sprint 10 End",
         "author": "Göksu (QA)",
-        "text": "Courier Team followed test planning in Sprint 12 but skipped it under Sprint 13 pressure. Restaurant Team has used no standard process for three sprints.",
+        "text": "Updated the test process handbook (planning, design, defect reporting) for both dev teams. Half-day training done: 23 of 25 staff attended; the two new hires are booked for next month.",
         "correctClass": "burger",
-        "rationale": "Strong evidence showing practices occurred sporadically in one calm sprint but broke down under pressure and were absent in the other team."
+        "rationale": "Shows documented, maintained test processes (P2.1) and training for almost all staff (P2.2). The two untrained new hires are a minor, already planned gap."
       },
       {
         "id": "E06",
@@ -198,44 +198,44 @@
       },
       {
         "id": "E07",
-        "title": "Training & Oversight Note",
-        "subtitle": "Email · Sprint 12 Mid · Engineering Manager",
+        "title": "Process Compliance Check",
+        "subtitle": "Email · Sprint 13 End · Engineering Manager",
         "recordType": "Email",
-        "date": "Sprint 12 Mid",
+        "date": "Sprint 13 End",
         "author": "Engineering Manager",
-        "text": "We have two QA engineers for two dev teams, but no onboarding test guide or training yet. Regular process compliance checks are not in place.",
+        "text": "Monthly process audit, Sprints 11–13: both teams followed the test process in 9 of 10 sampled stories, including the Sprint 13 deadline week. Each team has one QA engineer with testing time budgeted. The one missed defect report is assigned for follow-up.",
         "correctClass": "burger",
-        "rationale": "Directly demonstrates partial resource allocation (P2.3) alongside clear gaps in documented guides/training (P2.1–P2.2) and implementation monitoring (P2.4)."
+        "rationale": "Shows budgeted test resources (P2.3) and regular implementation monitoring (P2.4), with the process holding even under deadline pressure. One deviation in ten sampled stories is a minor weakness."
       }
     ],
-    "rating": "partially_achieved",
+    "rating": "largely_achieved",
     "objection": {
-      "prompt": "Wait, Chef! Courier Team followed the process in Sprint 12, and Zeynep reminded everyone to test carefully in Sprint 11. Why only 'Partially Achieved' for 2.6?",
-      "misconception": "Assuming one team applying a practice in a single calm sprint proves sustained process infrastructure and habit.",
-      "correctEvidenceId": "E05",
+      "prompt": "Hold on, Chef! On Friday hundreds of 0-TL orders reached our restaurants. How can 2.6 be 'Largely Achieved'? The incident proves our test process never took hold. This should be 'Not Achieved'!",
+      "misconception": "Assuming a production incident proves every process area failed, and that any remaining gap rules out 'Largely Achieved'.",
+      "correctEvidenceId": "E07",
       "reasoningOptions": [
         {
           "id": "O2-R1",
-          "text": "Sprint 12 proves habit, but two QA engineers for 25 staff violates TMMi's mandatory ratio."
+          "text": "Any production incident automatically caps every TMMi Level 2 process area at 'Partially Achieved'."
         },
         {
           "id": "O2-R2",
-          "text": "Zeynep's reminder establishes process infrastructure, yet fails because reminders were not posted every sprint."
+          "text": "Each goal is rated on its own practices; a monitored habit with only minor gaps is 'Largely Achieved'."
         },
         {
           "id": "O2-R3",
-          "text": "Sustained habit requires documented processes, training, adequate resources, and compliance monitoring across all teams."
+          "text": "'Largely Achieved' requires zero deviations, so one missed defect report should drop 2.6 to 'Not Achieved'."
         },
         {
           "id": "O2-R4",
-          "text": "Agile retrospective notes are invalid in TMMi 2.6; only formal external audit reports count."
+          "text": "The incident does not matter because 2.6 only covers tool licences and hardware budgets."
         }
       ],
-      "correctReasoningId": "O2-R3"
+      "correctReasoningId": "O2-R2"
     },
     "feedback": {
-      "ratingRationale": "Dedicated QA staff exist (E07) and one team applied practices in a calm sprint (E05), so achievement is not zero. However, practices collapsed under pressure, were missing in the second team, and lacked training or implementation monitoring (P2.1–P2.4).",
-      "objectionRationale": "E05 proves the process is not yet a sustained habit—true infrastructure keeps practices alive across all teams even under deadline pressure."
+      "ratingRationale": "Test processes are documented and taught (E05), each team has budgeted QA time, and monthly audits show the practices held even in a deadline sprint (E07), so P2.1–P2.4 are in place. Two untrained new hires and one deviation in ten sampled stories are minor weaknesses, which makes G2 Largely, not Fully, Achieved. The Slack reminder (E06) adds nothing on its own.",
+      "objectionRationale": "E07 shows the process was monitored and followed even under deadline pressure. Friday's incident came from gaps in planning commitment, control, test design and the test environment (orders 3–6), not from missing process infrastructure."
     }
   },
   {
@@ -264,7 +264,7 @@
         "Was genuine stakeholder commitment obtained for the updated plan?"
       ]
     },
-    "hint": "Does a manager saying 'it counts as approved' replace a real review and commitment after a scope change?",
+    "hint": "Does 'nobody objected' mean the stakeholders committed to the changed plan? Look for a real review and explicit agreement after the scope change.",
     "evidence": [
       {
         "id": "E08",
@@ -284,9 +284,9 @@
         "recordType": "Email",
         "date": "Wed 14:15",
         "author": "Zeynep (PM)",
-        "text": "Multi-coupon stacking is now enabled for Friday's 18:00 launch. Monday's test plan already counts as approved—no review meeting needed.",
+        "text": "Multi-coupon stacking is now enabled for Friday's 18:00 launch. I added one line about it to Monday's test plan. Nobody has raised concerns, so I assume we're all set.",
         "correctClass": "grill",
-        "rationale": "Relevant to test plan commitment, but a manager's unilateral claim that an outdated plan 'counts as approved' is insufficient proof of review and commitment.",
+        "rationale": "Relevant to test plan commitment, but a one-line plan edit and agreement assumed from silence are insufficient proof of review, reconciled work and resources, and renewed commitment.",
         "missingInfoOptions": [
           {
             "id": "E09-M1",
@@ -328,8 +328,8 @@
     ],
     "rating": "partially_achieved",
     "objection": {
-      "prompt": "Hold on, Chef! Göksu wrote a risk-based test plan on Monday, and Zeynep confirmed it was approved on Wednesday. Doesn't 2.2 deserve 'Largely' or 'Fully Achieved'?",
-      "misconception": "Treating a manager's claim that an outdated plan 'counts as approved' as valid stakeholder commitment after a scope change.",
+      "prompt": "Hold on, Chef! Göksu shared the plan on Monday, Zeynep added the new coupon rule on Wednesday, and nobody objected. Silence means everyone agreed. Doesn't 2.2 deserve 'Largely' or 'Fully Achieved'?",
+      "misconception": "Treating silence after a plan edit as stakeholder commitment, without a review or reconciling work and resources after the scope change.",
       "correctEvidenceId": "E10",
       "reasoningOptions": [
         {
@@ -338,11 +338,11 @@
         },
         {
           "id": "O3-R2",
-          "text": "Scope changes require re-assessing risks, reconciling work with resources, and securing genuine stakeholder commitment."
+          "text": "Commitment must be obtained actively: after a scope change the plan is reviewed, work and resources are reconciled, and stakeholders explicitly agree."
         },
         {
           "id": "O3-R3",
-          "text": "The PM's email counts as commitment, but missing coupon test cases lower 2.2's rating."
+          "text": "Zeynep's plan edit counts as commitment, but the missing coupon test cases lower 2.2's rating."
         },
         {
           "id": "O3-R4",
@@ -352,8 +352,8 @@
       "correctReasoningId": "O3-R2"
     },
     "feedback": {
-      "ratingRationale": "An initial risk-based plan existed and was shared (E08), preventing a Not Achieved rating. Yet after scope changed, work and resources were not reconciled (P5.2, E10) and a unilateral email (E09) replaced genuine review and commitment (P5.1).",
-      "objectionRationale": "E10 shows the test plan no longer matched the changed scope, and no revision or renewed commitment had followed."
+      "ratingRationale": "An initial risk-based plan existed and was shared (E08), preventing a Not Achieved rating. Yet after scope changed, work and resources were not reconciled (P5.2, E10), and a one-line plan edit with agreement assumed from silence (E09) replaced a genuine review and commitment (P5.1).",
+      "objectionRationale": "E10 shows the plan no longer matched the changed scope and that QA's request to revise it went unanswered. Silence was not agreement, and no renewed commitment followed."
     }
   },
   {

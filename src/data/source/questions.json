@@ -67,7 +67,7 @@
     "learningOutcome": "LO3",
     "bloomLevel": "Evaluate",
     "sourcePage": "TMMi v2.0, PA 2.2 G5 (P5.1–P5.2), pp. 42–43",
-    "prompt": "Mid-sprint, a Product Manager adds a complex new pricing rule without extending the release date and emails the team: 'Monday's test plan already counts as approved—no review needed.' How should an assessor counter the claim that PA 2.2 G5 is Fully Achieved?",
+    "prompt": "Mid-sprint, a Product Manager adds a complex new pricing rule without extending the release date, adds one line about it to the test plan, and tells the team: 'Nobody raised concerns, so we're all set.' How should an assessor counter the claim that PA 2.2 G5 is Fully Achieved?",
     "options": [
       {
         "id": "Q3-A",
@@ -83,7 +83,7 @@
       },
       {
         "id": "Q3-D",
-        "text": "By explaining that G5 requires reconciling changed work with available resources and obtaining renewed stakeholder commitment, not a unilateral declaration."
+        "text": "By explaining that G5 requires reconciling changed work with available resources and obtaining renewed, explicit stakeholder commitment, not assuming agreement from silence."
       }
     ],
     "correctOptionId": "Q3-D",
