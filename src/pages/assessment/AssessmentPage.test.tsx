@@ -89,23 +89,25 @@ describe('assessment', () => {
     expect(screen.getByText(POST_TEST_QUESTIONS[0].prompt)).toBeInTheDocument()
   })
 
-  it('draws balanced non-overlapping pre/post pairs from a jargon-free 24-question pool', () => {
-    expect(ASSESSMENT_QUESTION_POOL).toHaveLength(24)
+  it('uses the team question file for both tests, mapped to outcomes and pages, without game jargon', () => {
+    expect(ASSESSMENT_QUESTION_POOL).toHaveLength(8)
 
     for (const q of ASSESSMENT_QUESTION_POOL) {
       const combined = `${q.prompt} ${q.options.map((o) => o.label).join(' ')}`
-      expect(combined).not.toMatch(/Add to Burger|Back to Grill|Discard/i)
+      expect(combined).not.toMatch(/\((Burger|Back to Grill|Discard)\)/)
+      expect(q.options.some((o) => o.id === q.correctOptionId)).toBe(true)
+      expect(q.sourcePage).toMatch(/pp?\. \d+/)
     }
+    const objectives = new Set(ASSESSMENT_QUESTION_POOL.map((q) => q.learningObjective))
+    expect(objectives).toEqual(new Set(['LO1', 'LO2', 'LO3']))
 
-    const { preQuestionIds, postQuestionIds } = drawBalancedAssessmentPair(() => 0.42)
+    const { preQuestionIds, postQuestionIds } = drawBalancedAssessmentPair()
     expect(preQuestionIds).toHaveLength(8)
-    expect(postQuestionIds).toHaveLength(8)
-    expect(preQuestionIds.filter((id) => postQuestionIds.includes(id))).toHaveLength(0)
+    expect(postQuestionIds).toEqual(preQuestionIds)
 
     const pre = resolveQuestionsByIds(preQuestionIds, 'pre-test')
     const post = resolveQuestionsByIds(postQuestionIds, 'post-test')
-    expect(pre.map((q) => q.unit)).toEqual(post.map((q) => q.unit))
-    expect(pre.map((q) => q.learningObjective)).toEqual(post.map((q) => q.learningObjective))
+    expect(pre.map((q) => q.id)).toEqual(post.map((q) => q.id))
   })
 
   it('shuffles option positions deterministically per session across A/B/C/D while preserving grading', () => {

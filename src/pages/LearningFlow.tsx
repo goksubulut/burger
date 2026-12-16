@@ -265,7 +265,8 @@ export function LearningFlow({
           questions={resolveQuestionsByIds(
             session.postTest.questionIds,
             'post-test',
-            session.sessionId,
+            // Same questions as the pre-test, so shuffle the options differently.
+            `${session.sessionId}:post`,
           )}
           answers={session.postTest.answers}
           onAnswer={handlePostTestAnswer}
@@ -281,7 +282,8 @@ export function LearningFlow({
           postTestQuestions={resolveQuestionsByIds(
             session.postTest.questionIds,
             'post-test',
-            session.sessionId,
+            // Same questions as the pre-test, so shuffle the options differently.
+            `${session.sessionId}:post`,
           )}
           onRestart={handleStartNew}
           onBackToMenu={() => goToStage('menu')}
