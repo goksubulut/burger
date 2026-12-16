@@ -80,8 +80,8 @@ export const orders: OrderContent[] = source.map((o, i) => {
 })
 
 export const ratingOptions: RatingOption[] = [
-  { value: 'not-achieved', label: 'Not Achieved', description: 'Little or no evidence of achievement.' },
-  { value: 'partially-achieved', label: 'Partially Achieved', description: 'Some achievement, with major gaps.' },
+  { value: 'not-achieved', label: 'Not Achieved', description: 'Little or no evidence of achievement (0–15%).' },
+  { value: 'partially-achieved', label: 'Partially Achieved', description: 'Some achievement, with major gaps (>15–50%).' },
   { value: 'largely-achieved', label: 'Largely Achieved', description: 'Significant achievement (>50–85%).' },
   { value: 'fully-achieved', label: 'Fully Achieved', description: 'Consistent, convincing evidence (>85%).' },
 ]
