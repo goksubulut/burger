@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "answer-key": "node scripts/generate-answer-key.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

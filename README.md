@@ -21,6 +21,7 @@ npm run dev      # geliştirme sunucusu -> http://localhost:5173/burger/
 npm run build    # type-check + production build (dist/)
 npm run lint     # oxlint kontrolü
 npm test         # Vitest unit + E2E testleri
+npm run answer-key # eğitmen cevap anahtarını docs/answer-key.md olarak yeniden üretir
 ```
 
 * Tasarım sistemi önizlemesi için geliştirme sunucusunda `/?ui-kit` adresini açabilirsiniz (`http://localhost:5173/burger/?ui-kit`).
