@@ -19,8 +19,10 @@ const rotate = <T,>(items: T[], by: number): T[] => {
 }
 
 export const orders: OrderContent[] = source.map((o, i) => {
+  // MR4: every piece of feedback names the process area, goal, practices and page.
+  const practiceCodes = (o.practices ?? []).map((p: string) => p.split(' ')[0]).join(', ')
   const ref = {
-    reference: `TMMi v2.0, ${o.processArea}, ${o.goal}`,
+    reference: `TMMi v2.0, ${o.processArea}, ${o.goal}${practiceCodes ? ` (${practiceCodes})` : ''}`,
     sourcePage: Number(/G\d \(pp?\. (\d+)/.exec(o.sourcePage)?.[1] ?? 0),
   }
   const options = o.objection.reasoningOptions.map((r: { id: string; text: string }) => ({ id: r.id, label: r.text }))
@@ -51,7 +53,11 @@ export const orders: OrderContent[] = source.map((o, i) => {
     recipe: {
       processAreaDescription: o.recipe.purpose,
       goalDescription: o.recipe.focus,
-      keyConcepts: [...o.recipe.checklist, `Other goals: ${o.recipe.otherGoals.join('; ')}`],
+      keyConcepts: [
+        ...o.recipe.checklist,
+        ...(o.practices?.length ? [`Practices: ${o.practices.join('; ')}`] : []),
+        `Other goals: ${o.recipe.otherGoals.join('; ')}`,
+      ],
     },
     evidence: rotate(evidence, i + 1),
     // One rotated list per order, so option position never reveals which card belongs in the grill.
