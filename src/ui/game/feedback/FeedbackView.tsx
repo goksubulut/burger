@@ -41,8 +41,10 @@ interface Row {
 /** Expert feedback for one order: score, then each decision next to the expert's, with the reason. */
 export function FeedbackView({ feedback, objection }: FeedbackViewProps) {
   const rows = buildRows(feedback, objection)
-  const firstMiss = rows.find((r) => r.verdict !== 'correct')?.key ?? null
-  const [open, setOpen] = useState<string | null>(firstMiss)
+  // Every decision that differs from the expert's opens with its reason, so no consequence is missed.
+  const [open, setOpen] = useState<ReadonlySet<string>>(
+    () => new Set(rows.filter((r) => r.verdict !== 'correct').map((r) => r.key)),
+  )
   const right = feedback.evidence.filter((e) => e.isCorrect).length
 
   return (
@@ -73,8 +75,14 @@ export function FeedbackView({ feedback, objection }: FeedbackViewProps) {
             key={row.key}
             row={row}
             index={i}
-            open={open === row.key}
-            onToggle={() => setOpen((cur) => (cur === row.key ? null : row.key))}
+            open={open.has(row.key)}
+            onToggle={() =>
+              setOpen((cur) => {
+                const next = new Set(cur)
+                if (!next.delete(row.key)) next.add(row.key)
+                return next
+              })
+            }
           />
         ))}
       </ol>

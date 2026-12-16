@@ -265,7 +265,7 @@ export function GameScreen({ onOpenSettings, coachTip }: GameScreenProps = {}) {
             />
           </div>
 
-          <div className={styles.tray}>
+          <div className={styles.tray} data-sorted={!sorting || undefined}>
             <EvidenceTray
               cards={sorting ? order.evidence.filter((e) => !placements[e.id]) : order.evidence}
               total={total}
