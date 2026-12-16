@@ -27,38 +27,38 @@ _Generated from `src/data/source/orders.json` and `src/data/source/questions.jso
 
 - **TMMi basis:** TMMi v2.0, PA 2.6 (p. 66), G2 (pp. 68–70)
 - **Practices:** P2.1 Develop and maintain test processes; P2.2 Train people; P2.3 Provide resources to perform the test processes; P2.4 Monitor implementation
-- **Expert rating:** Partially Achieved. Dedicated QA staff exist (E07) and one team applied practices in a calm sprint (E05), so achievement is not zero. However, practices collapsed under pressure, were missing in the second team, and lacked training or implementation monitoring (P2.1–P2.4).
+- **Expert rating:** Largely Achieved. Test processes are documented and taught (E05), each team has budgeted QA time, and monthly audits show the practices held even in a deadline sprint (E07), so P2.1–P2.4 are in place. Two untrained new hires and one deviation in ten sampled stories are minor weaknesses, which makes G2 Largely, not Fully, Achieved. The Slack reminder (E06) adds nothing on its own.
 
 | Evidence | Correct zone | Missing information (if grill) | Why |
 |---|---|---|---|
-| E05 Past Sprint Retrospectives | Add to Burger | – | Strong evidence showing practices occurred sporadically in one calm sprint but broke down under pressure and were absent in the other team. |
+| E05 Test Process Handbook & Training Log | Add to Burger | – | Shows documented, maintained test processes (P2.1) and training for almost all staff (P2.2). The two untrained new hires are a minor, already planned gap. |
 | E06 Manager Reminder Message | Back to Grill | Documented test processes, staff training records, adequate time/resources, and ongoing implementation monitoring. | Shows informal encouragement, which is relevant to process adoption, but an ad-hoc Slack reminder does not establish documented processes, training, or implementation monitoring. |
-| E07 Training & Oversight Note | Add to Burger | – | Directly demonstrates partial resource allocation (P2.3) alongside clear gaps in documented guides/training (P2.1–P2.2) and implementation monitoring (P2.4). |
+| E07 Process Compliance Check | Add to Burger | – | Shows budgeted test resources (P2.3) and regular implementation monitoring (P2.4), with the process holding even under deadline pressure. One deviation in ten sampled stories is a minor weakness. |
 
-- **Customer objection:** Wait, Chef! Courier Team followed the process in Sprint 12, and Zeynep reminded everyone to test carefully in Sprint 11. Why only 'Partially Achieved' for 2.6?
-- **Answer:** evidence E05; reasoning "Sustained habit requires documented processes, training, adequate resources, and compliance monitoring across all teams."
-- **Why:** E05 proves the process is not yet a sustained habit—true infrastructure keeps practices alive across all teams even under deadline pressure.
-- **Misconception:** Assuming one team applying a practice in a single calm sprint proves sustained process infrastructure and habit.
-- **Hint (Chef's Choice):** Does one team following a process in a calm sprint prove sustained infrastructure? Check documented processes, training and compliance monitoring.
+- **Customer objection:** Hold on, Chef! On Friday hundreds of 0-TL orders reached our restaurants. How can 2.6 be 'Largely Achieved'? The incident proves our test process never took hold. This should be 'Not Achieved'!
+- **Answer:** evidence E07; reasoning "Each goal is rated on its own practices; a monitored habit with only minor gaps is 'Largely Achieved'."
+- **Why:** E07 shows the process was monitored and followed even under deadline pressure. Friday's incident came from gaps in planning commitment, control, test design and the test environment (orders 3–6), not from missing process infrastructure.
+- **Misconception:** Assuming a production incident proves every process area failed, and that any remaining gap rules out 'Largely Achieved'.
+- **Hint (Chef's Choice):** Does an incident caused somewhere else cancel process infrastructure that works? Check documentation, training, resources and monitoring, then ask how big the remaining gaps really are.
 
 ### Order 3: K2 · 2.2 Test Planning (TPL) · G5 Obtain Commitment to the Test Plan
 
 - **TMMi basis:** TMMi v2.0, PA 2.2 (p. 33), G5 (pp. 42–43)
 - **Practices:** P5.1 Review test plan and obtain commitments; P5.2 Reconcile work and resource levels
-- **Expert rating:** Partially Achieved. An initial risk-based plan existed and was shared (E08), preventing a Not Achieved rating. Yet after scope changed, work and resources were not reconciled (P5.2, E10) and a unilateral email (E09) replaced genuine review and commitment (P5.1).
+- **Expert rating:** Partially Achieved. An initial risk-based plan existed and was shared (E08), preventing a Not Achieved rating. Yet after scope changed, work and resources were not reconciled (P5.2, E10), and a one-line plan edit with agreement assumed from silence (E09) replaced a genuine review and commitment (P5.1).
 
 | Evidence | Correct zone | Missing information (if grill) | Why |
 |---|---|---|---|
 | E08 Sprint Test Plan | Add to Burger | – | Concrete evidence that a structured, risk-based test plan was established and shared with teams at sprint start. |
-| E09 Coupon Rule Change | Back to Grill | Records of test plan review, reconciled work and resource levels, and renewed stakeholder commitment. | Relevant to test plan commitment, but a manager's unilateral claim that an outdated plan 'counts as approved' is insufficient proof of review and commitment. |
+| E09 Coupon Rule Change | Back to Grill | Records of test plan review, reconciled work and resource levels, and renewed stakeholder commitment. | Relevant to test plan commitment, but a one-line plan edit and agreement assumed from silence are insufficient proof of review, reconciled work and resources, and renewed commitment. |
 | E10 Unupdated Plan & Risk Gap | Add to Burger | – | Valid evidence directly proving that new risks were not incorporated, work and resource levels were not reconciled (P5.2), and the changed scope lacked commitment (P5.1). |
 | E11 Payment Sandbox Outage | Discard | – | Although part of the same incident timeline, this record concerns test environment availability (PA 2.5), not test planning (PA 2.2). |
 
-- **Customer objection:** Hold on, Chef! Göksu wrote a risk-based test plan on Monday, and Zeynep confirmed it was approved on Wednesday. Doesn't 2.2 deserve 'Largely' or 'Fully Achieved'?
-- **Answer:** evidence E10; reasoning "Scope changes require re-assessing risks, reconciling work with resources, and securing genuine stakeholder commitment."
-- **Why:** E10 shows the test plan no longer matched the changed scope, and no revision or renewed commitment had followed.
-- **Misconception:** Treating a manager's claim that an outdated plan 'counts as approved' as valid stakeholder commitment after a scope change.
-- **Hint (Chef's Choice):** Does a manager saying 'it counts as approved' replace a real review and commitment after a scope change?
+- **Customer objection:** Hold on, Chef! Göksu shared the plan on Monday, Zeynep added the new coupon rule on Wednesday, and nobody objected. Silence means everyone agreed. Doesn't 2.2 deserve 'Largely' or 'Fully Achieved'?
+- **Answer:** evidence E10; reasoning "Commitment must be obtained actively: after a scope change the plan is reviewed, work and resources are reconciled, and stakeholders explicitly agree."
+- **Why:** E10 shows the plan no longer matched the changed scope and that QA's request to revise it went unanswered. Silence was not agreement, and no renewed commitment followed.
+- **Misconception:** Treating silence after a plan edit as stakeholder commitment, without a review or reconciling work and resources after the scope change.
+- **Hint (Chef's Choice):** Does 'nobody objected' mean the stakeholders committed to the changed plan? Look for a real review and explicit agreement after the scope change.
 
 ### Order 4: K2 · 2.3 Test Monitoring and Control (TMC) · G3 Manage Corrective Actions to Closure
 
@@ -120,7 +120,7 @@ _Generated from `src/data/source/orders.json` and `src/data/source/questions.jso
 |---|---|---|---|---|---|
 | Q1 | K1 | LO1 | Analyze | Q1-C: Insufficient evidence (Back to Grill) because it lacks stakeholder approval and company-wide distribution. | TMMi v2.0, PA 2.1 G1 (P1.2–P1.3), pp. 28–30 |
 | Q2 | K1 | LO2 | Evaluate | Q2-B: Partially Achieved — some resources and sporadic execution exist, but processes, training, and monitoring do not sustain the habit under pressure. | TMMi v2.0, PA 2.6 G2 (P2.1–P2.4), pp. 68–70 |
-| Q3 | K2 | LO3 | Evaluate | Q3-D: By explaining that G5 requires reconciling changed work with available resources and obtaining renewed stakeholder commitment, not a unilateral declaration. | TMMi v2.0, PA 2.2 G5 (P5.1–P5.2), pp. 42–43 |
+| Q3 | K2 | LO3 | Evaluate | Q3-D: By explaining that G5 requires reconciling changed work with available resources and obtaining renewed, explicit stakeholder commitment, not assuming agreement from silence. | TMMi v2.0, PA 2.2 G5 (P5.1–P5.2), pp. 42–43 |
 | Q4 | K2 | LO1 | Apply | Q4-A: Irrelevant (Discard) — it concerns test environment availability (PA 2.5), not test planning (PA 2.2). | TMMi v2.0, PA 2.2 (p. 33) vs PA 2.5 (p. 60) |
 | Q5 | K2 | LO3 | Evaluate | Q5-C: Meeting and expressing confidence is not control; G3 requires analyzing issues, defining agreed corrective actions, and tracking them to closure. | TMMi v2.0, PA 2.3 G3 (P3.1–P3.3), pp. 50–51 |
 | Q6 | K3 | LO2 | Evaluate | Q6-B: Partially Achieved — baseline and happy-path tests exist, but systematic test design techniques and traceability were skipped for the high-risk change. | TMMi v2.0, PA 2.4 G1 (P1.2–P1.5), pp. 53–55 |

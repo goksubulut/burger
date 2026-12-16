@@ -58,7 +58,7 @@ function completeCurrentOrderUi(orderIndex: number) {
   fireEvent.click(screen.getByRole('button', { name: 'Confirm Classification' }))
 
   // Rate goal
-  fireEvent.click(screen.getByRole('radio', { name: /Partially Achieved/ }))
+  fireEvent.click(screen.getByRole('radio', { name: /^Partially Achieved/ }))
   fireEvent.click(screen.getByRole('button', { name: 'Confirm Rating' }))
 
   // Defend against customer objection
