@@ -90,6 +90,17 @@ export function AssessmentPage({
       }
       onGoHome={onGoHome}
     >
+      {kind === 'post-test' && (
+        <div className={styles.auditReceipt} aria-label="Kitchen Audit Receipt">
+          <div className={styles.receiptEdge} aria-hidden="true" />
+          <div className={styles.receiptHead}>
+            <span className={styles.receiptTitle}>KITCHEN AUDIT RECEIPT</span>
+            <Badge tone="success">6/6 Stations Served</Badge>
+            <span className={styles.receiptSub}>TMMi v2.0 Final Check</span>
+          </div>
+        </div>
+      )}
+
       <Panel eyebrow={copy.eyebrow} tone="plum" padding="md">
         <div className={styles.header}>
           <div className={styles.titleRow}>

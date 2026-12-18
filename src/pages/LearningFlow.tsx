@@ -16,6 +16,7 @@ import {
   type GradedAssessment,
 } from './assessment/questions'
 import { CompanyDossierPage } from './CompanyDossierPage'
+import { CaseBriefingPage } from './CaseBriefingPage'
 import { GamePage } from './GamePage'
 import { HowToPlayPage } from './HowToPlayPage'
 import { MainMenuPage } from './MainMenuPage'
@@ -86,6 +87,21 @@ export function LearningFlow({
     [store],
   )
 
+  const handleGoHome = useCallback(() => {
+    setReturnStage('menu')
+    goToStage('menu')
+  }, [goToStage])
+
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      !navigator.userAgent.includes('jsdom') &&
+      typeof window.scrollTo === 'function'
+    ) {
+      window.scrollTo(0, 0)
+    }
+  }, [session.currentStage])
+
   const openInfoStage = useCallback(
     (stage: 'how-to-play' | 'dossier', from: LearningStage) => {
       setReturnStage(from)
@@ -135,8 +151,8 @@ export function LearningFlow({
       const nowIso = new Date().toISOString()
       store.update((s) => ({
         ...s,
-        currentStage: 'game',
-        resumeStage: 'game',
+        currentStage: 'briefing',
+        resumeStage: 'briefing',
         preTest: {
           ...s.preTest,
           score: result.score,
@@ -150,10 +166,19 @@ export function LearningFlow({
     [store],
   )
 
+  const handleEnterKitchen = useCallback(() => {
+    store.update((s) => ({
+      ...s,
+      currentStage: 'game',
+      resumeStage: 'game',
+      hasVisitedDossier: true,
+    }))
+  }, [store])
+
   const handleOrdersComplete = useCallback(() => {
     const nowIso = new Date().toISOString()
     store.update((s) => {
-      if (s.currentStage === 'post-test' || s.currentStage === 'results') return s
+      if (s.currentStage !== 'game') return s
       return {
         ...s,
         currentStage: 'post-test',
@@ -209,8 +234,22 @@ export function LearningFlow({
         <HowToPlayPage
           onBack={() => goToStage(returnStage)}
           onOpenDossier={() => goToStage('dossier')}
-          onProceed={returnStage === 'game' ? () => goToStage('game') : handleContinue}
-          proceedLabel={returnStage === 'game' ? 'Return to Kitchen' : 'Continue to Session'}
+          onProceed={
+            returnStage === 'game'
+              ? () => goToStage('game')
+              : returnStage === 'briefing'
+                ? () => goToStage('briefing')
+                : handleContinue
+          }
+          proceedLabel={
+            returnStage === 'game'
+              ? 'Return to Kitchen'
+              : returnStage === 'briefing'
+                ? 'Return to Case Briefing'
+                : session.resumeStage === 'results'
+                  ? 'View Results'
+                  : 'Continue to Session'
+          }
         />
       )
 
@@ -219,8 +258,22 @@ export function LearningFlow({
         <CompanyDossierPage
           onBack={() => goToStage(returnStage)}
           onOpenHowToPlay={() => goToStage('how-to-play')}
-          onProceed={returnStage === 'game' ? () => goToStage('game') : handleContinue}
-          proceedLabel={returnStage === 'game' ? 'Return to Kitchen' : 'Continue to Session'}
+          onProceed={
+            returnStage === 'game'
+              ? () => goToStage('game')
+              : returnStage === 'briefing'
+                ? () => goToStage('briefing')
+                : handleContinue
+          }
+          proceedLabel={
+            returnStage === 'game'
+              ? 'Return to Kitchen'
+              : returnStage === 'briefing'
+                ? 'Return to Case Briefing'
+                : session.resumeStage === 'results'
+                  ? 'View Results'
+                  : 'Continue to Session'
+          }
         />
       )
 
@@ -236,7 +289,16 @@ export function LearningFlow({
           answers={session.preTest.answers}
           onAnswer={handlePreTestAnswer}
           onComplete={handlePreTestComplete}
-          onGoHome={() => goToStage('menu')}
+          onGoHome={handleGoHome}
+        />
+      )
+
+    case 'briefing':
+      return (
+        <CaseBriefingPage
+          onEnterKitchen={handleEnterKitchen}
+          onOpenDossier={() => openInfoStage('dossier', 'briefing')}
+          onGoHome={handleGoHome}
         />
       )
 
@@ -244,6 +306,7 @@ export function LearningFlow({
       return (
         <GamePage
           engine={engine}
+          completedOrders={session.game.completedOrders}
           showOnboarding={!session.hasCompletedOnboarding}
           onCompleteOnboarding={() =>
             store.update((s) =>
@@ -251,7 +314,7 @@ export function LearningFlow({
             )
           }
           onOrdersComplete={handleOrdersComplete}
-          onOpenMenu={() => goToStage('menu')}
+          onOpenMenu={handleGoHome}
           onOpenHowToPlay={() => openInfoStage('how-to-play', 'game')}
           onOpenDossier={() => openInfoStage('dossier', 'game')}
           onRestart={handleStartNew}
@@ -271,7 +334,7 @@ export function LearningFlow({
           answers={session.postTest.answers}
           onAnswer={handlePostTestAnswer}
           onComplete={handlePostTestComplete}
-          onGoHome={() => goToStage('menu')}
+          onGoHome={handleGoHome}
         />
       )
 
@@ -286,7 +349,7 @@ export function LearningFlow({
             `${session.sessionId}:post`,
           )}
           onRestart={handleStartNew}
-          onBackToMenu={() => goToStage('menu')}
+          onBackToMenu={handleGoHome}
         />
       )
 

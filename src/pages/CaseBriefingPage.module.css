@@ -1,0 +1,140 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, 16rem);
+  gap: var(--tk-space-5);
+  align-items: center;
+}
+
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-space-3);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-space-2);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-2xl);
+  color: var(--tk-ink);
+  line-height: 1.15;
+}
+
+.summary {
+  margin: 0;
+  font-size: var(--tk-text-md);
+  line-height: 1.55;
+  color: var(--tk-ink-soft);
+}
+
+.chefBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tk-space-2);
+  padding: var(--tk-space-3);
+  border-radius: var(--tk-radius-lg);
+  border: 1px solid var(--tk-line);
+  background: radial-gradient(circle at 50% 42%, var(--tk-mustard-soft), var(--tk-panel));
+  text-align: center;
+}
+
+.chefImg {
+  width: 6.5rem;
+  height: auto;
+  object-fit: contain;
+}
+
+.chefNote {
+  margin: 0;
+  font-size: var(--tk-text-xs);
+  color: var(--tk-ink-soft);
+  font-style: italic;
+}
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--tk-space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.event {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-space-1);
+  padding: var(--tk-space-3);
+  border-radius: var(--tk-radius-md);
+  border: 1px solid var(--tk-line);
+  background: var(--tk-paper);
+}
+
+.eventDate {
+  font-size: var(--tk-text-xs);
+  font-weight: var(--tk-weight-bold);
+  letter-spacing: var(--tk-tracking-caps);
+  text-transform: uppercase;
+  color: var(--tk-mustard-ink);
+}
+
+.eventTitle {
+  margin: 0;
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-sm);
+  font-weight: var(--tk-weight-semibold);
+  color: var(--tk-ink);
+}
+
+.eventDetail {
+  margin: 0;
+  font-size: var(--tk-text-xs);
+  line-height: 1.45;
+  color: var(--tk-ink-soft);
+}
+
+.roleGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--tk-space-3);
+}
+
+.roleItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tk-space-2);
+  padding: var(--tk-space-3);
+  border-radius: var(--tk-radius-md);
+  border: 1px solid var(--tk-line);
+  background: var(--tk-paper);
+}
+
+.roleItem p {
+  margin: 0;
+  font-size: var(--tk-text-xs);
+  line-height: 1.45;
+  color: var(--tk-ink-soft);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-space-4);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 860px) {
+  .hero,
+  .timeline,
+  .roleGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

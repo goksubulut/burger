@@ -82,4 +82,31 @@ describe('MainMenuPage', () => {
     fireEvent.click(within(dialogAgain).getByRole('button', { name: /Reset & Start New/ }))
     expect(onStartNew).toHaveBeenCalledOnce()
   })
+
+  it('shows View Results and Start New Shift when a session has reached results', () => {
+    const onContinue = vi.fn()
+    const base = makeSavedSession()
+    const completed: SessionData = {
+      ...base,
+      resumeStage: 'results',
+      game: { ...base.game, score: 29, maxScore: 32 },
+    }
+
+    render(
+      <MainMenuPage
+        session={completed}
+        onStartNew={vi.fn()}
+        onContinue={onContinue}
+        onOpenHowToPlay={vi.fn()}
+        onOpenDossier={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByText('Shift completed')).toBeInTheDocument()
+    const viewResultsButtons = screen.getAllByRole('button', { name: 'View Results' })
+    expect(viewResultsButtons.length).toBeGreaterThanOrEqual(1)
+    fireEvent.click(viewResultsButtons[0])
+    expect(onContinue).toHaveBeenCalledOnce()
+    expect(screen.getByRole('button', { name: /Start New Shift/ })).toBeInTheDocument()
+  })
 })

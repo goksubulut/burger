@@ -1,15 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import type { OrderResultSummary } from '../storage'
 import type { GameEngine } from '../types/engine'
 import type { GamePhase } from '../types/game'
 import { Badge, Button, Icon, Modal } from '../ui/components'
-import { GameScreen } from '../ui/game'
 import { GameEngineContext, useGameState } from '../ui/hooks/useGameEngine'
+import { KitchenOverworld } from '../ui/overworld'
 import { ChefOnboardingModal } from './ChefOnboardingModal'
 import { JourneyBar } from './JourneyBar'
 import styles from './GamePage.module.css'
 
 export interface GamePageProps {
   engine: GameEngine
+  completedOrders?: readonly OrderResultSummary[]
   showOnboarding?: boolean
   onCompleteOnboarding?: () => void
   onOrdersComplete: () => void
@@ -27,10 +29,11 @@ const ORDER_1_COACH_TIPS: Partial<Record<GamePhase, string>> = {
   defend:
     'Counter the customer’s misconception by picking 1 concrete record and 1 matching reason.',
   feedback:
-    'Expand any row to read the TMMi v2.0 rationale, then hit Next Order when ready.',
+    'Expand any row to read the TMMi v2.0 rationale, then return to the kitchen for the next station.',
 }
 
 function GameStageBridge({
+  completedOrders = [],
   showOnboarding = false,
   onCompleteOnboarding,
   onOrdersComplete,
@@ -46,11 +49,12 @@ function GameStageBridge({
   const [coachDismissed, setCoachDismissed] = useState(false)
   const [quickGuideDismissed, setQuickGuideDismissed] = useState(false)
 
-  useEffect(() => {
-    if (state.phase === 'completed') {
-      onOrdersComplete()
-    }
-  }, [state.phase, onOrdersComplete])
+  const [initialMissionOpen] = useState(
+    () =>
+      !showOnboarding &&
+      state.phase !== 'completed' &&
+      (state.phase !== 'classify' || Object.keys(state.decision.classifications).length > 0),
+  )
 
   const closeSettings = () => {
     setSettingsOpen(false)
@@ -70,8 +74,13 @@ function GameStageBridge({
 
   return (
     <div className={styles.wrap}>
-      <GameScreen
+      <KitchenOverworld
+        completedOrders={completedOrders}
+        modalPaused={settingsOpen || onboardingOpen}
+        initialMissionOpen={initialMissionOpen}
         onOpenSettings={() => setSettingsOpen(true)}
+        onOpenDossier={onOpenDossier}
+        onServeCustomer={onOrdersComplete}
         topStrip={
           <JourneyBar
             compact
@@ -196,9 +205,10 @@ function GameStageBridge({
   )
 }
 
-/** Wraps Göksu's GameScreen with persistence handoff, interactive onboarding, Order 1 coach tip, and Settings modal. */
+/** Wraps the 2D WASD Kitchen Overworld with persistence handoff, interactive onboarding, and Settings modal. */
 export function GamePage({
   engine,
+  completedOrders,
   showOnboarding,
   onCompleteOnboarding,
   onOrdersComplete,
@@ -210,6 +220,7 @@ export function GamePage({
   return (
     <GameEngineContext.Provider value={engine}>
       <GameStageBridge
+        completedOrders={completedOrders}
         showOnboarding={showOnboarding}
         onCompleteOnboarding={onCompleteOnboarding}
         onOrdersComplete={onOrdersComplete}

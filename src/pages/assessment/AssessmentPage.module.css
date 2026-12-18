@@ -169,3 +169,42 @@
   font-size: var(--tk-text-xs);
   color: var(--tk-ink-muted);
 }
+
+.auditReceipt {
+  position: relative;
+  border-radius: var(--tk-radius-md);
+  border: 1px dashed var(--tk-line-strong);
+  background: var(--tk-paper);
+  box-shadow: var(--tk-shadow-sm);
+  overflow: hidden;
+}
+
+.receiptEdge {
+  height: 6px;
+  background-image: radial-gradient(circle at 6px 0, var(--tk-cream) 4px, transparent 4.5px);
+  background-size: 12px 6px;
+  background-color: var(--tk-panel-strong);
+}
+
+.receiptHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-space-3);
+  padding: var(--tk-space-2) var(--tk-space-4);
+  flex-wrap: wrap;
+}
+
+.receiptTitle {
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-sm);
+  font-weight: var(--tk-weight-bold);
+  letter-spacing: var(--tk-tracking-caps);
+  color: var(--tk-ink);
+}
+
+.receiptSub {
+  font-size: var(--tk-text-xs);
+  font-weight: var(--tk-weight-semibold);
+  color: var(--tk-ink-muted);
+}
