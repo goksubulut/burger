@@ -71,7 +71,7 @@ export function MainMenuPage({
   const canContinue = hasResumableProgress(session)
 
   return (
-    <PageShell showTopBar={false} width="default">
+    <PageShell showTopBar={false} journeyStep="briefing" width="default">
       <section className={styles.hero} aria-labelledby="main-menu-title">
         <div className={styles.heroCopy}>
           <div className={styles.logoRow}>

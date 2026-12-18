@@ -5,6 +5,7 @@ import { Badge, Button, Icon, Modal } from '../ui/components'
 import { GameScreen } from '../ui/game'
 import { GameEngineContext, useGameState } from '../ui/hooks/useGameEngine'
 import { ChefOnboardingModal } from './ChefOnboardingModal'
+import { JourneyBar } from './JourneyBar'
 import styles from './GamePage.module.css'
 
 export interface GamePageProps {
@@ -43,6 +44,7 @@ function GameStageBridge({
   const [confirmRestart, setConfirmRestart] = useState(false)
   const [onboardingOpen, setOnboardingOpen] = useState(() => Boolean(showOnboarding))
   const [coachDismissed, setCoachDismissed] = useState(false)
+  const [quickGuideDismissed, setQuickGuideDismissed] = useState(false)
 
   useEffect(() => {
     if (state.phase === 'completed') {
@@ -64,11 +66,22 @@ function GameStageBridge({
     state.order.number === 1 && !coachDismissed && !onboardingOpen
       ? ORDER_1_COACH_TIPS[state.phase]
       : undefined
+  const showQuickGuide = state.order.number === 1 && !quickGuideDismissed && !onboardingOpen
 
   return (
     <div className={styles.wrap}>
       <GameScreen
         onOpenSettings={() => setSettingsOpen(true)}
+        topStrip={
+          <JourneyBar
+            compact
+            activeStep="stations"
+            stationProgress={{ current: state.order.number, total: state.order.total }}
+          />
+        }
+        quickGuide={
+          showQuickGuide ? { onDismiss: () => setQuickGuideDismissed(true) } : undefined
+        }
         coachTip={coachTip ? { text: coachTip, onDismiss: () => setCoachDismissed(true) } : undefined}
       />
 

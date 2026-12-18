@@ -127,6 +127,19 @@ describe('ResultsPage', () => {
     expect(screen.getByText(/Gain: \+4 \(\+50 pts\)/)).toBeInTheDocument()
     expect(screen.getByText(/Anonymous Session ID: tk-pilot999/)).toBeInTheDocument()
 
+    // TAMAR Level 2 Assessment Verdict card
+    expect(screen.getByRole('heading', { name: 'Level 2 Assessment Verdict' })).toBeInTheDocument()
+    expect(screen.getAllByText('TMMi Level 1 (Initial)').length).toBeGreaterThan(0)
+    expect(screen.getByText(/TAMAR Roll-up Rule:/)).toBeInTheDocument()
+
+    // Certified TMMi Burger Chef certificate card
+    expect(screen.getByRole('heading', { name: 'Certified TMMi Burger Chef' })).toBeInTheDocument()
+    expect(screen.getByText('TMMi Assessor')).toBeInTheDocument()
+    const nameInput = screen.getByLabelText(/Your name on certificate/i)
+    fireEvent.change(nameInput, { target: { value: 'Zeynep Chef' } })
+    expect(screen.getByText('Zeynep Chef')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Download Certificate \(PNG\)/ })).toBeInTheDocument()
+
     // Expand post-test answer review
     fireEvent.click(screen.getByRole('button', { name: /Review Post-test Answers/ }))
     expect(screen.getByText(POST_TEST_QUESTIONS[0].explanation)).toBeInTheDocument()

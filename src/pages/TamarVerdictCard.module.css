@@ -1,0 +1,105 @@
+.banner {
+  padding: var(--tk-space-4);
+  border-radius: var(--tk-radius-md);
+  border: 1px solid color-mix(in srgb, var(--tk-mustard-deep) 35%, transparent);
+  background: var(--tk-mustard-soft);
+}
+
+.banner[data-level='2'] {
+  border-color: color-mix(in srgb, var(--tk-green) 40%, transparent);
+  background: var(--tk-green-soft);
+}
+
+.bannerMain {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tk-space-3);
+}
+
+.bannerIcon {
+  flex: none;
+  margin-top: 2px;
+}
+
+.bannerTitle {
+  margin: 0;
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-lg);
+  color: var(--tk-ink);
+}
+
+.bannerSub {
+  margin: var(--tk-space-1) 0 0;
+  font-size: var(--tk-text-sm);
+  color: var(--tk-ink-soft);
+}
+
+.areaGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--tk-space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.areaCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-space-2);
+  padding: var(--tk-space-3) var(--tk-space-4);
+  border-radius: var(--tk-radius-md);
+  border: 1px solid var(--tk-line);
+  background: var(--tk-paper);
+}
+
+.areaCard[data-meets='true'] {
+  border-color: color-mix(in srgb, var(--tk-green) 35%, transparent);
+}
+
+.areaHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-space-2);
+  flex-wrap: wrap;
+}
+
+.areaName {
+  margin: 0;
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-sm);
+  font-weight: var(--tk-weight-semibold);
+  color: var(--tk-ink);
+}
+
+.areaStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-space-1);
+  margin: auto 0 0;
+  font-size: var(--tk-text-xs);
+  color: var(--tk-ink-soft);
+}
+
+.ruleNote {
+  margin: 0;
+  padding: var(--tk-space-3) var(--tk-space-4);
+  border-radius: var(--tk-radius-sm);
+  background: var(--tk-panel);
+  border-left: 3px solid var(--tk-plum);
+  font-size: var(--tk-text-sm);
+  color: var(--tk-ink-soft);
+}
+
+@media (max-width: 900px) {
+  .areaGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .areaGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

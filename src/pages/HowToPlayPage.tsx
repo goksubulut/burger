@@ -35,6 +35,7 @@ export function HowToPlayPage({
   return (
     <PageShell
       width="default"
+      journeyStep="briefing"
       meta={<Badge tone="info">How to Play · Step {step + 1} of 5</Badge>}
       actions={
         <Button

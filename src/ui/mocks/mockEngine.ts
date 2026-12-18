@@ -75,6 +75,7 @@ export function createMockEngine(
       objection: showObjection
         ? {
             customerLine: o.objection.customerLine,
+            stakeholderRole: o.objection.stakeholderRole,
             evidenceOptions: view.evidence.filter((e) => o.objection.evidenceOptionIds.includes(e.id)),
             justifications: o.objection.justifications,
           }

@@ -22,6 +22,7 @@ export function CompanyDossierPage({
   return (
     <PageShell
       width="default"
+      journeyStep="briefing"
       meta={<Badge tone="accent">Company Dossier</Badge>}
       actions={
         <Button

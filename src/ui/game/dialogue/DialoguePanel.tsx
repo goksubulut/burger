@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useId, type ReactNode } from 'react'
+import { Badge, Icon } from '../../components'
 import { characters } from '../../assets'
 import type { ChefMood } from '../../assets'
 import type { Defense, ObjectionView } from '../../../types/game'
@@ -24,9 +25,16 @@ export function DialoguePanel({ objection, value, onChange }: DialoguePanelProps
   const reason = objection.justifications.find((j) => j.id === value.justificationId)
   const chefMood: ChefMood = record && reason ? 'excited' : record || reason ? 'thoughtful' : 'neutral'
 
+  const stakeholderRole = objection.stakeholderRole ?? 'Company Stakeholder'
+
   return (
     <div className={styles.panel}>
       <div className={styles.conversation}>
+        <div className={styles.stakeholderBar}>
+          <Badge tone="accent" icon={<Icon name="dialogue" size={14} />}>
+            {stakeholderRole}
+          </Badge>
+        </div>
         <div className={styles.claim}>
           <span className={styles.quoteMark} aria-hidden="true">
             “

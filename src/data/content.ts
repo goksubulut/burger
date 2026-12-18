@@ -10,6 +10,14 @@ const source = (Object.values(files)[0] ?? []) as any[]
 
 const ingredients = ['patty', 'cheese', 'tomato', 'lettuce']
 const burgers = ['Policy Classic', 'Habit Double', 'Commitment Melt', 'Control Stack', 'Edge Case Deluxe', 'Sandbox Special']
+const STAKEHOLDER_ROLES: Record<string, string> = {
+  'order-01': 'Executive Sponsor',
+  'order-02': 'Operations Lead',
+  'order-03': 'Product Manager',
+  'order-04': 'Release Lead',
+  'order-05': 'Engineering Lead',
+  'order-06': 'Infrastructure Lead',
+}
 const toRating = (value: string) => value.replace('_', '-') as GoalRating
 
 const rotate = <T,>(items: T[], by: number): T[] => {
@@ -65,6 +73,7 @@ export const orders: OrderContent[] = source.map((o, i) => {
     rating: { expert: toRating(o.rating), explanation: o.feedback.ratingRationale, ...ref },
     objection: {
       customerLine: o.objection.prompt,
+      stakeholderRole: STAKEHOLDER_ROLES[o.orderId] ?? 'Company Stakeholder',
       evidenceOptionIds: o.evidence.map((e: { id: string }) => e.id),
       justifications: rotate(options, i + 1),
       expert: {
@@ -80,10 +89,10 @@ export const orders: OrderContent[] = source.map((o, i) => {
 })
 
 export const ratingOptions: RatingOption[] = [
-  { value: 'not-achieved', label: 'Not Achieved', description: 'Little or no evidence of achievement (0–15%).' },
-  { value: 'partially-achieved', label: 'Partially Achieved', description: 'Some achievement, with major gaps (>15–50%).' },
-  { value: 'largely-achieved', label: 'Largely Achieved', description: 'Significant achievement (>50–85%).' },
-  { value: 'fully-achieved', label: 'Fully Achieved', description: 'Consistent, convincing evidence (>85%).' },
+  { value: 'not-achieved', label: 'Not Achieved', description: 'Little or no evidence of achievement (0–25%).' },
+  { value: 'partially-achieved', label: 'Partially Achieved', description: 'Some achievement, with major gaps (>25–60%).' },
+  { value: 'largely-achieved', label: 'Largely Achieved', description: 'Significant achievement with minor weaknesses (>60–85%).' },
+  { value: 'fully-achieved', label: 'Fully Achieved', description: 'Consistent, convincing evidence of full achievement (>85–100%).' },
 ]
 
 export const learningOutcomes = {

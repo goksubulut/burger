@@ -74,7 +74,64 @@
   .ticket :global([data-part='recipe-hint']) { display: none; }
 }
 
-.hud { grid-area: hud; }
+.hud {
+  grid-area: hud;
+  display: grid;
+  gap: var(--tk-space-2);
+}
+
+.quickGuide {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-3);
+  padding: var(--tk-space-2) var(--tk-space-4);
+  border: 1px solid color-mix(in srgb, var(--tk-mustard-deep) 40%, transparent);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-mustard-soft);
+  color: var(--tk-ink);
+  font-size: var(--tk-text-xs);
+  box-shadow: var(--tk-shadow-sm);
+}
+
+.quickGuideBadge {
+  flex: none;
+  padding: 2px var(--tk-space-2);
+  border-radius: var(--tk-radius-pill);
+  background: var(--tk-mustard);
+  color: var(--tk-ink);
+  font-family: var(--tk-font-display);
+  font-weight: var(--tk-weight-bold);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-size: 0.6875rem;
+}
+
+.quickGuideText {
+  margin: 0;
+  flex: 1;
+  line-height: 1.35;
+  color: var(--tk-ink);
+}
+
+.quickGuideDismiss {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tk-ink-soft);
+  font-size: var(--tk-text-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.quickGuideDismiss:hover {
+  background: color-mix(in srgb, var(--tk-ink) 10%, transparent);
+  color: var(--tk-ink);
+}
 .ticket { grid-area: ticket; display: grid; }
 .stage { grid-area: stage; display: grid; min-width: 0; }
 .side {

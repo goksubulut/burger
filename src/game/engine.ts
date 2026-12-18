@@ -73,6 +73,7 @@ function prepareOrders(orders: readonly OrderContent[], rng: () => number): Prep
 
     const objectionView: ObjectionView = {
       customerLine: content.objection.customerLine,
+      stakeholderRole: content.objection.stakeholderRole,
       evidenceOptions: shuffledEvidence.filter((card) => objectionEvidenceIdSet.has(card.id)),
       justifications: shuffledObjectionJustifications,
     }

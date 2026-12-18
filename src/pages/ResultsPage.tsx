@@ -11,7 +11,9 @@ import type { Unit } from '../types/game'
 import { characters } from '../ui/assets'
 import { Badge, Button, Icon, Modal, Panel, ProgressBar } from '../ui/components'
 import { POST_TEST_QUESTIONS, type AssessmentQuestion } from './assessment/questions'
+import { CertificateCard } from './CertificateCard'
 import { PageShell } from './PageShell'
+import { TamarVerdictCard } from './TamarVerdictCard'
 import styles from './ResultsPage.module.css'
 
 export interface ResultsPageProps {
@@ -86,6 +88,7 @@ export function ResultsPage({
   return (
     <PageShell
       width="wide"
+      journeyStep="results"
       meta={<Badge tone="success">Shift Complete</Badge>}
       actions={
         <Button
@@ -147,6 +150,8 @@ export function ResultsPage({
           />
         </div>
       </Panel>
+
+      <TamarVerdictCard completedOrders={payload.game.orders} />
 
       <Panel eyebrow="Game performance" title="Performance by TMMi Unit" tone="red">
         <div className={styles.unitGrid}>
@@ -311,6 +316,8 @@ export function ResultsPage({
           </ol>
         )}
       </Panel>
+
+      <CertificateCard session={session} payload={payload} />
 
       <Panel eyebrow="Pilot evaluation" title="Anonymous Pilot Output" tone="mustard">
         <div className={styles.pilotRow}>
