@@ -8,6 +8,8 @@ export {
   getStationInteractPoint,
   getStationStatus,
   INTERACTION_RADIUS,
+  ISLAND_BOUNDS,
+  isInsideIsland,
   OVERWORLD_STATIONS,
   resolveChefMove,
   SERVICE_PASS_STATION,

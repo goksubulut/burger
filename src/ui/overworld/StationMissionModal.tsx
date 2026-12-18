@@ -8,6 +8,7 @@ import type {
   GoalRating,
 } from '../../types/game'
 import { EvidenceCard } from '../cards'
+import { characters } from '../assets'
 import { Badge, Button, Icon, Modal } from '../components'
 import { CookingStation } from '../game/CookingStation'
 import { CustomerPanel } from '../game/CustomerPanel'
@@ -19,7 +20,6 @@ import { MissingInfoDialog } from '../game/classify/MissingInfoDialog'
 import type { DropTarget } from '../game/classify/ids'
 import { DialoguePanel } from '../game/dialogue/DialoguePanel'
 import { FeedbackView } from '../game/feedback/FeedbackView'
-import { HintPopup } from '../game/hint/HintPopup'
 import { RatingPanel } from '../game/rating/RatingPanel'
 import { useGameEngine, useGameState } from '../hooks/useGameEngine'
 import type { OverworldStation } from './kitchenMap'
@@ -39,6 +39,12 @@ const MODAL_STEPS: readonly { phase: GamePhase; label: string }[] = [
   { phase: 'defend', label: '3. Defend' },
   { phase: 'feedback', label: '4. Feedback' },
 ]
+
+const HINT_STAGE_LABELS: Partial<Record<GamePhase, string>> = {
+  classify: 'Stage 1 · Classify Evidence',
+  rate: 'Stage 2 · TAMAR Goal Rating',
+  defend: 'Stage 3 · Defend Decision',
+}
 
 const shortcutZones: Record<string, Classification> = { '1': 'burger', '2': 'grill', '3': 'trash' }
 
@@ -73,7 +79,8 @@ export function StationMissionModal({
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [missingFor, setMissingFor] = useState<string | null>(null)
   const [inspectedCard, setInspectedCard] = useState<EvidenceCardData | null>(null)
-  const [hintOpenFor, setHintOpenFor] = useState<string | null>(null)
+  const [hintUnlockedOrderId, setHintUnlockedOrderId] = useState<string | null>(null)
+  const [hintModalOpen, setHintModalOpen] = useState(false)
   const [defenseDraft, setDefenseDraft] = useState<{
     orderId: string
     value: Partial<Defense>
@@ -127,7 +134,7 @@ export function StationMissionModal({
   }, [open, selectedCard, missingFor, recipeOpen, inspectedCard, place])
 
   useEffect(() => {
-    if (!open || selectedCard || missingFor || recipeOpen || inspectedCard || hintOpenFor) return
+    if (!open || selectedCard || missingFor || recipeOpen || inspectedCard || hintModalOpen) return
     const onEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose()
@@ -135,15 +142,21 @@ export function StationMissionModal({
     }
     window.addEventListener('keydown', onEscape)
     return () => window.removeEventListener('keydown', onEscape)
-  }, [open, selectedCard, missingFor, recipeOpen, inspectedCard, hintOpenFor, onClose])
+  }, [open, selectedCard, missingFor, recipeOpen, inspectedCard, hintModalOpen, onClose])
 
   if (!open || phase === 'completed') return null
 
   const activeStepIndex = MODAL_STEPS.findIndex((s) => s.phase === phase)
   const hintsAvailable = phase !== 'feedback'
-  const canAskHint = hintsAvailable && state.hints.remaining > 0
-  const hasCurrentHint = Boolean(state.hints.current)
+  const unlockedForOrder = hintUnlockedOrderId === order.orderId || Boolean(state.hints.current)
+  const isHintShownForStep = hintsAvailable && Boolean(state.hints.current)
+  const canAskStepHint =
+    hintsAvailable && !isHintShownForStep && (state.hints.remaining > 0 || unlockedForOrder)
   const isFinalStation = order.number >= order.total
+  const goalCriteria = order.recipe.keyConcepts
+    .filter((item) => !item.startsWith('Other goals:') && !item.startsWith('Practices:'))
+    .slice(0, 3)
+  const briefItems = goalCriteria.length > 0 ? goalCriteria : [order.recipe.goalDescription]
 
   return (
     <div
@@ -198,27 +211,30 @@ export function StationMissionModal({
               >
                 Recipe Card
               </Button>
-              {hasCurrentHint && hintsAvailable ? (
+              {isHintShownForStep ? (
                 <Button
                   variant="hint"
                   size="sm"
                   leadingIcon={<Icon name="chef_hat" size="sm" />}
-                  onClick={() => setHintOpenFor(order.orderId)}
+                  onClick={() => setHintModalOpen(true)}
                 >
-                  Read Hint ({state.hints.remaining}/{state.hints.total})
+                  View Hint
                 </Button>
               ) : (
                 <Button
                   variant="hint"
                   size="sm"
-                  disabled={!canAskHint}
+                  disabled={!canAskStepHint}
                   leadingIcon={<Icon name="chef_hat" size="sm" />}
                   onClick={() => {
+                    setHintUnlockedOrderId(order.orderId)
                     engine.requestHint()
-                    setHintOpenFor(order.orderId)
+                    setHintModalOpen(true)
                   }}
                 >
-                  Ask ({state.hints.remaining}/{state.hints.total})
+                  {unlockedForOrder
+                    ? 'Stage Hint (Included)'
+                    : `Ask Hint (${state.hints.remaining}/${state.hints.total})`}
                 </Button>
               )}
               <Button
@@ -234,7 +250,7 @@ export function StationMissionModal({
         </header>
 
         <div className={styles.body}>
-          {quickGuide && (
+          {!coachTip && quickGuide && (
             <div className={styles.quickGuide} role="region" aria-label="Station quick guide">
               <span className={styles.quickGuideBadge}>Quick Guide</span>
               <p className={styles.quickGuideText}>
@@ -254,7 +270,9 @@ export function StationMissionModal({
 
           {coachTip && (
             <p className={styles.coachTip} role="note" aria-label="Chef’s tip">
-              <strong>Chef’s tip:</strong> {coachTip.text}
+              <span>
+                <strong>Tip:</strong> {coachTip.text}
+              </span>
               {coachTip.onDismiss && (
                 <button
                   type="button"
@@ -271,7 +289,26 @@ export function StationMissionModal({
           {phase === 'classify' && (
             <ClassificationDnd evidence={order.evidence} onDrop={place} disabled={!sorting}>
               <div className={styles.classifyLayout}>
+                <section className={styles.goalBrief} aria-label="What this goal requires">
+                  <div className={styles.goalBriefHead}>
+                    <Icon name="recipe" size="sm" />
+                    <span className={styles.goalBriefTitle}>What This Goal Requires</span>
+                    <span className={styles.goalBriefNote}>
+                      Check these TMMi v2.0 criteria before sorting (open Recipe Card for full
+                      details)
+                    </span>
+                  </div>
+                  <ul className={styles.goalBriefList}>
+                    {briefItems.map((item) => (
+                      <li key={item} className={styles.goalBriefItem}>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+
                 <CookingStation
+                  compact
                   orderKey={order.orderId}
                   placed={placedByZone(state)}
                   missingInfo={state.decision.missingInfo}
@@ -321,11 +358,14 @@ export function StationMissionModal({
 
           {phase === 'defend' && state.objection && (
             <div className={styles.defendLayout}>
-              <CustomerPanel
-                customer={state.customer}
-                fallbackLine="Ready to review the evidence, Chef?"
-                listening
-              />
+              <div className={styles.defendCustomer}>
+                <CustomerPanel
+                  compact
+                  customer={state.customer}
+                  fallbackLine="Ready to review the evidence, Chef?"
+                  listening
+                />
+              </div>
               <div className={styles.stageBox}>
                 <DialoguePanel
                   objection={state.objection}
@@ -337,16 +377,13 @@ export function StationMissionModal({
           )}
 
           {phase === 'feedback' && state.feedback && (
-            <div className={styles.feedbackLayout}>
-              <CustomerPanel customer={state.customer} />
-              <div className={styles.stageBox}>
-                <FeedbackView
-                  key={order.orderId}
-                  feedback={state.feedback}
-                  objection={state.objection}
-                  order={order}
-                />
-              </div>
+            <div className={styles.stageBox}>
+              <FeedbackView
+                key={order.orderId}
+                feedback={state.feedback}
+                objection={state.objection}
+                order={order}
+              />
             </div>
           )}
         </div>
@@ -424,11 +461,27 @@ export function StationMissionModal({
       </div>
 
       <RecipeModal order={order} open={recipeOpen} onClose={() => setRecipeOpen(false)} />
-      <HintPopup
-        hint={state.hints.current}
-        open={hintOpenFor === order.orderId && hintsAvailable}
-        onClose={() => setHintOpenFor(null)}
-      />
+      <Modal
+        open={hintModalOpen && isHintShownForStep && Boolean(state.hints.current)}
+        onClose={() => setHintModalOpen(false)}
+        eyebrow={`Chef’s Choice · ${HINT_STAGE_LABELS[phase] ?? 'Hint'}`}
+        title="Chef’s Guiding Clue"
+        size="sm"
+        footer={
+          <Button size="sm" onClick={() => setHintModalOpen(false)}>
+            Got it
+          </Button>
+        }
+      >
+        <div className={styles.hintModalBody}>
+          <img
+            src={characters.chef_thoughtful}
+            alt=""
+            className={styles.hintChefImg}
+          />
+          <p className={styles.hintModalText}>{state.hints.current}</p>
+        </div>
+      </Modal>
       <MissingInfoDialog
         card={order.evidence.find((e) => e.id === missingFor) ?? null}
         options={order.missingInfoOptions}

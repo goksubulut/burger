@@ -89,25 +89,41 @@ describe('assessment', () => {
     expect(screen.getByText(POST_TEST_QUESTIONS[0].prompt)).toBeInTheDocument()
   })
 
-  it('uses the team question file for both tests, mapped to outcomes and pages, without game jargon', () => {
-    expect(ASSESSMENT_QUESTION_POOL).toHaveLength(8)
+  it('maintains a 24-question balanced TMMi v2.0 + TAMAR pool (8 slots × 3 variants) without game jargon', () => {
+    expect(ASSESSMENT_QUESTION_POOL).toHaveLength(24)
+
+    for (let slot = 1; slot <= 8; slot += 1) {
+      expect(ASSESSMENT_QUESTION_POOL.filter((q) => q.slot === slot)).toHaveLength(3)
+    }
 
     for (const q of ASSESSMENT_QUESTION_POOL) {
       const combined = `${q.prompt} ${q.options.map((o) => o.label).join(' ')}`
-      expect(combined).not.toMatch(/\((Burger|Back to Grill|Discard)\)/)
+      expect(combined).not.toMatch(/\b(Burger|Back to Grill|Discard|Chef|Patty|Kitchen)\b/i)
       expect(q.options.some((o) => o.id === q.correctOptionId)).toBe(true)
       expect(q.sourcePage).toMatch(/pp?\. \d+/)
     }
+
+    const slot4Text = ASSESSMENT_QUESTION_POOL.filter((q) => q.slot === 4)
+      .map((q) => `${q.prompt} ${q.options.map((o) => o.label).join(' ')} ${q.explanation}`)
+      .join(' ')
+    expect(slot4Text).toMatch(/practice consistency/i)
+    expect(slot4Text).toMatch(/not test pass rates/i)
+    expect(slot4Text).toMatch(/Level 1/i)
+    expect(slot4Text).toMatch(/L or F/i)
+
     const objectives = new Set(ASSESSMENT_QUESTION_POOL.map((q) => q.learningObjective))
     expect(objectives).toEqual(new Set(['LO1', 'LO2', 'LO3']))
 
     const { preQuestionIds, postQuestionIds } = drawBalancedAssessmentPair()
     expect(preQuestionIds).toHaveLength(8)
-    expect(postQuestionIds).toEqual(preQuestionIds)
+    expect(postQuestionIds).toHaveLength(8)
+    expect(new Set([...preQuestionIds, ...postQuestionIds]).size).toBe(16)
 
     const pre = resolveQuestionsByIds(preQuestionIds, 'pre-test')
     const post = resolveQuestionsByIds(postQuestionIds, 'post-test')
-    expect(pre.map((q) => q.id)).toEqual(post.map((q) => q.id))
+    expect(pre.map((q) => q.slot)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    expect(post.map((q) => q.slot)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    expect(PRE_TEST_QUESTIONS.map((q) => q.id).some((id) => POST_TEST_QUESTIONS.some((p) => p.id === id))).toBe(false)
   })
 
   it('shuffles option positions deterministically per session across A/B/C/D while preserving grading', () => {

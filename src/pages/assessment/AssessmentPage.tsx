@@ -16,6 +16,8 @@ export interface AssessmentPageProps {
   answers: Record<string, string>
   onAnswer: (questionId: string, optionId: string) => void
   onComplete: (result: GradedAssessment) => void
+  onOpenHowToPlay?: () => void
+  onOpenDossier?: () => void
   onGoHome?: () => void
 }
 
@@ -53,6 +55,8 @@ export function AssessmentPage({
   answers,
   onAnswer,
   onComplete,
+  onOpenHowToPlay,
+  onOpenDossier,
   onGoHome,
 }: AssessmentPageProps) {
   const firstUnanswered = questions.findIndex((q) => !answers[q.id])
@@ -77,15 +81,39 @@ export function AssessmentPage({
       journeyStep={kind === 'pre-test' ? 'briefing' : 'post-test'}
       meta={<Badge tone={kind === 'pre-test' ? 'info' : 'accent'}>{copy.badge}</Badge>}
       actions={
-        onGoHome ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            leadingIcon={<Icon name="home" size="sm" />}
-            onClick={onGoHome}
-          >
-            Main Menu
-          </Button>
+        onOpenHowToPlay || onOpenDossier || onGoHome ? (
+          <>
+            {onOpenHowToPlay && (
+              <Button
+                variant="ghost"
+                size="sm"
+                leadingIcon={<Icon name="help" size="sm" />}
+                onClick={onOpenHowToPlay}
+              >
+                How to Play
+              </Button>
+            )}
+            {onOpenDossier && (
+              <Button
+                variant="ghost"
+                size="sm"
+                leadingIcon={<Icon name="recipe" size="sm" />}
+                onClick={onOpenDossier}
+              >
+                Company Dossier
+              </Button>
+            )}
+            {onGoHome && (
+              <Button
+                variant="ghost"
+                size="sm"
+                leadingIcon={<Icon name="home" size="sm" />}
+                onClick={onGoHome}
+              >
+                Main Menu
+              </Button>
+            )}
+          </>
         ) : undefined
       }
       onGoHome={onGoHome}

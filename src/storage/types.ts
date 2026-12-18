@@ -14,7 +14,7 @@ export const LEARNING_STAGES = [
   'results',
 ] as const
 
-export const RESUME_STAGES = ['menu', 'pre-test', 'briefing', 'game', 'post-test', 'results'] as const
+export const RESUME_STAGES = ['menu', 'pre-test', 'dossier', 'briefing', 'game', 'post-test', 'results'] as const
 
 export const UNITS: readonly Unit[] = ['K1', 'K2', 'K3']
 

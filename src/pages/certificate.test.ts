@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   downloadCertificatePng,
+  formatConstructiveLearningGain,
   normalizeLearnerName,
   renderCertificateToCanvas,
   resolveChefTitle,
@@ -92,5 +93,38 @@ describe('certificate', () => {
     expect(link.download).toBe('tmmi-burger-chef-zeynep-chef.png')
     expect(link.href).toBe('data:image/png;base64,FAKEPNG')
     expect(clickSpy).toHaveBeenCalledOnce()
+  })
+
+  it('replaces non-positive learning gain with STATIONS 6 / 6 on the PNG certificate and formats gain constructively', () => {
+    const ctx = createMockCanvasContext()
+    const fillTextSpy = ctx.fillText as unknown as ReturnType<typeof vi.fn>
+    const canvas = {
+      width: 0,
+      height: 0,
+      getContext: vi.fn(() => ctx),
+    } as unknown as HTMLCanvasElement
+
+    renderCertificateToCanvas(canvas, {
+      ...sampleData,
+      preScore: 6,
+      postScore: 4,
+      learningGain: -2,
+      learningGainPct: -25,
+    })
+
+    const renderedText = fillTextSpy.mock.calls.map((c) => c[0])
+    expect(renderedText).toContain('STATIONS')
+    expect(renderedText).toContain('6 / 6')
+    expect(renderedText).not.toContain('LEARNING GAIN')
+    expect(renderedText).not.toContain('-2 (-25 pts)')
+
+    expect(formatConstructiveLearningGain(6, 4, -2, -25, 8, 8)).toMatchObject({
+      value: '6/8 → 4/8',
+      subtext: 'Pre-test → Post-test · Review recommended',
+      badgeText: 'Pre 6/8 → Post 4/8 · Review recommended',
+    })
+    expect(formatConstructiveLearningGain(5, 5, 0, 0)).toMatchObject({
+      value: 'Steady (0)',
+    })
   })
 })

@@ -31,10 +31,7 @@ export function CertificateCard({ session, payload }: CertificateCardProps) {
 
   const gainAbs = payload.learningGain.absolute
   const gainPct = payload.learningGain.percentagePoints
-  const gainLabel =
-    gainAbs === null
-      ? '—'
-      : `${gainAbs > 0 ? '+' : ''}${gainAbs} (${gainPct !== null && gainPct > 0 ? '+' : ''}${gainPct ?? 0}% pts)`
+  const showPositiveGain = gainAbs !== null && gainAbs > 0
 
   const handleDownload = () => {
     const certData: CertificateData = {
@@ -119,10 +116,17 @@ export function CertificateCard({ session, payload }: CertificateCardProps) {
                 <dt>Post-test</dt>
                 <dd>{`${postScore ?? '—'} of ${postTotal}`}</dd>
               </div>
-              <div>
-                <dt>Learning gain</dt>
-                <dd>{gainLabel}</dd>
-              </div>
+              {showPositiveGain ? (
+                <div>
+                  <dt>Learning gain</dt>
+                  <dd>{`+${gainAbs} (+${gainPct ?? 0}% pts)`}</dd>
+                </div>
+              ) : (
+                <div>
+                  <dt>Stations</dt>
+                  <dd>6 / 6</dd>
+                </div>
+              )}
               <div>
                 <dt>Completed</dt>
                 <dd>{completionDate}</dd>

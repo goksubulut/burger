@@ -16,7 +16,7 @@ export interface OverworldStation {
   processAreaCode: string
   processAreaName: string
   unit: Unit
-  /** Percentage position (0–100) of the counter tile on the 2D top-down kitchen map. */
+  /** Percentage position (0–100) of the counter equipment on the 2.5D top-down kitchen map. */
   pos: Point
   /** Percentage position (0–100) inside the walkable floor where the chef stands to interact. */
   interactPoint: Point
@@ -30,15 +30,23 @@ export interface ServicePassStation {
   interactPoint: Point
 }
 
-/** Walkable interior kitchen floor bounds (percentage coordinates inside the 2D kitchen map). */
+/** Walkable interior kitchen floor bounds (percentage coordinates inside the 2.5D kitchen map). */
 export const WALK_BOUNDS = {
-  minX: 25,
-  maxX: 75,
-  minY: 24,
-  maxY: 73,
+  minX: 23,
+  maxX: 77,
+  minY: 25,
+  maxY: 75,
 } as const
 
-export const DEFAULT_CHEF_POS: Point = { x: 50, y: 49 }
+/** Solid collision bounds around the central wooden Prep Island (39%..61% × 42%..60% plus chef padding). */
+export const ISLAND_BOUNDS = {
+  minX: 36,
+  maxX: 64,
+  minY: 39,
+  maxY: 63,
+} as const
+
+export const DEFAULT_CHEF_POS: Point = { x: 50, y: 31 }
 
 export const INTERACTION_RADIUS = 16
 
@@ -53,8 +61,8 @@ export const OVERWORLD_STATIONS: readonly OverworldStation[] = [
     processAreaCode: '2.1',
     processAreaName: 'Test Policy & Strategy',
     unit: 'K1',
-    pos: { x: 13, y: 34 },
-    interactPoint: { x: 28, y: 34 },
+    pos: { x: 10, y: 36 },
+    interactPoint: { x: 25, y: 36 },
   },
   {
     number: 2,
@@ -65,8 +73,8 @@ export const OVERWORLD_STATIONS: readonly OverworldStation[] = [
     processAreaCode: '2.6',
     processAreaName: 'Implementation & Habit',
     unit: 'K1',
-    pos: { x: 13, y: 66 },
-    interactPoint: { x: 28, y: 66 },
+    pos: { x: 10, y: 66 },
+    interactPoint: { x: 25, y: 66 },
   },
   {
     number: 3,
@@ -77,8 +85,8 @@ export const OVERWORLD_STATIONS: readonly OverworldStation[] = [
     processAreaCode: '2.2',
     processAreaName: 'Test Planning',
     unit: 'K2',
-    pos: { x: 37, y: 85 },
-    interactPoint: { x: 37, y: 71 },
+    pos: { x: 36, y: 89 },
+    interactPoint: { x: 36, y: 73 },
   },
   {
     number: 4,
@@ -89,8 +97,8 @@ export const OVERWORLD_STATIONS: readonly OverworldStation[] = [
     processAreaCode: '2.3',
     processAreaName: 'Test Monitoring & Control',
     unit: 'K2',
-    pos: { x: 63, y: 85 },
-    interactPoint: { x: 63, y: 71 },
+    pos: { x: 64, y: 89 },
+    interactPoint: { x: 64, y: 73 },
   },
   {
     number: 5,
@@ -101,8 +109,8 @@ export const OVERWORLD_STATIONS: readonly OverworldStation[] = [
     processAreaCode: '2.4',
     processAreaName: 'Test Design & Execution',
     unit: 'K3',
-    pos: { x: 87, y: 66 },
-    interactPoint: { x: 72, y: 66 },
+    pos: { x: 90, y: 66 },
+    interactPoint: { x: 75, y: 66 },
   },
   {
     number: 6,
@@ -113,8 +121,8 @@ export const OVERWORLD_STATIONS: readonly OverworldStation[] = [
     processAreaCode: '2.5',
     processAreaName: 'Test Environment',
     unit: 'K3',
-    pos: { x: 87, y: 34 },
-    interactPoint: { x: 72, y: 34 },
+    pos: { x: 90, y: 36 },
+    interactPoint: { x: 75, y: 36 },
   },
 ]
 
@@ -130,12 +138,46 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value))
 }
 
-/** Moves the chef by `(dx, dy)` while enforcing solid perimeter counter collision bounds. */
+/** Returns true strictly inside the central Prep Island collision box (on-edge contact is walkable). */
+export function isInsideIsland(pos: Point): boolean {
+  return (
+    pos.x > ISLAND_BOUNDS.minX &&
+    pos.x < ISLAND_BOUNDS.maxX &&
+    pos.y > ISLAND_BOUNDS.minY &&
+    pos.y < ISLAND_BOUNDS.maxY
+  )
+}
+
+/**
+ * Moves the chef by `(dx, dy)` while enforcing perimeter counter bounds and
+ * axis-separated collision around the central Prep Island so diagonal movement slides smoothly.
+ */
 export function resolveChefMove(pos: Point, dx: number, dy: number): Point {
-  return {
-    x: clamp(pos.x + dx, WALK_BOUNDS.minX, WALK_BOUNDS.maxX),
-    y: clamp(pos.y + dy, WALK_BOUNDS.minY, WALK_BOUNDS.maxY),
+  const startY = clamp(pos.y, WALK_BOUNDS.minY, WALK_BOUNDS.maxY)
+  let nextX = clamp(pos.x + dx, WALK_BOUNDS.minX, WALK_BOUNDS.maxX)
+
+  if (isInsideIsland({ x: nextX, y: startY })) {
+    if (dx > 0 && pos.x <= ISLAND_BOUNDS.minX) {
+      nextX = ISLAND_BOUNDS.minX
+    } else if (dx < 0 && pos.x >= ISLAND_BOUNDS.maxX) {
+      nextX = ISLAND_BOUNDS.maxX
+    } else {
+      nextX = clamp(pos.x, WALK_BOUNDS.minX, WALK_BOUNDS.maxX)
+    }
   }
+
+  let nextY = clamp(pos.y + dy, WALK_BOUNDS.minY, WALK_BOUNDS.maxY)
+  if (isInsideIsland({ x: nextX, y: nextY })) {
+    if (dy > 0 && startY <= ISLAND_BOUNDS.minY) {
+      nextY = ISLAND_BOUNDS.minY
+    } else if (dy < 0 && startY >= ISLAND_BOUNDS.maxY) {
+      nextY = ISLAND_BOUNDS.maxY
+    } else {
+      nextY = startY
+    }
+  }
+
+  return { x: nextX, y: nextY }
 }
 
 export function getStationStatus(

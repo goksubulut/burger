@@ -7,6 +7,7 @@ import styles from './CompanyDossierPage.module.css'
 export interface CompanyDossierPageProps {
   dossier?: CompanyDossierContent
   onBack: () => void
+  onGoHome?: () => void
   onOpenHowToPlay?: () => void
   onProceed?: () => void
   proceedLabel?: string
@@ -15,6 +16,7 @@ export interface CompanyDossierPageProps {
 export function CompanyDossierPage({
   dossier = companyDossier,
   onBack,
+  onGoHome,
   onOpenHowToPlay,
   onProceed,
   proceedLabel = 'Continue to Session',
@@ -25,16 +27,37 @@ export function CompanyDossierPage({
       journeyStep="briefing"
       meta={<Badge tone="accent">Company Dossier</Badge>}
       actions={
-        <Button
-          variant="ghost"
-          size="sm"
-          leadingIcon={<Icon name="back" size="sm" />}
-          onClick={onBack}
-        >
-          Back
-        </Button>
+        <>
+          {onOpenHowToPlay && (
+            <Button
+              variant="ghost"
+              size="sm"
+              leadingIcon={<Icon name="help" size="sm" />}
+              onClick={onOpenHowToPlay}
+            >
+              How to Play
+            </Button>
+          )}
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled
+            aria-current="page"
+            leadingIcon={<Icon name="recipe" size="sm" />}
+          >
+            Company Dossier
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            leadingIcon={<Icon name="home" size="sm" />}
+            onClick={onGoHome ?? onBack}
+          >
+            Main Menu
+          </Button>
+        </>
       }
-      onGoHome={onBack}
+      onGoHome={onGoHome ?? onBack}
     >
       {dossier.isPlaceholderDraft && (
         <div className={styles.draftNote} role="note">
@@ -46,6 +69,64 @@ export function CompanyDossierPage({
           </span>
         </div>
       )}
+
+      <Panel
+        eyebrow="Crash course"
+        title="Before Your Shift: TMMi v2.0 & TAMAR in 30 Seconds"
+        tone="red"
+        padding="md"
+      >
+        <div className={styles.primerGrid}>
+          <article className={styles.primerCard}>
+            <div className={styles.primerHead}>
+              <Icon name="recipe" size="sm" />
+              <Badge tone="k1">1 · What</Badge>
+            </div>
+            <h2 className={styles.primerTitle}>What is TMMi v2.0?</h2>
+            <p className={styles.primerText}>
+              A 5-level maturity framework showing <em>what</em> a reliable test process needs.{' '}
+              <strong>Level 2 (Managed)</strong> covers <strong>6 Process Areas (2.1–2.6)</strong>{' '}
+              broken into <strong>Goals (G)</strong> and <strong>Practices (P)</strong>.
+            </p>
+          </article>
+
+          <article className={styles.primerCard}>
+            <div className={styles.primerHead}>
+              <Icon name="target" size="sm" />
+              <Badge tone="k2">2 · How</Badge>
+            </div>
+            <h2 className={styles.primerTitle}>What is TAMAR?</h2>
+            <p className={styles.primerText}>
+              The assessment method: <strong>Claims ≠ Evidence</strong>. Goals are rated{' '}
+              <strong>N / P / L / F</strong> by evidence-backed practice consistency (not test pass
+              rates). <strong>All 6 areas must reach L or F</strong> for Level 2 — even one{' '}
+              <strong>P</strong> or <strong>N</strong> keeps Level 1.
+            </p>
+          </article>
+
+          <article className={styles.primerCard}>
+            <div className={styles.primerHead}>
+              <Icon name="checklist" size="sm" />
+              <Badge tone="k3">3 · Sort</Badge>
+            </div>
+            <h2 className={styles.primerTitle}>How to Judge Evidence</h2>
+            <ul className={styles.binGuide}>
+              <li>
+                <span className={`${styles.binTag} ${styles.binBurger}`}>Burger</span>
+                <span>Directly proves the practice is performed.</span>
+              </li>
+              <li>
+                <span className={`${styles.binTag} ${styles.binGrill}`}>Back to Grill</span>
+                <span>Relevant to the goal, but incomplete, unapproved, or missing proof.</span>
+              </li>
+              <li>
+                <span className={`${styles.binTag} ${styles.binDiscard}`}>Discard</span>
+                <span>Unrelated to this process area or goal.</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </Panel>
 
       <Panel eyebrow="Case brief" title={dossier.companyName} tone="plum" padding="lg">
         <div className={styles.hero}>
@@ -111,17 +192,8 @@ export function CompanyDossierPage({
           Back to Menu
         </Button>
         <div className={styles.footerRight}>
-          {onOpenHowToPlay && (
-            <Button
-              variant="secondary"
-              leadingIcon={<Icon name="help" size="sm" />}
-              onClick={onOpenHowToPlay}
-            >
-              How to Play
-            </Button>
-          )}
           {onProceed && (
-            <Button leadingIcon={<Icon name="play" size="sm" />} onClick={onProceed}>
+            <Button size="lg" leadingIcon={<Icon name="play" size="sm" />} onClick={onProceed}>
               {proceedLabel}
             </Button>
           )}

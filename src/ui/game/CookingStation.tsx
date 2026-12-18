@@ -31,12 +31,14 @@ export interface CookingStationProps {
   onReturn: (evidenceId: string) => void
   onEditMissingInfo: (evidenceId: string) => void
   onInspect?: (card: EvidenceCardData) => void
+  /** Compact height and proportional icons for modal layouts (keeps evidence cards visible). */
+  compact?: boolean
 }
 
 /** The three classification areas (drop targets and click targets). */
 export function CookingStation(props: CookingStationProps) {
   return (
-    <div className={styles.container}>
+    <div className={styles.container} data-compact={props.compact || undefined}>
       <div className={styles.station}>
         {zones.map((z, i) => (
           <DropZone key={z.id} zone={z} shortcut={i + 1} {...props} />
@@ -58,6 +60,7 @@ function DropZone({
   onReturn,
   onEditMissingInfo,
   onInspect,
+  compact = false,
 }: CookingStationProps & { zone: ZoneInfo; shortcut: number }) {
   const { setNodeRef, isOver, active } = useDroppable({ id: zoneId(z.id) })
   const cards = placed[z.id]
@@ -75,7 +78,7 @@ function DropZone({
     >
       {isBurger && (
         <div className={styles.burgerStage} onClick={() => selectedCard && onPlaceSelected(z.id)}>
-          <Burger layers={cards} open={isOver} resetKey={orderKey} />
+          <Burger layers={cards} open={isOver} resetKey={orderKey} maxWidth={compact ? 70 : 190} />
         </div>
       )}
       <button
@@ -94,7 +97,7 @@ function DropZone({
             className={styles.art}
             animate={cards.length ? reaction[z.id] : undefined}
           >
-            <Icon name={z.icon} size={filled ? 26 : 60} />
+            <Icon name={z.icon} size={compact ? (filled ? 22 : 42) : filled ? 26 : 60} />
           </motion.span>
         )}
         <span className={styles.copy}>

@@ -16,7 +16,6 @@ import {
   type GradedAssessment,
 } from './assessment/questions'
 import { CompanyDossierPage } from './CompanyDossierPage'
-import { CaseBriefingPage } from './CaseBriefingPage'
 import { GamePage } from './GamePage'
 import { HowToPlayPage } from './HowToPlayPage'
 import { MainMenuPage } from './MainMenuPage'
@@ -149,10 +148,11 @@ export function LearningFlow({
   const handlePreTestComplete = useCallback(
     (result: GradedAssessment) => {
       const nowIso = new Date().toISOString()
+      setReturnStage('menu')
       store.update((s) => ({
         ...s,
-        currentStage: 'briefing',
-        resumeStage: 'briefing',
+        currentStage: 'dossier',
+        resumeStage: 'dossier',
         preTest: {
           ...s.preTest,
           score: result.score,
@@ -233,19 +233,20 @@ export function LearningFlow({
       return (
         <HowToPlayPage
           onBack={() => goToStage(returnStage)}
+          onGoHome={handleGoHome}
           onOpenDossier={() => goToStage('dossier')}
           onProceed={
             returnStage === 'game'
               ? () => goToStage('game')
-              : returnStage === 'briefing'
-                ? () => goToStage('briefing')
+              : returnStage === 'dossier' || returnStage === 'briefing'
+                ? () => goToStage('dossier')
                 : handleContinue
           }
           proceedLabel={
             returnStage === 'game'
               ? 'Return to Kitchen'
-              : returnStage === 'briefing'
-                ? 'Return to Case Briefing'
+              : returnStage === 'dossier' || returnStage === 'briefing'
+                ? 'Return to Company Dossier'
                 : session.resumeStage === 'results'
                   ? 'View Results'
                   : 'Continue to Session'
@@ -253,29 +254,41 @@ export function LearningFlow({
         />
       )
 
-    case 'dossier':
+    case 'briefing':
+    case 'dossier': {
+      const isPostPreTestBriefing =
+        (session.resumeStage === 'dossier' || session.resumeStage === 'briefing') &&
+        returnStage !== 'game' &&
+        returnStage !== 'results'
+
       return (
         <CompanyDossierPage
-          onBack={() => goToStage(returnStage)}
-          onOpenHowToPlay={() => goToStage('how-to-play')}
+          onBack={() =>
+            goToStage(returnStage === 'dossier' || returnStage === 'briefing' ? 'menu' : returnStage)
+          }
+          onGoHome={handleGoHome}
+          onOpenHowToPlay={() => openInfoStage('how-to-play', 'dossier')}
           onProceed={
             returnStage === 'game'
               ? () => goToStage('game')
-              : returnStage === 'briefing'
-                ? () => goToStage('briefing')
-                : handleContinue
+              : isPostPreTestBriefing
+                ? handleEnterKitchen
+                : session.resumeStage === 'results'
+                  ? () => goToStage('results')
+                  : handleContinue
           }
           proceedLabel={
             returnStage === 'game'
               ? 'Return to Kitchen'
-              : returnStage === 'briefing'
-                ? 'Return to Case Briefing'
+              : isPostPreTestBriefing
+                ? 'Enter the Kitchen (Start Station 1)'
                 : session.resumeStage === 'results'
                   ? 'View Results'
                   : 'Continue to Session'
           }
         />
       )
+    }
 
     case 'pre-test':
       return (
@@ -289,15 +302,8 @@ export function LearningFlow({
           answers={session.preTest.answers}
           onAnswer={handlePreTestAnswer}
           onComplete={handlePreTestComplete}
-          onGoHome={handleGoHome}
-        />
-      )
-
-    case 'briefing':
-      return (
-        <CaseBriefingPage
-          onEnterKitchen={handleEnterKitchen}
-          onOpenDossier={() => openInfoStage('dossier', 'briefing')}
+          onOpenHowToPlay={() => openInfoStage('how-to-play', 'pre-test')}
+          onOpenDossier={() => openInfoStage('dossier', 'pre-test')}
           onGoHome={handleGoHome}
         />
       )
@@ -334,6 +340,8 @@ export function LearningFlow({
           answers={session.postTest.answers}
           onAnswer={handlePostTestAnswer}
           onComplete={handlePostTestComplete}
+          onOpenHowToPlay={() => openInfoStage('how-to-play', 'post-test')}
+          onOpenDossier={() => openInfoStage('dossier', 'post-test')}
           onGoHome={handleGoHome}
         />
       )
@@ -348,6 +356,8 @@ export function LearningFlow({
             // Same questions as the pre-test, so shuffle the options differently.
             `${session.sessionId}:post`,
           )}
+          onOpenHowToPlay={() => openInfoStage('how-to-play', 'results')}
+          onOpenDossier={() => openInfoStage('dossier', 'results')}
           onRestart={handleStartNew}
           onBackToMenu={handleGoHome}
         />

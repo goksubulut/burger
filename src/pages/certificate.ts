@@ -34,6 +34,58 @@ export function formatCompletionDate(iso?: string): string {
   return parsed.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
+export interface ConstructiveLearningGainDisplay {
+  value: string
+  subtext: string
+  badgeText: string
+  tone: 'success' | 'info' | 'warning' | 'neutral'
+}
+
+/**
+ * Formats learning gain constructively for learner-facing UI (showing Steady (0) or Pre -> Post
+ * with "Review recommended" instead of a harsh bare negative number), while keeping pilot exports untouched.
+ */
+export function formatConstructiveLearningGain(
+  preScore: number | null,
+  postScore: number | null,
+  gainAbs: number | null,
+  gainPct: number | null,
+  preTotal = 8,
+  postTotal = 8,
+): ConstructiveLearningGainDisplay {
+  if (gainAbs === null) {
+    return {
+      value: '—',
+      subtext: 'Complete pre & post tests',
+      badgeText: 'Gain: —',
+      tone: 'neutral',
+    }
+  }
+  if (gainAbs > 0) {
+    const pct = gainPct ?? 0
+    return {
+      value: `+${gainAbs}`,
+      subtext: `+${pct} percentage pts`,
+      badgeText: `Gain: +${gainAbs} (+${pct} pts)`,
+      tone: 'success',
+    }
+  }
+  if (gainAbs === 0) {
+    return {
+      value: 'Steady (0)',
+      subtext: 'Consistent baseline',
+      badgeText: 'Steady (0)',
+      tone: 'info',
+    }
+  }
+  return {
+    value: `${preScore ?? '—'}/${preTotal} → ${postScore ?? '—'}/${postTotal}`,
+    subtext: 'Pre-test → Post-test · Review recommended',
+    badgeText: `Pre ${preScore ?? '—'}/${preTotal} → Post ${postScore ?? '—'}/${postTotal} · Review recommended`,
+    tone: 'warning',
+  }
+}
+
 function drawRoundRect(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -163,16 +215,22 @@ export function renderCertificateToCanvas(
   const boxH = 122
   const gap = 36
   const startX = (w - (boxW * 3 + gap * 2)) / 2
-  const gainText =
-    data.learningGain !== null
-      ? `${data.learningGain > 0 ? '+' : ''}${data.learningGain} (${data.learningGainPct !== null && data.learningGainPct > 0 ? '+' : ''}${data.learningGainPct ?? 0} pts)`
-      : '—'
+  const showPositiveGain = data.learningGain !== null && data.learningGain > 0
+  const middleKpi = showPositiveGain
+    ? {
+        label: 'LEARNING GAIN',
+        value: `+${data.learningGain} (+${data.learningGainPct ?? 0} pts)`,
+      }
+    : {
+        label: 'STATIONS',
+        value: '6 / 6',
+      }
   const kpis = [
     {
       label: 'PRE-TEST → POST-TEST',
       value: `${data.preScore ?? '—'}/${data.preTotal} → ${data.postScore ?? '—'}/${data.postTotal}`,
     },
-    { label: 'LEARNING GAIN', value: gainText },
+    middleKpi,
     { label: 'KITCHEN SCORE', value: `${data.gameScore}/${data.gameMax || 32}` },
   ]
 

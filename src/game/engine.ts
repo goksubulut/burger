@@ -247,6 +247,7 @@ export function createGameEngine(
       if (phase !== 'classify') return
       if (!canConfirmClassification(currentOrder())) return
       phase = 'rate'
+      currentHint = undefined
       emit()
     },
 
@@ -257,6 +258,7 @@ export function createGameEngine(
       decision = { ...decision, rating }
       customerLine = currentOrder().content.objection.customerLine
       phase = 'defend'
+      currentHint = undefined
       emit()
     },
 
@@ -289,20 +291,21 @@ export function createGameEngine(
         ? order.content.objection.expert.replyCorrect
         : order.content.objection.expert.replyIncorrect
       phase = 'feedback'
+      currentHint = undefined
       emit()
     },
 
     requestHint() {
       if (phase === 'feedback' || phase === 'completed') return
+      if (currentHint !== undefined) return
+
       const hints = currentOrder().content.hints
       const phaseIndex = phase === 'classify' ? 0 : phase === 'rate' ? 1 : 2
       const hintText = hints[Math.min(phaseIndex, hints.length - 1)]
 
       if (hintUsedInCurrentOrder) {
-        if (hintText !== currentHint) {
-          currentHint = hintText
-          emit()
-        }
+        currentHint = hintText
+        emit()
         return
       }
 

@@ -3,6 +3,7 @@
   --_line: color-mix(in srgb, var(--tk-plum) 28%, transparent);
   --_bg: var(--tk-paper);
   position: relative;
+  min-width: 0;
   padding: var(--tk-space-3) var(--tk-space-4);
   border: 1px solid var(--_line);
   border-radius: var(--tk-radius-md);
@@ -11,6 +12,7 @@
   font-family: var(--tk-font-display);
   font-size: var(--tk-text-md);
   line-height: 1.4;
+  overflow-wrap: break-word;
   box-shadow: var(--tk-shadow-sm);
 }
 
@@ -175,13 +177,9 @@
 .choices {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--tk-space-5);
-  flex: 1 1 auto;
-  min-height: 0;
-  margin: 0 calc(var(--tk-space-2) * -1);
-  padding: var(--tk-space-1) var(--tk-space-2) var(--tk-space-2);
-  overflow-y: auto;
-  scrollbar-width: thin;
+  gap: var(--tk-space-4);
+  min-width: 0;
+  padding: var(--tk-space-1) 0;
 }
 
 .group {
@@ -242,10 +240,12 @@
   align-items: center;
   gap: var(--tk-space-3);
   min-height: 2rem;
-  padding: 0.3rem var(--tk-space-3);
+  min-width: 0;
+  padding: 0.45rem var(--tk-space-3);
   border: 1px solid var(--tk-line);
   border-radius: var(--tk-radius-md);
   background: color-mix(in srgb, var(--tk-paper) 80%, transparent);
+  overflow-wrap: break-word;
   cursor: pointer;
   isolation: isolate;
   transition: border-color var(--tk-duration-base) var(--tk-ease-out);
@@ -298,16 +298,14 @@
 .recordTitle,
 .reasonText {
   min-width: 0;
+  flex: 1 1 0;
   font-size: var(--tk-text-sm);
   color: var(--tk-ink);
-  line-height: 1.35;
+  line-height: 1.4;
+  overflow-wrap: break-word;
 }
 
 .recordTitle {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
   font-size: var(--tk-text-xs);
 }
 

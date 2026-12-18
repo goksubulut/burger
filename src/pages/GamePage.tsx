@@ -47,7 +47,6 @@ function GameStageBridge({
   const [confirmRestart, setConfirmRestart] = useState(false)
   const [onboardingOpen, setOnboardingOpen] = useState(() => Boolean(showOnboarding))
   const [coachDismissed, setCoachDismissed] = useState(false)
-  const [quickGuideDismissed, setQuickGuideDismissed] = useState(false)
 
   const [initialMissionOpen] = useState(
     () =>
@@ -70,7 +69,6 @@ function GameStageBridge({
     state.order.number === 1 && !coachDismissed && !onboardingOpen
       ? ORDER_1_COACH_TIPS[state.phase]
       : undefined
-  const showQuickGuide = state.order.number === 1 && !quickGuideDismissed && !onboardingOpen
 
   return (
     <div className={styles.wrap}>
@@ -79,7 +77,9 @@ function GameStageBridge({
         modalPaused={settingsOpen || onboardingOpen}
         initialMissionOpen={initialMissionOpen}
         onOpenSettings={() => setSettingsOpen(true)}
+        onOpenHowToPlay={onOpenHowToPlay}
         onOpenDossier={onOpenDossier}
+        onOpenMenu={onOpenMenu}
         onServeCustomer={onOrdersComplete}
         topStrip={
           <JourneyBar
@@ -87,9 +87,6 @@ function GameStageBridge({
             activeStep="stations"
             stationProgress={{ current: state.order.number, total: state.order.total }}
           />
-        }
-        quickGuide={
-          showQuickGuide ? { onDismiss: () => setQuickGuideDismissed(true) } : undefined
         }
         coachTip={coachTip ? { text: coachTip, onDismiss: () => setCoachDismissed(true) } : undefined}
       />

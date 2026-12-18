@@ -12,6 +12,8 @@ export interface CustomerPanelProps {
   fallbackLine?: string
   /** The line is already on the stage: show a quiet "waiting for you" bubble instead of repeating it. */
   listening?: boolean
+  /** Compact top-aligned sizing (no forced full-height stretch) for modal layouts. */
+  compact?: boolean
 }
 
 /** A small body-language beat for each expression, played when the portrait changes. */
@@ -26,12 +28,23 @@ const reaction: Record<CustomerExpression, TargetAndTransition> = {
   disappointed: { y: [0, 6, 5], scale: [1, 0.98, 0.985], transition: { duration: 0.8, ease: 'easeOut' } },
 }
 
-export function CustomerPanel({ customer, fallbackLine, listening = false }: CustomerPanelProps) {
+export function CustomerPanel({
+  customer,
+  fallbackLine,
+  listening = false,
+  compact = false,
+}: CustomerPanelProps) {
   const mood = customerPortrait[customer.expression]
   const line = customer.line ?? fallbackLine
   return (
-    <Panel eyebrow="Customer" tone="plum" as="aside" aria-label="Customer" style={{ height: '100%' }}>
-      <figure className={styles.figure}>
+    <Panel
+      eyebrow="Customer"
+      tone="plum"
+      as="aside"
+      aria-label="Customer"
+      style={compact ? undefined : { height: '100%' }}
+    >
+      <figure className={compact ? `${styles.figure} ${styles.compactFigure}` : styles.figure}>
         <div className={styles.stage}>
           <AnimatePresence initial={false}>
             <motion.img

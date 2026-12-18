@@ -21,8 +21,9 @@ function describeProgress(session: SessionData): string {
         ? `Pre-test in progress (${answered}/8 questions answered)`
         : 'Pre-test ready to begin'
     }
+    case 'dossier':
     case 'briefing':
-      return 'Pre-test complete · Case briefing ready'
+      return 'Pre-test complete · Company Dossier ready'
     case 'game': {
       const orderNum = Math.max(1, session.game.currentOrderNumber)
       const total = session.game.totalOrders || 6

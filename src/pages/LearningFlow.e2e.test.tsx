@@ -102,12 +102,14 @@ describe('LearningFlow end-to-end', () => {
     const drawnPre = resolveQuestionsByIds(store.getSession().preTest.questionIds, 'pre-test')
     answerAllQuestions(drawnPre, false, /Finish Pre-test & Start Orders/)
 
-    // 2a. Guided Shift & Case Briefing appears right after Pre-test -> Enter the Kitchen
+    // 2a. Company Dossier (single source of truth) appears right after Pre-test -> Enter the Kitchen
+    expect(screen.getByText(/Test Kitchen Delivery Platform/)).toBeInTheDocument()
     expect(
       screen.getByRole('heading', {
         name: /Friday Feast Multi-Coupon Stacking & 0-TL Orders Incident/,
       }),
     ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /How to Play/ })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Enter the Kitchen \(Start Station 1\)/ }))
 
     // 2b. First-time interactive Chef Onboarding modal appears over the Kitchen Overworld
@@ -127,6 +129,7 @@ describe('LearningFlow end-to-end', () => {
     // 3b. Interact with unlocked Service Pass -> celebratory handoff -> Receipt-style Post-test
     fireEvent.click(screen.getByRole('button', { name: /Serve Burger \(E\)/ }))
     const handoff = screen.getByRole('dialog', { name: 'Order Up! Ready to Serve the Customer' })
+    expect(within(handoff).queryByRole('button', { name: 'Back to Kitchen' })).toBeNull()
     fireEvent.click(
       within(handoff).getByRole('button', { name: /Serve & Start Audit Receipt \(Post-test\)/ }),
     )
@@ -182,7 +185,7 @@ describe('LearningFlow end-to-end', () => {
     const second = render(<LearningFlow store={createSessionStore({ storage })} />)
     expect(screen.getByText('3/8 answered')).toBeInTheDocument()
 
-    // Finish pre-test, proceed through Case Briefing, skip onboarding, open Station 1, and place 1 card on Order 1
+    // Finish pre-test, proceed through unified Company Dossier, skip onboarding, open Station 1, and place 1 card on Order 1
     answerAllQuestions(drawnPre, true, /Finish Pre-test & Start Orders/)
     fireEvent.click(screen.getByRole('button', { name: /Enter the Kitchen \(Start Station 1\)/ }))
     const onboarding = screen.getByRole('dialog', { name: 'Chef’s 15-Second Briefing' })

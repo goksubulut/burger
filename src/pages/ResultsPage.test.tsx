@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { createFreshSession, type SessionData } from '../storage'
+import { createFreshSession, buildPilotExport, type SessionData } from '../storage'
 import { POST_TEST_QUESTIONS } from './assessment/questions'
 import { ResultsPage } from './ResultsPage'
 
@@ -152,5 +152,32 @@ describe('ResultsPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Back to Main Menu/ }))
     expect(onBackToMenu).toHaveBeenCalledOnce()
+  })
+
+  it('displays constructive pre -> post framing for negative gain and Steady (0) for zero gain while keeping signed pilot export', () => {
+    const base = makeCompletedSession()
+    const negativeSession: SessionData = {
+      ...base,
+      preTest: { ...base.preTest, score: 6, total: 8 },
+      postTest: { ...base.postTest, score: 4, total: 8 },
+    }
+    expect(buildPilotExport(negativeSession).learningGain.absolute).toBe(-2)
+
+    const { rerender } = render(
+      <ResultsPage session={negativeSession} onRestart={vi.fn()} onBackToMenu={vi.fn()} />,
+    )
+
+    expect(screen.getAllByText('6/8 → 4/8').length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText(/Pre-test → Post-test · Review recommended/).length).toBeGreaterThanOrEqual(1)
+    expect(screen.queryByText('-2')).toBeNull()
+    expect(screen.getByText('6 / 6')).toBeInTheDocument()
+
+    const steadySession: SessionData = {
+      ...base,
+      preTest: { ...base.preTest, score: 5, total: 8 },
+      postTest: { ...base.postTest, score: 5, total: 8 },
+    }
+    rerender(<ResultsPage session={steadySession} onRestart={vi.fn()} onBackToMenu={vi.fn()} />)
+    expect(screen.getAllByText('Steady (0)').length).toBeGreaterThanOrEqual(2)
   })
 })
