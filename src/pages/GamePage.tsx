@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { OrderResultSummary } from '../storage'
 import type { GameEngine } from '../types/engine'
 import type { GamePhase } from '../types/game'
-import { Badge, Button, Icon, Modal } from '../ui/components'
+import { Badge, Button, Icon, Modal, SoundSettingsPanel } from '../ui/components'
 import { GameEngineContext, useGameState } from '../ui/hooks/useGameEngine'
 import { KitchenOverworld } from '../ui/overworld'
 import { ChefOnboardingModal } from './ChefOnboardingModal'
@@ -114,6 +114,8 @@ function GameStageBridge({
               Hints left: {state.hints.remaining}/{state.hints.total}
             </Badge>
           </div>
+
+          <SoundSettingsPanel />
 
           <p className={styles.note}>
             Your progress is saved automatically in this browser. You can review the guide or

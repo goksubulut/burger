@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { audioController } from '../audio/cozyMusic'
 import { orders as realOrders, ratingOptions as realRatingOptions } from '../data/content'
 import { createGameEngine } from '../game'
 import {
@@ -65,6 +66,20 @@ export function LearningFlow({
       stageEnteredAtRef.current = nowMs
     }
   }, [session.currentStage, store])
+
+  useEffect(() => {
+    const unlockOnce = () => {
+      audioController.unlock()
+      window.removeEventListener('pointerdown', unlockOnce)
+      window.removeEventListener('keydown', unlockOnce)
+    }
+    window.addEventListener('pointerdown', unlockOnce, { passive: true })
+    window.addEventListener('keydown', unlockOnce, { passive: true })
+    return () => {
+      window.removeEventListener('pointerdown', unlockOnce)
+      window.removeEventListener('keydown', unlockOnce)
+    }
+  }, [])
 
   useEffect(() => {
     return () => {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { hasResumableProgress, type SessionData } from '../storage'
 import { branding, characters } from '../ui/assets'
-import { Badge, Button, Icon, Modal, Panel } from '../ui/components'
+import { Badge, Button, Icon, Modal, Panel, SoundToggleButton } from '../ui/components'
 import { PageShell } from './PageShell'
 import styles from './MainMenuPage.module.css'
 
@@ -81,6 +81,7 @@ export function MainMenuPage({
           <div className={styles.logoRow}>
             <img src={branding.logo} alt="Test Kitchen" className={styles.logo} />
             <Badge tone="accent">TMMi Level 2 · Web Edition</Badge>
+            <SoundToggleButton />
           </div>
 
           <h1 id="main-menu-title" className={styles.title}>
