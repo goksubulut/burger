@@ -1,6 +1,7 @@
-import { motion } from 'motion/react'
-import { useId } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useId, useState } from 'react'
 import type { Classification, GoalRating, RatingOption } from '../../../types/game'
+import { useStationTheme, type StationTheme } from '../stationTheme'
 import { Gauge } from './Gauge'
 import styles from './RatingPanel.module.css'
 
@@ -32,11 +33,17 @@ const TAMAR_SCALE_META: Record<
 export function RatingPanel({ options, value, onChange, counts }: RatingPanelProps) {
   const name = useId()
   const index = options.findIndex((o) => o.value === value)
+  const theme = useStationTheme()?.theme
+  const [preview, setPreview] = useState<GoalRating | undefined>()
 
   return (
     <div className={styles.panel}>
       <div className={styles.side}>
-        <Gauge steps={options.length} value={index} label={options[index]?.label} />
+        {theme ? (
+          <RatingHero theme={theme} value={value} preview={preview} label={options[index]?.label} />
+        ) : (
+          <Gauge steps={options.length} value={index} label={options[index]?.label} />
+        )}
         <ul className={styles.summary} aria-label="Your classification">
           {summary.map((s) => (
             <li key={s.zone} data-zone={s.zone}>
@@ -63,6 +70,8 @@ export function RatingPanel({ options, value, onChange, counts }: RatingPanelPro
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 whileHover={{ x: 3 }}
+                onHoverStart={() => setPreview(option.value)}
+                onHoverEnd={() => setPreview(undefined)}
                 transition={{ duration: 0.45, delay: 0.08 + i * 0.07, ease: [0.22, 1, 0.36, 1] }}
               >
                 <input
@@ -94,7 +103,9 @@ export function RatingPanel({ options, value, onChange, counts }: RatingPanelPro
                   <span className={styles.labelRow}>
                     <span className={styles.label}>{option.label}</span>
                     <span className={styles.bandPill}>{tamar.band}</span>
-                    <span className={styles.donenessCue}>· {tamar.doneness}</span>
+                    <span className={styles.donenessCue}>
+                      · {theme ? theme.rating[option.value].label : tamar.doneness}
+                    </span>
                   </span>
                   <span id={`${id}-desc`} className={styles.description}>
                     {option.description}
@@ -117,6 +128,68 @@ export function RatingPanel({ options, value, onChange, counts }: RatingPanelPro
         <p className={styles.helperNote}>
           Percentages reflect evidence-backed practice consistency—not test pass rates.
         </p>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The station's own ingredient, cooked to the chosen band (raw patty for N, well-done for F).
+ * Hovering an option previews its stage; nothing chosen shows the first stage faded.
+ */
+function RatingHero({
+  theme,
+  value,
+  preview,
+  label,
+}: {
+  theme: StationTheme
+  value?: GoalRating
+  preview?: GoalRating
+  label?: string
+}) {
+  const shown = preview ?? value
+  const stage = theme.rating[shown ?? 'not-achieved']
+  const code = shown ? TAMAR_SCALE_META[shown].code : undefined
+  return (
+    <div className={styles.hero}>
+      <div className={styles.heroStage} data-empty={!shown || undefined} data-preview={(preview && preview !== value) || undefined}>
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.img
+            key={stage.image}
+            src={stage.image}
+            alt=""
+            draggable={false}
+            className={styles.heroImg}
+            initial={{ opacity: 0, scale: 0.94, y: 6 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 1.03 }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+          />
+        </AnimatePresence>
+        {code && (
+          <motion.span
+            key={code}
+            className={styles.heroCode}
+            data-tamar={code}
+            initial={{ scale: 0.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 520, damping: 24 }}
+            aria-hidden="true"
+          >
+            {code}
+          </motion.span>
+        )}
+      </div>
+      <div className={styles.readout} aria-live="polite">
+        {value ? (
+          <p className={styles.readoutValue}>
+            {theme.rating[value].label}
+            <span className={styles.heroSub}> · {label}</span>
+          </p>
+        ) : (
+          <p className={styles.readoutEmpty}>How cooked is this goal?</p>
+        )}
       </div>
     </div>
   )

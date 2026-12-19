@@ -21,6 +21,8 @@ import type { DropTarget } from '../game/classify/ids'
 import { DialoguePanel } from '../game/dialogue/DialoguePanel'
 import { FeedbackView } from '../game/feedback/FeedbackView'
 import { RatingPanel } from '../game/rating/RatingPanel'
+import { StationThemeProvider } from '../game/StationThemeProvider'
+import { getStationTheme } from '../game/stationTheme'
 import { useGameEngine, useGameState } from '../hooks/useGameEngine'
 import type { OverworldStation } from './kitchenMap'
 import styles from './StationMissionModal.module.css'
@@ -159,6 +161,7 @@ export function StationMissionModal({
   const briefItems = goalCriteria.length > 0 ? goalCriteria : [order.recipe.goalDescription]
 
   return (
+    <StationThemeProvider theme={getStationTheme(station.number)} evidence={order.evidence}>
     <div
       className={styles.backdrop}
       onClick={(e) => {
@@ -507,5 +510,6 @@ export function StationMissionModal({
         )}
       </Modal>
     </div>
+    </StationThemeProvider>
   )
 }

@@ -23,7 +23,7 @@ export interface GamePageProps {
 
 const ORDER_1_COACH_TIPS: Partial<Record<GamePhase, string>> = {
   classify:
-    'Drag cards onto a station, or tap a card and press 1 (Burger), 2 (Grill), 3 (Discard). Tap Read full anytime.',
+    'Drag cards onto a station, or tap a card and press 1, 2 or 3 for the zones from left to right. Tap Read full anytime.',
   rate:
     'Weigh your strong vs. insufficient evidence, then pick the goal rating that matches the evidence.',
   defend:

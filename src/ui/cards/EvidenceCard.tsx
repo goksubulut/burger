@@ -1,6 +1,7 @@
 import type { HTMLAttributes, KeyboardEvent } from 'react'
 import { ingredients, type IngredientName } from '../assets'
 import type { Classification, EvidenceCardData } from '../../types/game'
+import { useStationTheme } from '../game/stationTheme'
 import { CardFrame } from './CardFrame'
 import { classificationLabel } from './labels'
 import styles from './EvidenceCard.module.css'
@@ -31,7 +32,8 @@ export function EvidenceCard({
   className,
   ...rest
 }: EvidenceCardProps) {
-  const art = ingredients[card.ingredient as IngredientName]
+  const themed = useStationTheme()
+  const art = themed?.artFor(card.id) ?? ingredients[card.ingredient as IngredientName]
   const interactive = Boolean(onSelect)
   const showInspect = Boolean(onInspect) && variant !== 'full'
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
@@ -57,7 +59,7 @@ export function EvidenceCard({
       {...rest}
     >
       <div className={styles.top}>
-        {art && <img src={art} alt="" className={styles.art} draggable={false} />}
+        {art && <img src={art} alt="" className={styles.art} data-themed={themed ? true : undefined} draggable={false} />}
         <div className={styles.heading}>
           <h3 className={styles.title} title={card.title}>{card.title}</h3>
           <p className={styles.type}>{card.documentType}</p>

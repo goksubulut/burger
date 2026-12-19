@@ -14,13 +14,13 @@ function solveActiveOrderInModal() {
   evidenceButtons.forEach((btn, idx) => {
     fireEvent.click(btn)
     if (idx === 1) {
-      fireEvent.click(within(zone(/Back to Grill/)).getByRole('button', { name: /place .* here/ }))
+      fireEvent.click(within(zone(/Insufficient evidence/)).getByRole('button', { name: /place .* here/ }))
       const missingDialog = screen.getByRole('dialog', { name: 'What is missing?' })
       const radios = within(missingDialog).getAllByRole('radio')
       fireEvent.click(radios[0])
       fireEvent.click(within(missingDialog).getByRole('button', { name: 'Save' }))
     } else {
-      fireEvent.click(within(zone(/Add to Burger/)).getByRole('button', { name: /place .* here/ }))
+      fireEvent.click(within(zone(/Supporting evidence/)).getByRole('button', { name: /place .* here/ }))
     }
   })
 
@@ -77,6 +77,29 @@ describe('KitchenOverworld', () => {
     expect(screen.queryByRole('article', { name: 'Order 1 of 6' })).toBeNull()
     expect(screen.getByRole('button', { name: /Station 1: Grill \/ Patty.*completed/ })).toBeDisabled()
     expect(screen.getByRole('button', { name: /Station 2: Prep Board.*active/ })).toBeEnabled()
+  })
+
+  it('dresses Station 1 in grill-specific zones and a doneness rating, Station 2 keeps the default', () => {
+    const engine = createGameEngine(mockOrders, { seed: 'overworld-theme' })
+    render(
+      <GameEngineContext.Provider value={engine}>
+        <KitchenOverworld completedOrders={[]} onServeCustomer={vi.fn()} />
+      </GameEngineContext.Provider>,
+    )
+    fireEvent.keyDown(window, { key: 'e' })
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByRole('region', { name: 'Plate it: Supporting evidence' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('region', { name: 'Back on the grill: Insufficient evidence' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('region', { name: 'Burnt, bin it: Irrelevant evidence' })).toBeInTheDocument()
+
+    for (const btn of within(dialog).getAllByRole('button', { name: /^Evidence / })) {
+      fireEvent.click(btn)
+      fireEvent.click(within(within(dialog).getByRole('region', { name: /Supporting evidence/ })).getByRole('button', { name: /place .* here/ }))
+    }
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm Classification' }))
+    expect(within(dialog).getByText('How cooked is this goal?')).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('radio', { name: /^Largely Achieved/ }))
+    expect(within(dialog).getAllByText(/Medium/).length).toBeGreaterThan(0)
   })
 
   it('unlocks Service Pass after Station 6 and calls onServeCustomer from handoff modal', () => {
@@ -155,12 +178,12 @@ describe('KitchenOverworld', () => {
     evidenceButtons.forEach((btn, idx) => {
       fireEvent.click(btn)
       if (idx === 1) {
-        fireEvent.click(within(zone(/Back to Grill/)).getByRole('button', { name: /place .* here/ }))
+        fireEvent.click(within(zone(/Insufficient evidence/)).getByRole('button', { name: /place .* here/ }))
         const missingDialog = screen.getByRole('dialog', { name: 'What is missing?' })
         fireEvent.click(within(missingDialog).getAllByRole('radio')[0])
         fireEvent.click(within(missingDialog).getByRole('button', { name: 'Save' }))
       } else {
-        fireEvent.click(within(zone(/Add to Burger/)).getByRole('button', { name: /place .* here/ }))
+        fireEvent.click(within(zone(/Supporting evidence/)).getByRole('button', { name: /place .* here/ }))
       }
     })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm Classification' }))

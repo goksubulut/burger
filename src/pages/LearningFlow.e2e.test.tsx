@@ -49,14 +49,14 @@ function completeCurrentOrderInOverworld(orderIndex: number) {
   order.evidence.forEach((ev, idx) => {
     fireEvent.click(within(modal).getByRole('button', { name: new RegExp(`^Evidence .*${ev.title}`) }))
     if (idx === 1) {
-      fireEvent.click(within(zone(/Back to Grill/)).getByRole('button', { name: /place .* here/ }))
+      fireEvent.click(within(zone(/Insufficient evidence/)).getByRole('button', { name: /place .* here/ }))
       const missingDialog = screen.getByRole('dialog', { name: 'What is missing?' })
       fireEvent.click(within(missingDialog).getByLabelText(order.missingInfoOptions[0].label))
       fireEvent.click(within(missingDialog).getByRole('button', { name: 'Save' }))
     } else if (idx === 2) {
-      fireEvent.click(within(zone(/Discard/)).getByRole('button', { name: /place .* here/ }))
+      fireEvent.click(within(zone(/Irrelevant evidence/)).getByRole('button', { name: /place .* here/ }))
     } else {
-      fireEvent.click(within(zone(/Add to Burger/)).getByRole('button', { name: /place .* here/ }))
+      fireEvent.click(within(zone(/Supporting evidence/)).getByRole('button', { name: /place .* here/ }))
     }
   })
 
@@ -197,7 +197,7 @@ describe('LearningFlow end-to-end', () => {
     fireEvent.click(
       within(modal).getByRole('button', { name: new RegExp(`^Evidence .*${firstCard.title}`) }),
     )
-    const burgerZone = within(modal).getByRole('region', { name: /Add to Burger/ })
+    const burgerZone = within(modal).getByRole('region', { name: /Supporting evidence/ })
     fireEvent.click(within(burgerZone).getByRole('button', { name: /place .* here/ }))
     second.unmount()
 
@@ -205,8 +205,8 @@ describe('LearningFlow end-to-end', () => {
     render(<LearningFlow store={createSessionStore({ storage })} />)
     expect(screen.queryByRole('dialog', { name: 'Chef’s 15-Second Briefing' })).toBeNull()
     const reloadedModal = screen.getByRole('dialog')
-    const reloadedBurger = within(reloadedModal).getByRole('region', { name: /Add to Burger/ })
-    expect(within(reloadedBurger).getByTitle(firstCard.title)).toBeInTheDocument()
+    const reloadedBurger = within(reloadedModal).getByRole('region', { name: /Supporting evidence/ })
+    expect(within(reloadedBurger).getByText(firstCard.title)).toBeInTheDocument()
   })
 
   it('recovers safely to Main Menu when localStorage contains corrupted JSON', () => {
