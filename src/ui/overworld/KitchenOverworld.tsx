@@ -2,24 +2,29 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { OrderResultSummary } from '../../storage/types'
 import type { GoalRating } from '../../types/game'
 import { backgrounds, branding, characters } from '../assets'
+import { CUSTOMER_IDS, kitchenArt, type ChefFrame } from './art'
 import { Badge, Button, Icon, IconButton, Modal } from '../components'
 import { useGameState } from '../hooks/useGameEngine'
 import { BurgerTrayPreview } from './BurgerTrayPreview'
 import { CenterPrepIsland } from './CenterPrepIsland'
-import { KitchenBackWall } from './KitchenBackWall'
 import {
+  boxStyle,
+  CHEF_SIZE,
+  CUSTOMER_BOXES,
   DEFAULT_CHEF_POS,
   findNearbyTarget,
+  MAP_HEIGHT,
+  MAP_WIDTH,
   getServicePassStatus,
   getStationInteractPoint,
   getStationStatus,
   OVERWORLD_STATIONS,
   resolveChefMove,
+  SERVICE_PASS_BOX,
   SERVICE_PASS_STATION,
   type Point,
 } from './kitchenMap'
 import { StationMissionModal } from './StationMissionModal'
-import { StationPropArt } from './StationPropArt'
 import styles from './KitchenOverworld.module.css'
 
 export interface KitchenOverworldProps {
@@ -53,6 +58,8 @@ const STATION_SHORT_LABEL: Record<1 | 2 | 3 | 4 | 5 | 6, string> = {
   5: 'Toaster',
   6: 'Packing',
 }
+
+const WALK_CYCLE: readonly ChefFrame[] = ['walk_01', 'idle', 'walk_02', 'idle']
 
 const MOVE_KEYS = new Set([
   'w',
@@ -96,6 +103,24 @@ export function KitchenOverworld({
 
   const keysHeldRef = useRef<Set<string>>(new Set())
   const anyModalOpen = modalPaused || missionOpen || serveModalOpen
+  const walking = isMoving && !anyModalOpen
+  const [walkStep, setWalkStep] = useState(0)
+  const chefFrame: ChefFrame = !walking ? 'idle' : WALK_CYCLE[walkStep % WALK_CYCLE.length]
+
+  // Walk cycle at 125 ms per frame while moving; idle frame (last direction kept) when stopped.
+  useEffect(() => {
+    if (!walking) return
+    const id = window.setInterval(() => setWalkStep((step) => step + 1), 125)
+    return () => window.clearInterval(id)
+  }, [walking])
+
+  // Preload every chef frame so the first steps don't flicker.
+  useEffect(() => {
+    for (const src of kitchenArt.allChefFrames) {
+      const img = new Image()
+      img.src = src
+    }
+  }, [])
 
   const completedByNumber = useMemo(
     () => new Map(completedOrders.map((summary) => [summary.orderNumber, summary])),
@@ -144,9 +169,10 @@ export function KitchenOverworld({
 
       if (vx !== 0 || vy !== 0) {
         const len = Math.hypot(vx, vy)
-        const speed = 34 // percentage units per second
+        const speed = 30 // percent of map width per second
         const dx = (vx / len) * speed * dt
-        const dy = (vy / len) * speed * dt
+        // Same on-screen speed vertically: the map is 16:10, so a % of height is shorter.
+        const dy = (vy / len) * speed * (MAP_WIDTH / MAP_HEIGHT) * dt
         setChefPos((prev) => resolveChefMove(prev, dx, dy))
         setIsMoving(true)
         if (Math.abs(vx) >= Math.abs(vy)) {
@@ -378,59 +404,30 @@ export function KitchenOverworld({
           {/* Right 2.5D Illustrated Restaurant Kitchen */}
           <section className={styles.arenaWrap} aria-label="2D Kitchen Overworld">
             <div className={styles.kitchenMap}>
-              {/* Top Back Wall: Tile backsplash, clock, spice shelf, Service Pass window + waiting customers, pan rack */}
-              <KitchenBackWall serviceActive={serviceStatus === 'active'} />
+              <img src={kitchenArt.background} alt="" className={styles.mapBg} draggable={false} />
 
-              {/* Continuous U-Shaped Butcher-Block Perimeter Counters (Left, Bottom, Right) */}
-              <div className={`${styles.woodCounter} ${styles.counterLeft}`} aria-hidden="true" />
-              <div className={`${styles.woodCounter} ${styles.counterRight}`} aria-hidden="true" />
-              <div className={`${styles.woodCounter} ${styles.counterBottom}`} aria-hidden="true" />
-
-              {/* Warm Checkered Kitchen Floor + Sunlit Window Glow + Active Target Cue */}
-              <div className={styles.floorArea} aria-hidden="true">
-                <div className={styles.sunbeam} />
-              </div>
-
-              {/* Dynamic Floor Interaction Cue pointing Chef toward active Station / Service Pass */}
-              <svg
-                className={styles.pathSvg}
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <line
-                  x1={chefPos.x}
-                  y1={chefPos.y}
-                  x2={activeInteractPoint.x}
-                  y2={activeInteractPoint.y}
-                  stroke="rgba(200, 69, 62, 0.42)"
-                  strokeWidth="0.9"
-                  strokeDasharray="1.8 1.8"
-                  strokeLinecap="round"
+              {/* Customers wait behind the service pass window and cheer once the burger is ready. */}
+              {CUSTOMER_IDS.map((id, i) => (
+                <img
+                  key={id}
+                  src={kitchenArt.customer(id, serviceStatus === 'active' ? 'happy' : 'waiting')}
+                  alt=""
+                  className={styles.customer}
+                  style={boxStyle(CUSTOMER_BOXES[i])}
+                  draggable={false}
                 />
-                <circle
-                  cx={activeInteractPoint.x}
-                  cy={activeInteractPoint.y}
-                  r="3"
-                  fill="rgba(239, 179, 47, 0.35)"
-                  stroke="rgba(200, 69, 62, 0.85)"
-                  strokeWidth="0.85"
-                />
-              </svg>
+              ))}
 
-              {/* Central Wooden Prep Island with live burger assembly */}
-              <CenterPrepIsland completedOrders={completedOrders} totalStations={order.total} />
-
-              {/* Interactive Service Pass Ledge */}
               <button
                 type="button"
                 className={styles.servicePassBtn}
-                style={{ left: `${SERVICE_PASS_STATION.pos.x}%`, top: '16.5%' }}
+                style={boxStyle(SERVICE_PASS_BOX)}
                 data-status={serviceStatus}
                 disabled={serviceStatus !== 'active'}
                 onClick={openActiveTarget}
                 aria-label={`${SERVICE_PASS_STATION.title} (${serviceStatus})`}
               >
+                <img src={kitchenArt.servicePass} alt="" className={styles.spriteImg} draggable={false} />
                 {serviceStatus === 'active' ? (
                   <span className={styles.passReadyPill}>
                     <span>Serve!</span>
@@ -444,7 +441,23 @@ export function KitchenOverworld({
                 )}
               </button>
 
-              {/* Stations 1–6 integrated directly onto the perimeter wooden counters */}
+              {/* Floor cue from the chef to the active station */}
+              <svg className={styles.pathSvg} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <line
+                  x1={chefPos.x}
+                  y1={chefPos.y}
+                  x2={activeInteractPoint.x}
+                  y2={activeInteractPoint.y}
+                  stroke="rgba(200, 69, 62, 0.55)"
+                  strokeWidth="3"
+                  strokeDasharray="2 8"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+
+              <CenterPrepIsland completedOrders={completedOrders} totalStations={order.total} />
+
               {OVERWORLD_STATIONS.map((station) => {
                 const status = getStationStatus(station.number, order.number, phase)
                 const summary = completedByNumber.get(station.number)
@@ -456,77 +469,51 @@ export function KitchenOverworld({
                     key={station.id}
                     type="button"
                     className={styles.counterStation}
-                    style={{ left: `${station.pos.x}%`, top: `${station.pos.y}%` }}
+                    style={{ ...boxStyle(station.box), zIndex: Math.round(station.box.y + station.box.h) }}
                     data-status={status}
+                    data-near={(isActive && nearbyTarget?.kind === 'station') || undefined}
                     disabled={!isActive}
                     onClick={openActiveTarget}
                     aria-label={`Station ${station.number}: ${station.stationName} (${station.processAreaCode} ${station.processAreaName}, ${status})`}
                   >
-                    <div className={styles.stationProp}>
-                      <StationPropArt stationNumber={station.number} active={isActive} />
-                    </div>
-
-                    <div className={styles.stationPill}>
+                    {isActive && <span className={styles.stationRing} aria-hidden="true" />}
+                    <img
+                      src={kitchenArt.station(station.number, status)}
+                      alt=""
+                      className={styles.spriteImg}
+                      draggable={false}
+                    />
+                    <span className={styles.stationPill}>
                       <span className={styles.pillCode}>{station.processAreaCode}</span>
                       <span className={styles.pillName}>{STATION_SHORT_LABEL[station.number]}</span>
                       {status === 'completed' && ratingCode && (
                         <span className={styles.pillCheck} data-rating={summary?.ratingExpert}>
-                          ✓ {ratingCode}
+                          {ratingCode}
                         </span>
                       )}
-                      {status === 'locked' && (
-                        <span className={styles.pillLock} aria-hidden="true">
-                          <Icon name="lock" size={11} />
-                        </span>
-                      )}
-                      {isActive && <kbd className={styles.keycap}>E</kbd>}
-                    </div>
+                    </span>
+                    {isActive && <kbd className={`${styles.keycap} ${styles.stationKey}`}>E</kbd>}
                   </button>
                 )
               })}
 
-              {/* Expressive Top-Down Chef Sprite */}
-              <div
+              {/* Chef sprite: feet at chefPos, walk cycle idle → walk_01 → idle → walk_02 */}
+              <img
+                src={kitchenArt.chef(chefFacing, chefFrame)}
+                alt=""
                 className={styles.chefAvatar}
-                style={{ left: `${chefPos.x}%`, top: `${chefPos.y}%` }}
-                data-facing={chefFacing}
-                data-moving={(isMoving && !anyModalOpen) || undefined}
+                style={{
+                  left: `${chefPos.x}%`,
+                  top: `${chefPos.y}%`,
+                  width: `${CHEF_SIZE.w}%`,
+                  height: `${CHEF_SIZE.h}%`,
+                  zIndex: Math.round(chefPos.y),
+                }}
+                data-moving={walking || undefined}
+                draggable={false}
                 aria-hidden="true"
-              >
-                <svg viewBox="0 0 72 72" className={styles.chefSvg}>
-                  {/* Soft floor drop shadow */}
-                  <ellipse cx="36" cy="60" rx="20" ry="7" fill="rgba(58, 35, 24, 0.28)" />
-                  <g className={styles.chefDirectional}>
-                    {/* Wooden spatula held in right hand */}
-                    <rect x="52" y="16" width="4.5" height="22" rx="2.2" fill="#9e6d3b" stroke="#5d351c" strokeWidth="1" />
-                    <rect x="48.5" y="8" width="11.5" height="10" rx="3" fill="#dfb079" stroke="#6b421f" strokeWidth="1.5" />
-                    {/* Hands */}
-                    <circle cx="17" cy="39" r="5.6" fill="#f5c69d" stroke="#3a2318" strokeWidth="2" />
-                    <circle cx="54.5" cy="38" r="5.6" fill="#f5c69d" stroke="#3a2318" strokeWidth="2" />
-                    {/* Double-breasted chef jacket & warm apron */}
-                    <rect x="19" y="29" width="34" height="25" rx="12.5" fill="#fffcf6" stroke="#3a2318" strokeWidth="2.4" />
-                    <path d="M24 38 H48 V51 Q36 55.5 24 51 Z" fill="#f5e4c9" stroke="#c98d12" strokeWidth="1.5" />
-                    {/* Burgundy neckerchief */}
-                    <path d="M27 31 L36 39 L45 31 Z" fill="#c8453e" stroke="#7d221d" strokeWidth="1.3" />
-                    <circle cx="32" cy="43" r="1.7" fill="#c98d12" />
-                    <circle cx="40" cy="43" r="1.7" fill="#c98d12" />
-                    {/* Expressive face, eyes & rosy cheeks */}
-                    <circle cx="36" cy="25" r="12" fill="#f5c69d" stroke="#3a2318" strokeWidth="2.2" />
-                    <circle cx="31.5" cy="25" r="1.7" fill="#3a2318" />
-                    <circle cx="40.5" cy="25" r="1.7" fill="#3a2318" />
-                    <circle cx="29" cy="27.5" r="2.1" fill="#e88a78" opacity="0.65" />
-                    <circle cx="43" cy="27.5" r="2.1" fill="#e88a78" opacity="0.65" />
-                    {/* Fuller pleated white chef toque */}
-                    <ellipse cx="36" cy="15.5" rx="14.5" ry="9.5" fill="#ffffff" stroke="#3a2318" strokeWidth="2.2" />
-                    <circle cx="27" cy="13" r="6" fill="#ffffff" stroke="#3a2318" strokeWidth="1.8" />
-                    <circle cx="45" cy="13" r="6" fill="#ffffff" stroke="#3a2318" strokeWidth="1.8" />
-                    <circle cx="36" cy="10" r="6.8" fill="#ffffff" stroke="#3a2318" strokeWidth="1.8" />
-                    <rect x="24" y="18" width="24" height="4.5" rx="2.2" fill="#fbf1e1" stroke="#3a2318" strokeWidth="1.6" />
-                  </g>
-                </svg>
-              </div>
+              />
 
-              {/* Nearby interaction indicator docked cleanly over bottom trim */}
               {nearbyTarget && !anyModalOpen && (
                 <div className={styles.nearbyBanner} role="status">
                   <span>

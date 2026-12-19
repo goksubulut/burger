@@ -21,33 +21,33 @@ const STAKEHOLDER_ROLES: Record<string, string> = {
 
 const STAGE_HINTS: Record<string, { rate: string; defend: string }> = {
   'order-01': {
-    rate: 'TAMAR Check: A goal with zero approved, communicated supporting evidence stays in the 0–25% band rather than Partial credit.',
+    rate: 'TAMAR Check: A goal with zero approved, communicated supporting evidence stays in the 0–15% band rather than Partial credit.',
     defend: 'Stakeholder Clue: Look for the record showing why an unapproved local file without test-specific objectives fails official policy criteria.',
   },
   'order-02': {
-    rate: 'TAMAR Check: Separate strong organizational infrastructure from isolated gaps—minor missing metrics sit in >60–85%, not total failure.',
+    rate: 'TAMAR Check: Separate strong organizational infrastructure from isolated gaps—minor missing metrics sit in >50–85%, not total failure.',
     defend: 'Stakeholder Clue: Pick the concrete infrastructure evidence (training/tools/budget) that still stands despite the release incident.',
   },
   'order-03': {
-    rate: 'TAMAR Check: A plan exists early on, but an unreviewed mid-week scope change is a major commitment gap—weigh Partial (>25–60%) vs. Largely.',
+    rate: 'TAMAR Check: A plan exists early on, but an unreviewed mid-week scope change is a major commitment gap—weigh Partial (>15–50%) vs. Largely.',
     defend: 'Stakeholder Clue: Point to the record of the mid-sprint addition where stakeholders never reviewed or re-baselined workload and schedule.',
   },
   'order-04': {
-    rate: 'TAMAR Check: Monitoring occurred without documented corrective actions tracked to closure—compare Partial (>25–60%) against Largely (>60–85%).',
+    rate: 'TAMAR Check: Monitoring occurred without documented corrective actions tracked to closure—compare Partial (>15–50%) against Largely (>50–85%).',
     defend: 'Stakeholder Clue: Cite the record showing issues were noted verbally without assigned owners, root-cause fixes, or closure verification.',
   },
   'order-05': {
-    rate: 'TAMAR Check: Some happy-path execution exists, but missing boundary/stacking test design is a significant gap—weigh the >25–60% band.',
+    rate: 'TAMAR Check: Some happy-path execution exists, but missing boundary/stacking test design is a significant gap—weigh the >15–50% band.',
     defend: 'Stakeholder Clue: Select the evidence highlighting that high-risk coupon combinations and error paths lacked systematic test design.',
   },
   'order-06': {
-    rate: 'TAMAR Check: Running hardware alone is not managed control—check whether almost every environment management practice lacks supporting evidence (0–25%).',
+    rate: 'TAMAR Check: Running hardware alone is not managed control—check whether almost every environment management practice lacks supporting evidence (0–15%).',
     defend: 'Stakeholder Clue: Pick the record showing shared staging data, configuration, or booking collisions rather than mere server uptime.',
   },
 }
 
 const DEFAULT_STAGE_HINT = {
-  rate: 'TAMAR Check: Count strong supporting cards versus missing/insufficient gaps and match the official 0–25%, >25–60%, >60–85%, or >85–100% band.',
+  rate: 'TAMAR Check: Count strong supporting cards versus missing/insufficient gaps and match the official 0–15%, >15–50%, >50–85%, or >85–100% band.',
   defend: 'Stakeholder Clue: Choose the concrete record that directly contradicts the stakeholder’s assumption, paired with TMMi reasoning.',
 }
 const toRating = (value: string) => value.replace('_', '-') as GoalRating
@@ -125,9 +125,9 @@ export const orders: OrderContent[] = source.map((o, i) => {
 })
 
 export const ratingOptions: RatingOption[] = [
-  { value: 'not-achieved', label: 'Not Achieved', description: 'Little or no evidence of achievement (0–25%).' },
-  { value: 'partially-achieved', label: 'Partially Achieved', description: 'Some achievement, with major gaps (>25–60%).' },
-  { value: 'largely-achieved', label: 'Largely Achieved', description: 'Significant achievement with minor weaknesses (>60–85%).' },
+  { value: 'not-achieved', label: 'Not Achieved', description: 'Little or no evidence of achievement (0–15%).' },
+  { value: 'partially-achieved', label: 'Partially Achieved', description: 'Some achievement, with major gaps (>15–50%).' },
+  { value: 'largely-achieved', label: 'Largely Achieved', description: 'Significant achievement with minor weaknesses (>50–85%).' },
   { value: 'fully-achieved', label: 'Fully Achieved', description: 'Consistent, convincing evidence of full achievement (>85–100%).' },
 ]
 

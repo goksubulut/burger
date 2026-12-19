@@ -18,17 +18,17 @@ export const DEFAULT_RATING_OPTIONS: readonly RatingOption[] = [
   {
     value: 'not-achieved',
     label: 'Not Achieved',
-    description: 'Little or no evidence of achievement (0–25%).',
+    description: 'Little or no evidence of achievement (0–15%).',
   },
   {
     value: 'partially-achieved',
     label: 'Partially Achieved',
-    description: 'Some achievement, with major gaps (>25–60%).',
+    description: 'Some achievement, with major gaps (>15–50%).',
   },
   {
     value: 'largely-achieved',
     label: 'Largely Achieved',
-    description: 'Significant achievement with minor weaknesses (>60–85%).',
+    description: 'Significant achievement with minor weaknesses (>50–85%).',
   },
   {
     value: 'fully-achieved',

@@ -301,9 +301,9 @@ describe('GameScreen', () => {
       classifyAll(engine)
       engine.confirmClassification()
     })
-    expect(screen.getByText('0–25%')).toBeInTheDocument()
-    expect(screen.getByText('>25–60%')).toBeInTheDocument()
-    expect(screen.getByText('>60–85%')).toBeInTheDocument()
+    expect(screen.getByText('0–15%')).toBeInTheDocument()
+    expect(screen.getByText('>15–50%')).toBeInTheDocument()
+    expect(screen.getByText('>50–85%')).toBeInTheDocument()
     expect(screen.getByText('>85–100%')).toBeInTheDocument()
     expect(
       screen.getByText('Percentages reflect evidence-backed practice consistency—not test pass rates.'),
