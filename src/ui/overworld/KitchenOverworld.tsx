@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { OrderResultSummary } from '../../storage/types'
 import type { GoalRating } from '../../types/game'
-import { backgrounds, branding, characters } from '../assets'
+import { backgrounds, branding } from '../assets'
 import { CUSTOMER_IDS, kitchenArt, type ChefFrame } from './art'
-import { Badge, Button, Icon, IconButton, Modal } from '../components'
+import { Badge, Button, Icon, IconButton } from '../components'
 import { useGameState } from '../hooks/useGameEngine'
 import { BurgerTrayPreview } from './BurgerTrayPreview'
 import { CenterPrepIsland } from './CenterPrepIsland'
@@ -24,6 +24,7 @@ import {
   SERVICE_PASS_STATION,
   type Point,
 } from './kitchenMap'
+import { BurgerReveal } from './BurgerReveal'
 import { StationMissionModal } from './StationMissionModal'
 import styles from './KitchenOverworld.module.css'
 
@@ -552,48 +553,21 @@ export function KitchenOverworld({
           onClose={() => setMissionOpen(false)}
           quickGuide={quickGuide}
           coachTip={coachTip}
+          completedOrders={completedOrders}
         />
       )}
 
-      {/* Celebratory Service Pass Handoff Modal -> Kitchen Audit Receipt (Post-test) */}
-      <Modal
+      {/* Big Burger Reveal at the Service Pass -> Kitchen Audit Receipt (Post-test) */}
+      <BurgerReveal
         open={serveModalOpen}
+        completedOrders={completedOrders}
+        score={state.score}
         onClose={() => setServeModalOpen(false)}
-        eyebrow="Service pass · All 6 stations complete"
-        title="Order Up! Ready to Serve the Customer"
-        size="md"
-        footer={
-          <Button
-            size="md"
-            leadingIcon={<Icon name="approved" size="sm" />}
-            onClick={() => {
-              setServeModalOpen(false)
-              onServeCustomer()
-            }}
-          >
-            Serve &amp; Start Audit Receipt (Post-test)
-          </Button>
-        }
-      >
-        <div className={styles.serveBody}>
-          <img
-            src={characters.chef_excited}
-            alt="Chef ready to serve burger"
-            className={styles.serveChefImg}
-          />
-          <div className={styles.serveCopy}>
-            <p>
-              Great work across all 6 TMMi v2.0 stations! Your <strong>Friday Feast Burger</strong>{' '}
-              is plated with all 6 evidence-backed layers.
-            </p>
-            <p>
-              Kitchen Score earned: <strong>{state.score}</strong> points. Hand your dish across
-              the Service Pass to complete the final 8-question <strong>Kitchen Audit Receipt</strong>{' '}
-              (Post-test) and unlock your TAMAR Level 2 verdict &amp; certificate.
-            </p>
-          </div>
-        </div>
-      </Modal>
+        onServe={() => {
+          setServeModalOpen(false)
+          onServeCustomer()
+        }}
+      />
     </div>
   )
 }

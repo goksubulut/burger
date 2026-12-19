@@ -185,3 +185,48 @@
     justify-content: center;
   }
 }
+
+/* The burger served at the Service Pass, with its quality medal */
+.certBurger {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--tk-space-5);
+  margin: var(--tk-space-2) 0;
+}
+
+.burgerArt {
+  position: relative;
+  width: 8.5rem;
+  aspect-ratio: 800 / 760;
+}
+
+.burgerArt img {
+  position: absolute;
+}
+
+.burgerQuality {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-2);
+  text-align: left;
+}
+
+.burgerQuality img {
+  width: 3.5rem;
+}
+
+.burgerQualityLabel {
+  display: block;
+  font-size: var(--tk-text-xs);
+  font-weight: var(--tk-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tk-ink-soft);
+}
+
+.burgerQualityValue {
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-xl);
+  color: var(--tk-ink);
+}

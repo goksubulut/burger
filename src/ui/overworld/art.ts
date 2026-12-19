@@ -36,6 +36,13 @@ const STATION_PREFIX = {
   6: '06_assembly_packaging',
 } as const
 
+export type CustomerPose = 'waiting' | 'happy' | 'skeptical' | 'convinced' | 'tasting' | 'unimpressed'
+
+/** The kitchen customer who walks up to a station (three customers rotate over six stations). */
+export function stationCustomer(stationNumber: number): (typeof CUSTOMER_IDS)[number] {
+  return CUSTOMER_IDS[(stationNumber - 1) % CUSTOMER_IDS.length]
+}
+
 export const CUSTOMER_IDS = ['01_blonde', '02_green_sweater', '03_curly'] as const
 
 export const kitchenArt = {
@@ -43,7 +50,7 @@ export const kitchenArt = {
   servicePass: environment.service_pass,
   island: environment.central_island,
   station: (n: keyof typeof STATION_PREFIX, state: StationArtState) => stations[`${STATION_PREFIX[n]}_${state}`],
-  customer: (id: (typeof CUSTOMER_IDS)[number], mood: 'waiting' | 'happy') => customers[`${id}_${mood}`],
+  customer: (id: (typeof CUSTOMER_IDS)[number], mood: CustomerPose) => customers[`${id}_${mood}`],
   chef: (dir: ChefDirection, frame: ChefFrame) => chef[`${dir}_${frame}`],
   /** Every chef frame, so the walk cycle can be preloaded. */
   allChefFrames: Object.values(chef),

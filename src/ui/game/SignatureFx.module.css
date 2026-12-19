@@ -1,0 +1,32 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  perspective: 400px;
+}
+
+.layer img {
+  position: absolute;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 5px rgb(58 35 24 / 0.22));
+}
+
+.flame { left: 28%; bottom: 20%; width: 44%; }
+.spatula { right: 2%; top: 4%; width: 34%; }
+
+.knife { left: 22%; top: 2%; width: 56%; }
+.slice { top: 20%; width: 18%; }
+
+.drip { top: 18%; width: 9%; transform-origin: top center; }
+
+.spoon { right: 6%; top: 6%; width: 36%; }
+.stamp { left: 34%; top: 18%; width: 32%; }
+
+.toaster { position: absolute; left: 28%; bottom: 8%; width: 44%; }
+.toaster > img:first-child { position: relative; width: 100%; }
+.lever { right: -4%; top: 34%; width: 14% !important; }
+.pop { left: 38%; top: 6%; width: 24%; }
+
+.lid { left: 25%; top: 20%; width: 50%; transform-origin: bottom center; }
+.seal { left: 41%; top: 26%; width: 18%; }

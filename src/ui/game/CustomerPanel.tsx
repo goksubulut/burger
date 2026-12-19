@@ -14,6 +14,8 @@ export interface CustomerPanelProps {
   listening?: boolean
   /** Compact top-aligned sizing (no forced full-height stretch) for modal layouts. */
   compact?: boolean
+  /** Station-specific portrait (e.g. the kitchen customer looking skeptical) instead of the default set. */
+  portraitSrc?: string
 }
 
 /** A small body-language beat for each expression, played when the portrait changes. */
@@ -33,6 +35,7 @@ export function CustomerPanel({
   fallbackLine,
   listening = false,
   compact = false,
+  portraitSrc,
 }: CustomerPanelProps) {
   const mood = customerPortrait[customer.expression]
   const line = customer.line ?? fallbackLine
@@ -48,8 +51,8 @@ export function CustomerPanel({
         <div className={styles.stage}>
           <AnimatePresence initial={false}>
             <motion.img
-              key={mood}
-              src={characters[`customer_${mood}`]}
+              key={portraitSrc ?? mood}
+              src={portraitSrc ?? characters[`customer_${mood}`]}
               alt={`Customer looks ${customer.expression}`}
               className={styles.portrait}
               initial={{ opacity: 0, scale: 1.02 }}

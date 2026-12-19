@@ -585,48 +585,6 @@
   color: var(--tk-ink);
 }
 
-/* Service Pass "Order Up!" Modal Body */
-.serveBody {
-  display: flex;
-  align-items: center;
-  gap: var(--tk-space-4);
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-}
-
-.serveChefImg {
-  width: 5.75rem;
-  max-width: 100%;
-  height: auto;
-  flex: none;
-}
-
-.serveCopy {
-  display: grid;
-  gap: var(--tk-space-3);
-  flex: 1 1 0;
-  min-width: 0;
-  overflow-wrap: break-word;
-  word-break: normal;
-  font-size: var(--tk-text-sm);
-  line-height: 1.55;
-  color: var(--tk-ink-soft);
-}
-
-.serveCopy p {
-  margin: 0;
-  min-width: 0;
-  overflow-wrap: break-word;
-}
-
-@media (max-width: 540px) {
-  .serveBody {
-    flex-direction: column;
-    text-align: center;
-  }
-}
-
 @media (max-width: 1020px) {
   .main {
     grid-template-columns: minmax(0, 1fr);

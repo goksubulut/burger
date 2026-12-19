@@ -64,6 +64,21 @@ describe('certificate', () => {
     expect(resolveChefTitle(4, 8)).toBe('TMMi Line Assessor')
   })
 
+  it('draws the served burger and its quality medal when the burger art is loaded', () => {
+    const ctx = createMockCanvasContext()
+    const drawImage = vi.fn()
+    Object.assign(ctx, { drawImage })
+    const canvas = { width: 0, height: 0, getContext: vi.fn(() => ctx) } as unknown as HTMLCanvasElement
+    const img = {} as CanvasImageSource
+    renderCertificateToCanvas(canvas, {
+      ...sampleData,
+      burger: { plate: img, medal: img, quality: 75, layers: [{ image: img, top: 370 }, { image: img, top: 195 }] },
+    })
+    // plate + 2 layers + medal
+    expect(drawImage).toHaveBeenCalledTimes(4)
+    expect((ctx.fillText as unknown as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0])).toContain('75%')
+  })
+
   it('renders certificate artwork onto an HTML5 canvas and triggers PNG download', () => {
     const ctx = createMockCanvasContext()
     const fillTextSpy = ctx.fillText as unknown as ReturnType<typeof vi.fn>
