@@ -16,6 +16,8 @@ export interface AssessmentPageProps {
   answers: Record<string, string>
   onAnswer: (questionId: string, optionId: string) => void
   onComplete: (result: GradedAssessment) => void
+  onOpenHowToPlay?: () => void
+  onOpenDossier?: () => void
   onGoHome?: () => void
 }
 
@@ -23,6 +25,7 @@ const COPY: Record<
   AssessmentKind,
   {
     badge: string
+    eyebrow: string
     title: string
     subtitle: string
     submitLabel: string
@@ -30,16 +33,18 @@ const COPY: Record<
 > = {
   'pre-test': {
     badge: 'Pre-test · 8 Questions',
+    eyebrow: 'Welcome to the Test Kitchen',
     title: 'Before You Enter the Kitchen',
     subtitle:
-      'Answer these 8 quick baseline questions about TMMi Level 2. Your answers are saved automatically and compared with your post-test at the end—no scores are revealed yet.',
+      'Welcome to the Test Kitchen — complete this quick 8-question TMMi baseline check before starting your shift. Every question focuses strictly on pure TMMi v2.0 concepts (no scores shown yet) so we can measure your learning gain after all 6 stations.',
     submitLabel: 'Finish Pre-test & Start Orders',
   },
   'post-test': {
     badge: 'Post-test · 8 Questions',
+    eyebrow: 'Shift Wrap-up Check',
     title: 'Final Check After Service',
     subtitle:
-      'Now that you have completed all 6 orders, answer these 8 questions to measure your learning gain and unlock your full Results screen.',
+      'Now that you have completed all 6 kitchen stations, answer these 8 pure TMMi v2.0 questions to measure your learning gain, unlock your TAMAR Level 2 maturity verdict, and earn your downloadable chef certificate.',
     submitLabel: 'Submit Post-test & View Results',
   },
 }
@@ -50,6 +55,8 @@ export function AssessmentPage({
   answers,
   onAnswer,
   onComplete,
+  onOpenHowToPlay,
+  onOpenDossier,
   onGoHome,
 }: AssessmentPageProps) {
   const firstUnanswered = questions.findIndex((q) => !answers[q.id])
@@ -71,22 +78,58 @@ export function AssessmentPage({
   return (
     <PageShell
       width="narrow"
+      journeyStep={kind === 'pre-test' ? 'briefing' : 'post-test'}
       meta={<Badge tone={kind === 'pre-test' ? 'info' : 'accent'}>{copy.badge}</Badge>}
       actions={
-        onGoHome ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            leadingIcon={<Icon name="home" size="sm" />}
-            onClick={onGoHome}
-          >
-            Main Menu
-          </Button>
+        onOpenHowToPlay || onOpenDossier || onGoHome ? (
+          <>
+            {onOpenHowToPlay && (
+              <Button
+                variant="ghost"
+                size="sm"
+                leadingIcon={<Icon name="help" size="sm" />}
+                onClick={onOpenHowToPlay}
+              >
+                How to Play
+              </Button>
+            )}
+            {onOpenDossier && (
+              <Button
+                variant="ghost"
+                size="sm"
+                leadingIcon={<Icon name="recipe" size="sm" />}
+                onClick={onOpenDossier}
+              >
+                Company Dossier
+              </Button>
+            )}
+            {onGoHome && (
+              <Button
+                variant="ghost"
+                size="sm"
+                leadingIcon={<Icon name="home" size="sm" />}
+                onClick={onGoHome}
+              >
+                Main Menu
+              </Button>
+            )}
+          </>
         ) : undefined
       }
       onGoHome={onGoHome}
     >
-      <Panel tone="plum" padding="md">
+      {kind === 'post-test' && (
+        <div className={styles.auditReceipt} aria-label="Kitchen Audit Receipt">
+          <div className={styles.receiptEdge} aria-hidden="true" />
+          <div className={styles.receiptHead}>
+            <span className={styles.receiptTitle}>KITCHEN AUDIT RECEIPT</span>
+            <Badge tone="success">6/6 Stations Served</Badge>
+            <span className={styles.receiptSub}>TMMi v2.0 Final Check</span>
+          </div>
+        </div>
+      )}
+
+      <Panel eyebrow={copy.eyebrow} tone="plum" padding="md">
         <div className={styles.header}>
           <div className={styles.titleRow}>
             <h1 className={styles.title}>{copy.title}</h1>

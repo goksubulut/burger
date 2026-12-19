@@ -232,7 +232,7 @@ describe('createGameEngine', () => {
 
     const engine = createGameEngine(twoOrders, { seed: 'hints', totalHints: 3 })
 
-    // Multiple hint requests in the same order spend only 1 hint total
+    // Multiple hint requests in the same step do not spend another hint or re-emit
     engine.requestHint()
     expect(engine.getState().hints).toEqual({
       remaining: 2,
@@ -242,7 +242,7 @@ describe('createGameEngine', () => {
     engine.requestHint()
     expect(engine.getState().hints.remaining).toBe(2)
 
-    // Advancing to rate within same order updates hint text without spending another hint
+    // Advancing to rate clears previous hint and lets player request distinct Stage 2 hint without spending another credit
     for (const ev of twoOrders[0].evidence) {
       engine.classify(ev.id, ev.expert.classification)
       if (ev.expert.classification === 'grill' && ev.expert.missingInfoId) {
@@ -250,6 +250,7 @@ describe('createGameEngine', () => {
       }
     }
     engine.confirmClassification()
+    expect(engine.getState().hints.current).toBeUndefined()
     engine.requestHint()
     expect(engine.getState().hints).toEqual({
       remaining: 2,
@@ -257,12 +258,22 @@ describe('createGameEngine', () => {
       current: 'Rate hint 1',
     })
 
-    // Disabled during feedback
+    // Advancing to defend clears Stage 2 hint and serves distinct Stage 3 hint
     engine.submitRating(twoOrders[0].rating.expert)
+    expect(engine.getState().hints.current).toBeUndefined()
+    engine.requestHint()
+    expect(engine.getState().hints).toEqual({
+      remaining: 2,
+      total: 3,
+      current: 'Defend hint 1',
+    })
+
+    // Disabled during feedback
     engine.submitDefense({
       evidenceId: twoOrders[0].objection.expert.evidenceId,
       justificationId: twoOrders[0].objection.expert.justificationId,
     })
+    expect(engine.getState().hints.current).toBeUndefined()
     engine.requestHint()
     expect(engine.getState().hints.remaining).toBe(2)
     engine.nextOrder()

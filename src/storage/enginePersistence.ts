@@ -67,7 +67,7 @@ function canApplyAction(state: GameState, action: EngineAction): boolean {
         state.objection.justifications.some((item) => item.id === action.defense.justificationId)
       )
     case 'requestHint':
-      return state.phase !== 'feedback' && state.phase !== 'completed' && state.hints.remaining > 0
+      return state.phase !== 'feedback' && state.phase !== 'completed'
     case 'nextOrder':
       return state.phase === 'feedback'
   }
@@ -224,7 +224,10 @@ export function createPersistedEngine(
 
       const maxScore = completedOrders.reduce((sum, item) => sum + item.max, 0)
       const nextResumeStage =
-        session.resumeStage === 'menu' || session.resumeStage === 'pre-test'
+        session.resumeStage === 'menu' ||
+        session.resumeStage === 'pre-test' ||
+        session.resumeStage === 'dossier' ||
+        session.resumeStage === 'briefing'
           ? 'game'
           : session.resumeStage
 

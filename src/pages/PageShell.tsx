@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { backgrounds, branding } from '../ui/assets'
+import { JourneyBar, type JourneyStepId } from './JourneyBar'
 import styles from './PageShell.module.css'
 
 export interface PageShellProps {
@@ -8,6 +9,8 @@ export interface PageShellProps {
   width?: 'narrow' | 'default' | 'wide'
   /** Optional top bar; omit on splash/hero screens that render their own header. */
   showTopBar?: boolean
+  /** Always-visible top journey indicator step. */
+  journeyStep?: JourneyStepId
   /** Optional badge or breadcrumb shown next to the logo in the top bar. */
   meta?: ReactNode
   /** Optional right-side actions in the top bar. */
@@ -23,6 +26,7 @@ const ease = [0.22, 1, 0.36, 1] as const
 export function PageShell({
   width = 'default',
   showTopBar = true,
+  journeyStep,
   meta,
   actions,
   onGoHome,
@@ -34,6 +38,7 @@ export function PageShell({
       style={{ ['--bg-image' as string]: `url(${backgrounds.restaurant})` }}
     >
       <div className={`${styles.inner} ${styles[width]}`}>
+        {journeyStep && <JourneyBar activeStep={journeyStep} />}
         {showTopBar && (
           <header className={styles.topbar}>
             <div className={styles.brandGroup}>

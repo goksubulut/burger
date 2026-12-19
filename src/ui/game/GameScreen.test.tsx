@@ -275,4 +275,50 @@ describe('GameScreen', () => {
     expect(within(placedDialog).getByText(first.text)).toBeInTheDocument()
     expect(engine.getState().decision.classifications[first.id]).toBe('burger')
   })
+
+  it('shows the 1–6 Kitchen Station bar and dismissible Order 1 Quick Guide', () => {
+    const engine = createMockEngine()
+    const onDismiss = () => {}
+    render(
+      <GameEngineContext.Provider value={engine}>
+        <GameScreen quickGuide={{ onDismiss }} />
+      </GameEngineContext.Provider>,
+    )
+
+    const stations = screen.getByRole('list', { name: 'Kitchen stations' })
+    expect(within(stations).getAllByRole('listitem')).toHaveLength(6)
+    expect(screen.getByText(/Station 1: 2\.1 Test Policy & Strategy \(active\)/)).toBeInTheDocument()
+    expect(screen.getByText(/Station 2: 2\.6 Implementation & Habit \(locked\)/)).toBeInTheDocument()
+
+    const guide = screen.getByRole('region', { name: 'Station quick guide' })
+    expect(guide).toHaveTextContent(/1\. Classify each evidence card below/)
+    expect(within(guide).getByRole('button', { name: 'Dismiss quick guide' })).toBeInTheDocument()
+  })
+
+  it('displays TAMAR percentage bands, helper note, stakeholder role, and dish outcome on feedback', () => {
+    const engine = setup()
+    act(() => {
+      classifyAll(engine)
+      engine.confirmClassification()
+    })
+    expect(screen.getByText('0–25%')).toBeInTheDocument()
+    expect(screen.getByText('>25–60%')).toBeInTheDocument()
+    expect(screen.getByText('>60–85%')).toBeInTheDocument()
+    expect(screen.getByText('>85–100%')).toBeInTheDocument()
+    expect(
+      screen.getByText('Percentages reflect evidence-backed practice consistency—not test pass rates.'),
+    ).toBeInTheDocument()
+
+    act(() => {
+      engine.submitRating('partially-achieved')
+    })
+    expect(screen.getByText('Company Stakeholder')).toBeInTheDocument()
+
+    act(() => {
+      const o = engine.getState().objection!
+      engine.submitDefense({ evidenceId: o.evidenceOptions[0].id, justificationId: o.justifications[0].id })
+    })
+    expect(screen.getByRole('region', { name: 'Dish outcome' })).toBeInTheDocument()
+    expect(screen.getByText('Half-Assembled Burger')).toBeInTheDocument()
+  })
 })

@@ -66,10 +66,14 @@ export interface GameScreenProps {
   onOpenSettings?: () => void
   /** Optional coaching line shown under the current checklist step. */
   coachTip?: { text: string; onDismiss?: () => void }
+  /** Optional top journey strip rendered above the HUD. */
+  topStrip?: ReactNode
+  /** Optional dismissible Order 1 Quick Guide banner showing the 3-step station loop. */
+  quickGuide?: { onDismiss: () => void }
 }
 
 /** Main game screen. Reads everything from the engine; holds only view state. */
-export function GameScreen({ onOpenSettings, coachTip }: GameScreenProps = {}) {
+export function GameScreen({ onOpenSettings, coachTip, topStrip, quickGuide }: GameScreenProps = {}) {
   const engine = useGameEngine()
   const state = useGameState()
   const [recipeOpen, setRecipeOpen] = useState(false)
@@ -133,7 +137,30 @@ export function GameScreen({ onOpenSettings, coachTip }: GameScreenProps = {}) {
       <ClassificationDnd evidence={order.evidence} onDrop={place} disabled={!sorting}>
         <main className={styles.layout}>
           <div className={styles.hud}>
-            <GameHud order={order} score={state.score} onOpenSettings={onOpenSettings} />
+            <GameHud
+              order={order}
+              score={state.score}
+              phase={phase}
+              topStrip={topStrip}
+              onOpenSettings={onOpenSettings}
+            />
+            {quickGuide && (
+              <div className={styles.quickGuide} role="region" aria-label="Station quick guide">
+                <span className={styles.quickGuideBadge}>Quick Guide</span>
+                <p className={styles.quickGuideText}>
+                  1. Classify each evidence card below (Burger / Grill / Discard) → 2. Rate the
+                  goal (N/P/L/F) → 3. Defend your rating against the stakeholder
+                </p>
+                <button
+                  type="button"
+                  className={styles.quickGuideDismiss}
+                  aria-label="Dismiss quick guide"
+                  onClick={quickGuide.onDismiss}
+                >
+                  ×
+                </button>
+              </div>
+            )}
           </div>
 
           <div className={styles.ticket}>
@@ -168,7 +195,12 @@ export function GameScreen({ onOpenSettings, coachTip }: GameScreenProps = {}) {
                   onChange={(value) => setDefenseDraft({ orderId: order.orderId, value })}
                 />
               ) : phase === 'feedback' && state.feedback ? (
-                <FeedbackView key={order.orderId} feedback={state.feedback} objection={state.objection} />
+                <FeedbackView
+                  key={order.orderId}
+                  feedback={state.feedback}
+                  objection={state.objection}
+                  order={order}
+                />
               ) : (
                 <UpcomingStep phase={phase} />
               )}

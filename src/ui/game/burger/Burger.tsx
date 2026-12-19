@@ -17,6 +17,8 @@ export interface BurgerProps {
   open?: boolean
   /** Changing it serves the current burger and brings a fresh plate (new order). */
   resetKey?: string
+  /** Upper bound for burger width in pixels (defaults to 190). */
+  maxWidth?: number
 }
 
 const stackSpring: Transition = { type: 'spring', stiffness: 520, damping: 26, mass: 0.9 }
@@ -26,7 +28,7 @@ const lidSpring: Transition = { type: 'spring', stiffness: 380, damping: 14, mas
  * Visual burger built from the player's "Add to Burger" cards.
  * Purely decorative and identical for right and wrong choices: no hint before confirming.
  */
-export function Burger({ layers, open = false, resetKey = 'burger' }: BurgerProps) {
+export function Burger({ layers, open = false, resetKey = 'burger', maxWidth = 190 }: BurgerProps) {
   const frame = useRef<HTMLDivElement>(null)
   const [box, setBox] = useState({ width: 0, height: 0 })
 
@@ -43,9 +45,9 @@ export function Burger({ layers, open = false, resetKey = 'burger' }: BurgerProp
 
   const foods = layers.map((l) => layerIngredient(l.ingredient, l.id))
   // Burger width: fill the zone, but shrink so the whole stack always fits (never overflows).
-  const ideal = Math.min(box.width * 0.78, 190)
+  const ideal = Math.min(box.width * 0.78, maxWidth)
   const fit = box.height > 0 ? box.height / stackHeight(foods) : ideal
-  const w = Math.max(56, Math.min(ideal, fit))
+  const w = Math.max(48, Math.min(ideal, fit))
 
   return (
     <div ref={frame} className={styles.frame} aria-hidden="true">

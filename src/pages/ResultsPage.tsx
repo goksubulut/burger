@@ -11,12 +11,17 @@ import type { Unit } from '../types/game'
 import { characters } from '../ui/assets'
 import { Badge, Button, Icon, Modal, Panel, ProgressBar } from '../ui/components'
 import { POST_TEST_QUESTIONS, type AssessmentQuestion } from './assessment/questions'
+import { formatConstructiveLearningGain } from './certificate'
+import { CertificateCard } from './CertificateCard'
 import { PageShell } from './PageShell'
+import { TamarVerdictCard } from './TamarVerdictCard'
 import styles from './ResultsPage.module.css'
 
 export interface ResultsPageProps {
   session: SessionData
   postTestQuestions?: AssessmentQuestion[]
+  onOpenHowToPlay?: () => void
+  onOpenDossier?: () => void
   onRestart: () => void
   onBackToMenu: () => void
 }
@@ -44,15 +49,11 @@ function formatDuration(ms: number): string {
   return `${mins}m ${secs}s`
 }
 
-function formatGain(value: number | null, suffix = ''): string {
-  if (value === null) return '—'
-  const sign = value > 0 ? '+' : ''
-  return `${sign}${value}${suffix}`
-}
-
 export function ResultsPage({
   session,
   postTestQuestions = POST_TEST_QUESTIONS,
+  onOpenHowToPlay,
+  onOpenDossier,
   onRestart,
   onBackToMenu,
 }: ResultsPageProps) {
@@ -67,8 +68,14 @@ export function ResultsPage({
       : 0
 
   const gainAbs = payload.learningGain.absolute
-  const gainTone =
-    gainAbs === null ? 'neutral' : gainAbs > 0 ? 'success' : gainAbs < 0 ? 'warning' : 'info'
+  const gainDisplay = formatConstructiveLearningGain(
+    payload.preTest.score ?? null,
+    payload.postTest.score ?? null,
+    gainAbs,
+    payload.learningGain.percentagePoints,
+    payload.preTest.total ?? 8,
+    payload.postTest.total ?? 8,
+  )
 
   const copyText = async (text: string, label: string) => {
     try {
@@ -86,16 +93,39 @@ export function ResultsPage({
   return (
     <PageShell
       width="wide"
+      journeyStep="results"
       meta={<Badge tone="success">Shift Complete</Badge>}
       actions={
-        <Button
-          variant="ghost"
-          size="sm"
-          leadingIcon={<Icon name="home" size="sm" />}
-          onClick={onBackToMenu}
-        >
-          Main Menu
-        </Button>
+        <>
+          {onOpenHowToPlay && (
+            <Button
+              variant="ghost"
+              size="sm"
+              leadingIcon={<Icon name="help" size="sm" />}
+              onClick={onOpenHowToPlay}
+            >
+              How to Play
+            </Button>
+          )}
+          {onOpenDossier && (
+            <Button
+              variant="ghost"
+              size="sm"
+              leadingIcon={<Icon name="recipe" size="sm" />}
+              onClick={onOpenDossier}
+            >
+              Company Dossier
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            leadingIcon={<Icon name="home" size="sm" />}
+            onClick={onBackToMenu}
+          >
+            Main Menu
+          </Button>
+        </>
       }
       onGoHome={onBackToMenu}
     >
@@ -120,10 +150,8 @@ export function ResultsPage({
 
               <div className={styles.kpi}>
                 <span className={styles.kpiLabel}>Learning gain</span>
-                <span className={styles.kpiValue}>{formatGain(gainAbs)}</span>
-                <span className={styles.kpiSub}>
-                  {formatGain(payload.learningGain.percentagePoints, ' percentage pts')}
-                </span>
+                <span className={styles.kpiValue}>{gainDisplay.value}</span>
+                <span className={styles.kpiSub}>{gainDisplay.subtext}</span>
               </div>
 
               <div className={styles.kpi}>
@@ -147,6 +175,8 @@ export function ResultsPage({
           />
         </div>
       </Panel>
+
+      <TamarVerdictCard completedOrders={payload.game.orders} />
 
       <Panel eyebrow="Game performance" title="Performance by TMMi Unit" tone="red">
         <div className={styles.unitGrid}>
@@ -212,11 +242,7 @@ export function ResultsPage({
         eyebrow="Learning check"
         title="Pre-test vs. Post-test"
         tone="plum"
-        aside={
-          <Badge tone={gainTone}>
-            Gain: {formatGain(gainAbs)} ({formatGain(payload.learningGain.percentagePoints, ' pts')})
-          </Badge>
-        }
+        aside={<Badge tone={gainDisplay.tone}>{gainDisplay.badgeText}</Badge>}
       >
         <div className={styles.compareGrid}>
           <div className={styles.kpi}>
@@ -233,7 +259,10 @@ export function ResultsPage({
           </div>
           <div className={styles.kpi}>
             <span className={styles.kpiLabel}>Change</span>
-            <span className={styles.kpiValue}>{formatGain(gainAbs)}</span>
+            <span className={styles.kpiValue}>{gainDisplay.value}</span>
+            {gainAbs !== null && gainAbs <= 0 && (
+              <span className={styles.kpiSub}>{gainDisplay.subtext}</span>
+            )}
           </div>
         </div>
 
@@ -311,6 +340,8 @@ export function ResultsPage({
           </ol>
         )}
       </Panel>
+
+      <CertificateCard session={session} payload={payload} />
 
       <Panel eyebrow="Pilot evaluation" title="Anonymous Pilot Output" tone="mustard">
         <div className={styles.pilotRow}>

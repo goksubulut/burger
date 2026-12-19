@@ -109,23 +109,25 @@
 .popup {
   display: flex;
   flex-direction: column;
-  gap: var(--tk-space-4);
   width: min(100%, 34rem);
-  max-height: min(90dvh, 32rem);
-  padding: var(--tk-space-6);
+  max-height: 92dvh;
   border: 1px solid var(--tk-line);
   border-radius: var(--tk-radius-xl);
   background: var(--tk-paper);
   box-shadow: var(--tk-shadow-lg);
+  box-sizing: border-box;
   isolation: isolate;
-  overflow: auto;
+  overflow: hidden;
 }
 
 .popupHead {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--tk-space-3);
+  padding: var(--tk-space-4) var(--tk-space-6) var(--tk-space-3);
+  border-bottom: 1px solid var(--tk-line);
 }
 
 .popupEyebrow {
@@ -161,10 +163,17 @@
 }
 
 .popupBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: var(--tk-space-4);
+  padding: var(--tk-space-5) var(--tk-space-6);
+  scrollbar-width: thin;
 }
 
 .chefBadge {
@@ -184,17 +193,24 @@
 }
 
 .hintBubble {
+  min-width: 0;
   text-align: left;
+  overflow-wrap: break-word;
 }
 
 .popupFooter {
+  flex: none;
   display: flex;
   justify-content: flex-end;
+  padding: var(--tk-space-3) var(--tk-space-6) var(--tk-space-4);
+  border-top: 1px solid var(--tk-line);
 }
 
 @media (max-width: 560px) {
-  .popup {
-    padding: var(--tk-space-5);
+  .popupHead,
+  .popupBody,
+  .popupFooter {
+    padding-inline: var(--tk-space-4);
   }
 
   .popupBody {

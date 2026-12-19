@@ -1,0 +1,105 @@
+.bar {
+  padding: var(--tk-space-2) var(--tk-space-3);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius-pill);
+  background: color-mix(in srgb, var(--tk-paper) 90%, transparent);
+  box-shadow: var(--tk-shadow-sm);
+  backdrop-filter: blur(8px);
+}
+
+.compact {
+  padding: 0.25rem var(--tk-space-3);
+  border-radius: var(--tk-radius-lg);
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.list::-webkit-scrollbar {
+  display: none;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-space-2);
+  flex: 1 0 auto;
+  justify-content: center;
+  padding: 0.2rem var(--tk-space-2);
+  border-radius: var(--tk-radius-pill);
+  font-size: var(--tk-text-xs);
+  font-weight: var(--tk-weight-semibold);
+  color: var(--tk-ink-muted);
+  white-space: nowrap;
+}
+
+.compact .step {
+  padding: 0.125rem var(--tk-space-1);
+}
+
+.step[data-status='completed'] {
+  color: var(--tk-green-deep);
+}
+
+.step[data-status='active'] {
+  background: var(--tk-red-soft);
+  color: var(--tk-red-deep);
+  font-weight: var(--tk-weight-bold);
+}
+
+.marker {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--tk-panel-strong);
+  color: var(--tk-ink-soft);
+  font-family: var(--tk-font-display);
+  font-size: 0.7rem;
+  font-weight: var(--tk-weight-bold);
+  flex-shrink: 0;
+}
+
+.step[data-status='completed'] .marker {
+  background: var(--tk-green-soft);
+  color: var(--tk-green-deep);
+}
+
+.step[data-status='active'] .marker {
+  background: var(--tk-red);
+  color: var(--tk-ink-inverse);
+}
+
+.label {
+  line-height: 1.2;
+}
+
+.arrow {
+  margin-left: var(--tk-space-1);
+  color: var(--tk-line-strong);
+  font-weight: var(--tk-weight-regular);
+}
+
+@media (max-width: 760px) {
+  .bar {
+    border-radius: var(--tk-radius-md);
+  }
+
+  .step {
+    justify-content: flex-start;
+  }
+
+  .arrow {
+    display: none;
+  }
+}

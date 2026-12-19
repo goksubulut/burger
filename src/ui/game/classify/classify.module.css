@@ -121,15 +121,22 @@
 
 /* Missing info dialog */
 .missingForm {
-  display: grid;
-  gap: var(--tk-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-space-3);
+  min-width: 0;
+}
+
+.missingLead {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .options {
   display: grid;
   gap: var(--tk-space-2);
-  max-height: min(46dvh, 22rem);
-  overflow-y: auto;
+  min-width: 0;
   margin: 0;
   padding: 2px;
   border: 0;
@@ -149,6 +156,7 @@
   display: flex;
   align-items: flex-start;
   gap: var(--tk-space-3);
+  min-width: 0;
   padding: var(--tk-space-3);
   border: 1px solid var(--tk-line);
   border-radius: var(--tk-radius-md);
@@ -156,8 +164,14 @@
   color: var(--tk-ink);
   font-size: var(--tk-text-sm);
   line-height: 1.4;
+  overflow-wrap: break-word;
   cursor: pointer;
   transition: border-color var(--tk-duration-base), background-color var(--tk-duration-base);
+}
+
+.option span {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .option:hover {
@@ -179,6 +193,9 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--tk-space-3);
+  flex: none;
+  padding-top: var(--tk-space-2);
+  border-top: 1px solid var(--tk-line);
 }
 
 @keyframes land {

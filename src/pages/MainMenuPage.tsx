@@ -21,6 +21,9 @@ function describeProgress(session: SessionData): string {
         ? `Pre-test in progress (${answered}/8 questions answered)`
         : 'Pre-test ready to begin'
     }
+    case 'dossier':
+    case 'briefing':
+      return 'Pre-test complete · Company Dossier ready'
     case 'game': {
       const orderNum = Math.max(1, session.game.currentOrderNumber)
       const total = session.game.totalOrders || 6
@@ -69,9 +72,10 @@ export function MainMenuPage({
 }: MainMenuPageProps) {
   const [confirmRestartOpen, setConfirmRestartOpen] = useState(false)
   const canContinue = hasResumableProgress(session)
+  const isCompleted = session.resumeStage === 'results'
 
   return (
-    <PageShell showTopBar={false} width="default">
+    <PageShell showTopBar={false} journeyStep="briefing" width="default">
       <section className={styles.hero} aria-labelledby="main-menu-title">
         <div className={styles.heroCopy}>
           <div className={styles.logoRow}>
@@ -117,10 +121,10 @@ export function MainMenuPage({
               <>
                 <Button
                   size="lg"
-                  leadingIcon={<Icon name="play" size="sm" />}
+                  leadingIcon={<Icon name={isCompleted ? 'results' : 'play'} size="sm" />}
                   onClick={onContinue}
                 >
-                  Continue Session
+                  {isCompleted ? 'View Results' : 'Continue Session'}
                 </Button>
                 <Button
                   variant="secondary"
@@ -128,7 +132,7 @@ export function MainMenuPage({
                   leadingIcon={<Icon name="retry" size="sm" />}
                   onClick={() => setConfirmRestartOpen(true)}
                 >
-                  Start New Session
+                  {isCompleted ? 'Start New Shift' : 'Start New Session'}
                 </Button>
               </>
             ) : (
@@ -158,7 +162,11 @@ export function MainMenuPage({
       </section>
 
       {canContinue && (
-        <Panel eyebrow="Saved progress" title="Pick up where you left off" tone="green">
+        <Panel
+          eyebrow="Saved progress"
+          title={isCompleted ? 'Shift completed' : 'Pick up where you left off'}
+          tone="green"
+        >
           <div className={styles.resumeBanner}>
             <div className={styles.resumeMeta}>
               <p className={styles.resumeLabel}>{describeProgress(session)}</p>
@@ -168,7 +176,7 @@ export function MainMenuPage({
             </div>
             <div className={styles.resumeActions}>
               <Button onClick={onContinue} leadingIcon={<Icon name="next" size="sm" />}>
-                Resume
+                {isCompleted ? 'View Results' : 'Resume'}
               </Button>
             </div>
           </div>

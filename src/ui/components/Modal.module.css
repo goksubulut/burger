@@ -1,17 +1,21 @@
 .dialog {
-  width: min(100% - 2rem, var(--_w));
-  max-height: min(100dvh - 4rem, 48rem);
+  width: min(92vw, var(--_w));
+  max-width: calc(100vw - 2rem);
+  max-height: 92dvh;
   padding: 0;
   border: 1px solid var(--tk-line);
   border-radius: var(--tk-radius-xl);
   background: var(--tk-paper);
   color: var(--tk-ink);
   box-shadow: var(--tk-shadow-lg);
+  box-sizing: border-box;
   isolation: isolate;
-  overflow: auto;
+  overflow: hidden;
 }
 
 .dialog[open] {
+  display: flex;
+  flex-direction: column;
   animation: enter var(--tk-duration-slow) var(--tk-ease-out);
 }
 
@@ -22,20 +26,33 @@
 }
 
 .sm { --_w: 26rem; }
-.md { --_w: 36rem; }
+.md { --_w: 36.25rem; }
 .lg { --_w: 52rem; }
 
 .content {
-  display: grid;
-  gap: var(--tk-space-5);
-  padding: var(--tk-space-8);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  max-height: 92dvh;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .header {
+  flex: none;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--tk-space-4);
+  padding: var(--tk-space-4) var(--tk-space-6) var(--tk-space-3);
+  border-bottom: 1px solid var(--tk-line);
+  background: var(--tk-paper);
+}
+
+.header > div {
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .eyebrow {
@@ -48,18 +65,40 @@
 }
 
 .title {
-  font-size: var(--tk-text-2xl);
+  font-size: var(--tk-text-xl);
+  overflow-wrap: break-word;
 }
 
 .body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--tk-space-4) var(--tk-space-6);
   color: var(--tk-ink-soft);
+  overflow-wrap: break-word;
+  scrollbar-width: thin;
 }
 
 .footer {
+  flex: none;
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: var(--tk-space-3);
-  padding-top: var(--tk-space-2);
+  padding: var(--tk-space-3) var(--tk-space-6) var(--tk-space-4);
+  border-top: 1px solid var(--tk-line);
+  background: var(--tk-paper);
+}
+
+@media (max-width: 540px) {
+  .header,
+  .body,
+  .footer {
+    padding-inline: var(--tk-space-4);
+  }
 }
 
 @keyframes enter {

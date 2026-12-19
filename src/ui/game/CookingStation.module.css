@@ -10,8 +10,8 @@
   flex: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: minmax(11rem, 1fr);
-  gap: var(--tk-space-4);
+  grid-auto-rows: minmax(9.5rem, auto);
+  gap: var(--tk-space-3);
   min-height: 0;
 }
 
@@ -21,9 +21,10 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--tk-space-3);
+  gap: var(--tk-space-2);
   min-height: 0;
-  padding: var(--tk-space-4);
+  min-width: 0;
+  padding: var(--tk-space-3);
   border: 1.5px dashed color-mix(in srgb, var(--_tone) 45%, transparent);
   border-radius: var(--tk-radius-lg);
   background:
@@ -177,7 +178,7 @@
 }
 
 @media (max-width: 1180px) {
-  .station { grid-auto-rows: minmax(11rem, auto); }
+  .station { grid-auto-rows: minmax(9.5rem, auto); }
 }
 
 /* Narrow station (tablet portrait, phones): zones stack as rows instead of thin columns. */
@@ -266,4 +267,68 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Compact mode used inside StationMissionModal so dropzones + evidence cards fit together cleanly. */
+.container[data-compact] .station {
+  grid-auto-rows: minmax(7.5rem, 9.7rem);
+  gap: var(--tk-space-3);
+}
+
+.container[data-compact] .zone {
+  min-height: 7.5rem;
+  max-height: 9.7rem;
+  padding: var(--tk-space-2) var(--tk-space-3);
+  gap: var(--tk-space-1);
+  overflow: hidden;
+}
+
+.container[data-compact] .target {
+  gap: var(--tk-space-1);
+  padding: 2px;
+}
+
+.container[data-compact] .burgerStage {
+  flex: none;
+  height: 3.75rem;
+  min-height: 3.75rem;
+  max-height: 4rem;
+  margin: 0;
+}
+
+.container[data-compact] .zone[data-burger][data-filled] .burgerStage {
+  height: 3rem;
+  min-height: 3rem;
+  max-height: 3.25rem;
+}
+
+.container[data-compact] .art {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.container[data-compact] .zone[data-filled] .art {
+  width: 2rem;
+  height: 2rem;
+}
+
+.container[data-compact] .action {
+  font-size: var(--tk-text-md);
+}
+
+.container[data-compact] .title {
+  font-size: var(--tk-text-xs);
+}
+
+.container[data-compact] .hint {
+  font-size: 0.7rem;
+  line-height: 1.25;
+}
+
+.container[data-compact] .chips,
+.container[data-compact] .pills {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }

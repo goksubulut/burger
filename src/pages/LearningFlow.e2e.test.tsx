@@ -36,18 +36,23 @@ function answerAllQuestions(
   fireEvent.click(screen.getByRole('button', { name: submitButtonPattern }))
 }
 
-function completeCurrentOrderUi(orderIndex: number) {
+function completeCurrentOrderInOverworld(orderIndex: number) {
   const order = realOrders[orderIndex]
-  const zone = (name: RegExp) => screen.getByRole('region', { name })
+
+  // Open active station in the 2D Kitchen Overworld
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(`Open Station ${orderIndex + 1}`) }))
+
+  const modal = screen.getByRole('dialog')
+  const zone = (name: RegExp) => within(modal).getByRole('region', { name })
 
   // Classify every evidence card in the current order
   order.evidence.forEach((ev, idx) => {
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Evidence .*${ev.title}`) }))
+    fireEvent.click(within(modal).getByRole('button', { name: new RegExp(`^Evidence .*${ev.title}`) }))
     if (idx === 1) {
       fireEvent.click(within(zone(/Back to Grill/)).getByRole('button', { name: /place .* here/ }))
-      const dialog = screen.getByRole('dialog', { name: 'What is missing?' })
-      fireEvent.click(within(dialog).getByLabelText(order.missingInfoOptions[0].label))
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+      const missingDialog = screen.getByRole('dialog', { name: 'What is missing?' })
+      fireEvent.click(within(missingDialog).getByLabelText(order.missingInfoOptions[0].label))
+      fireEvent.click(within(missingDialog).getByRole('button', { name: 'Save' }))
     } else if (idx === 2) {
       fireEvent.click(within(zone(/Discard/)).getByRole('button', { name: /place .* here/ }))
     } else {
@@ -55,27 +60,27 @@ function completeCurrentOrderUi(orderIndex: number) {
     }
   })
 
-  fireEvent.click(screen.getByRole('button', { name: 'Confirm Classification' }))
+  fireEvent.click(within(modal).getByRole('button', { name: 'Confirm Classification' }))
 
   // Rate goal
-  fireEvent.click(screen.getByRole('radio', { name: /^Partially Achieved/ }))
-  fireEvent.click(screen.getByRole('button', { name: 'Confirm Rating' }))
+  fireEvent.click(within(modal).getByRole('radio', { name: /^Partially Achieved/ }))
+  fireEvent.click(within(modal).getByRole('button', { name: 'Confirm Rating' }))
 
   // Defend against customer objection
   const firstEvidence = order.evidence[0]
   fireEvent.click(
-    screen.getByRole('radio', { name: `${firstEvidence.id} ${firstEvidence.title}` }),
+    within(modal).getByRole('radio', { name: `${firstEvidence.id} ${firstEvidence.title}` }),
   )
-  fireEvent.click(screen.getByRole('radio', { name: order.objection.justifications[0].label }))
-  fireEvent.click(screen.getByRole('button', { name: 'Answer the Customer' }))
+  fireEvent.click(within(modal).getByRole('radio', { name: order.objection.justifications[0].label }))
+  fireEvent.click(within(modal).getByRole('button', { name: 'Answer the Customer' }))
 
-  // Proceed to next order (or completion after order 6)
-  fireEvent.click(screen.getByRole('button', { name: 'Next Order' }))
+  // Return to kitchen and advance to next station (or unlock Service Pass after station 6)
+  fireEvent.click(within(modal).getByRole('button', { name: /Return to Kitchen →/ }))
 }
 
 describe('LearningFlow end-to-end', () => {
-  // Plays all 6 orders in jsdom: about 2s locally, 6s+ on GitHub runners, so it needs more than the 5s default.
-  it('completes the entire single-player journey from Main Menu through 6 orders to Results', () => {
+  // Plays all 6 stations in jsdom: about 3s locally, longer on CI runners.
+  it('completes the entire single-player journey from Main Menu through Overworld 6 stations and Service Pass to Results & Home', () => {
     const storage = createMemoryStorage()
     const store = createSessionStore({ storage })
     render(<LearningFlow store={store} />)
@@ -97,34 +102,63 @@ describe('LearningFlow end-to-end', () => {
     const drawnPre = resolveQuestionsByIds(store.getSession().preTest.questionIds, 'pre-test')
     answerAllQuestions(drawnPre, false, /Finish Pre-test & Start Orders/)
 
-    // 2b. First-time interactive Chef Onboarding modal appears over Order 1
+    // 2a. Company Dossier (single source of truth) appears right after Pre-test -> Enter the Kitchen
+    expect(screen.getByText(/Test Kitchen Delivery Platform/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: /Friday Feast Multi-Coupon Stacking & 0-TL Orders Incident/,
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /How to Play/ })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Enter the Kitchen \(Start Station 1\)/ }))
+
+    // 2b. First-time interactive Chef Onboarding modal appears over the Kitchen Overworld
     const onboarding = screen.getByRole('dialog', { name: 'Chef’s 15-Second Briefing' })
     fireEvent.click(within(onboarding).getByRole('button', { name: 'Next' }))
     fireEvent.click(within(onboarding).getByRole('button', { name: /Back to Grill/ }))
     expect(within(onboarding).getByRole('status')).toHaveTextContent(/Spot on!/)
     fireEvent.click(within(onboarding).getByRole('button', { name: 'Next' }))
     fireEvent.click(within(onboarding).getByRole('button', { name: 'Let’s Cook!' }))
-    expect(screen.getByRole('note', { name: 'Chef’s tip' })).toBeInTheDocument()
 
-    // 3. Complete all 6 orders in GameScreen
+    // 3. Complete all 6 sequential stations in the 2D Kitchen Overworld
     for (let i = 0; i < realOrders.length; i += 1) {
-      expect(screen.getByRole('article', { name: new RegExp(`Order ${i + 1} of 6`) })).toBeInTheDocument()
-      completeCurrentOrderUi(i)
+      expect(screen.getByRole('region', { name: '2D Kitchen Overworld' })).toBeInTheDocument()
+      completeCurrentOrderInOverworld(i)
     }
 
-    // 4. Automatically lands on 8-question Post-test -> answer all correctly
+    // 3b. Interact with unlocked Service Pass -> celebratory handoff -> Receipt-style Post-test
+    fireEvent.click(screen.getByRole('button', { name: /Serve Burger \(E\)/ }))
+    const handoff = screen.getByRole('dialog', { name: 'Order Up! Ready to Serve the Customer' })
+    expect(within(handoff).queryByRole('button', { name: 'Back to Kitchen' })).toBeNull()
+    fireEvent.click(
+      within(handoff).getByRole('button', { name: /Serve & Start Audit Receipt \(Post-test\)/ }),
+    )
+
+    // 4. Kitchen Audit Receipt Post-test -> answer all correctly
+    expect(screen.getByText('KITCHEN AUDIT RECEIPT')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Final Check After Service' })).toBeInTheDocument()
     const drawnPost = resolveQuestionsByIds(store.getSession().postTest.questionIds, 'post-test')
     answerAllQuestions(drawnPost, true, /Submit Post-test & View Results/)
 
-    // 5. Results screen shows K1/K2/K3, learning gain (+8), and anonymous session ID
+    // 5. Results screen shows K1/K2/K3, learning gain (+8), TAMAR verdict, Certificate, and Session ID
     expect(screen.getByRole('heading', { name: 'Your TMMi Level 2 Results' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Level 2 Assessment Verdict' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Certified TMMi Burger Chef' })).toBeInTheDocument()
     expect(screen.getByText('0/8')).toBeInTheDocument()
     expect(screen.getByText('8/8')).toBeInTheDocument()
     expect(screen.getByText(/Gain: \+8 \(\+100 pts\)/)).toBeInTheDocument()
     expect(screen.getByText(/Anonymous Session ID: tk-/)).toBeInTheDocument()
 
-    // 6. Restart via confirmation modal resets cleanly to fresh pre-test
+    // 6. Regression test: Returning to Main Menu from ResultsPage lands cleanly on Home (no Pre-test redirect)
+    fireEvent.click(screen.getByRole('button', { name: /Back to Main Menu/ }))
+    expect(screen.getByRole('heading', { name: /Evidence Sorting in the Test Kitchen/ })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'View Results' }).length).toBeGreaterThanOrEqual(1)
+    expect(screen.queryByRole('heading', { name: 'Before You Enter the Kitchen' })).toBeNull()
+
+    // Can return cleanly back to Results via View Results, then restart
+    fireEvent.click(screen.getAllByRole('button', { name: 'View Results' })[0])
+    expect(screen.getByRole('heading', { name: 'Your TMMi Level 2 Results' })).toBeInTheDocument()
+
     fireEvent.click(screen.getByRole('button', { name: /Play Again/ }))
     const dialog = screen.getByRole('dialog', { name: 'Start a new run?' })
     fireEvent.click(within(dialog).getByRole('button', { name: /Reset & Play Again/ }))
@@ -151,23 +185,27 @@ describe('LearningFlow end-to-end', () => {
     const second = render(<LearningFlow store={createSessionStore({ storage })} />)
     expect(screen.getByText('3/8 answered')).toBeInTheDocument()
 
-    // Finish pre-test, skip onboarding, and place 1 card on Order 1
+    // Finish pre-test, proceed through unified Company Dossier, skip onboarding, open Station 1, and place 1 card on Order 1
     answerAllQuestions(drawnPre, true, /Finish Pre-test & Start Orders/)
+    fireEvent.click(screen.getByRole('button', { name: /Enter the Kitchen \(Start Station 1\)/ }))
     const onboarding = screen.getByRole('dialog', { name: 'Chef’s 15-Second Briefing' })
     fireEvent.click(within(onboarding).getByRole('button', { name: 'Skip' }))
 
+    fireEvent.click(screen.getByRole('button', { name: /Open Station 1/ }))
+    const modal = screen.getByRole('dialog')
     const firstCard = realOrders[0].evidence[0]
     fireEvent.click(
-      screen.getByRole('button', { name: new RegExp(`^Evidence .*${firstCard.title}`) }),
+      within(modal).getByRole('button', { name: new RegExp(`^Evidence .*${firstCard.title}`) }),
     )
-    const burgerZone = screen.getByRole('region', { name: /Add to Burger/ })
+    const burgerZone = within(modal).getByRole('region', { name: /Add to Burger/ })
     fireEvent.click(within(burgerZone).getByRole('button', { name: /place .* here/ }))
     second.unmount()
 
-    // Third mount (simulated reload mid-order): onboarding stays dismissed and card is still placed
+    // Third mount (simulated reload mid-order): onboarding stays dismissed, modal resumes open, card is placed
     render(<LearningFlow store={createSessionStore({ storage })} />)
     expect(screen.queryByRole('dialog', { name: 'Chef’s 15-Second Briefing' })).toBeNull()
-    const reloadedBurger = screen.getByRole('region', { name: /Add to Burger/ })
+    const reloadedModal = screen.getByRole('dialog')
+    const reloadedBurger = within(reloadedModal).getByRole('region', { name: /Add to Burger/ })
     expect(within(reloadedBurger).getByTitle(firstCard.title)).toBeInTheDocument()
   })
 

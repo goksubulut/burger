@@ -13,26 +13,26 @@ export const VALID_GOAL_RATINGS: ReadonlySet<GoalRating> = new Set([
   'fully-achieved',
 ])
 
-/** Standard TMMi v2.0 achievement scale options presented in the rating phase. */
+/** Standard TMMi v2.0 / TAMAR achievement scale options presented in the rating phase. */
 export const DEFAULT_RATING_OPTIONS: readonly RatingOption[] = [
   {
     value: 'not-achieved',
     label: 'Not Achieved',
-    description: '0–15%: Little or no evidence of achievement of the defined goal.',
+    description: 'Little or no evidence of achievement (0–25%).',
   },
   {
     value: 'partially-achieved',
     label: 'Partially Achieved',
-    description: '15–50%: Some evidence of an approach to, and achievement of, the goal.',
+    description: 'Some achievement, with major gaps (>25–60%).',
   },
   {
     value: 'largely-achieved',
     label: 'Largely Achieved',
-    description: '50–85%: Evidence of a systematic approach and significant achievement, with minor weaknesses.',
+    description: 'Significant achievement with minor weaknesses (>60–85%).',
   },
   {
     value: 'fully-achieved',
     label: 'Fully Achieved',
-    description: '85–100%: Evidence of a complete and systematic approach and full achievement of the goal.',
+    description: 'Consistent, convincing evidence of full achievement (>85–100%).',
   },
 ]

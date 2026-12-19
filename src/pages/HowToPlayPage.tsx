@@ -7,6 +7,7 @@ import styles from './HowToPlayPage.module.css'
 
 export interface HowToPlayPageProps {
   onBack: () => void
+  onGoHome?: () => void
   onOpenDossier?: () => void
   onProceed?: () => void
   proceedLabel?: string
@@ -24,6 +25,7 @@ const ease = [0.22, 1, 0.36, 1] as const
 
 export function HowToPlayPage({
   onBack,
+  onGoHome,
   onOpenDossier,
   onProceed,
   proceedLabel = 'Continue to Session',
@@ -35,18 +37,50 @@ export function HowToPlayPage({
   return (
     <PageShell
       width="default"
+      journeyStep="briefing"
       meta={<Badge tone="info">How to Play · Step {step + 1} of 5</Badge>}
       actions={
-        <Button
-          variant="ghost"
-          size="sm"
-          leadingIcon={<Icon name="back" size="sm" />}
-          onClick={onBack}
-        >
-          Back
-        </Button>
+        <>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled
+            aria-current="page"
+            leadingIcon={<Icon name="help" size="sm" />}
+          >
+            How to Play
+          </Button>
+          {onOpenDossier && (
+            <Button
+              variant="ghost"
+              size="sm"
+              leadingIcon={<Icon name="recipe" size="sm" />}
+              onClick={onOpenDossier}
+            >
+              Company Dossier
+            </Button>
+          )}
+          {onGoHome && (
+            <Button
+              variant="ghost"
+              size="sm"
+              leadingIcon={<Icon name="home" size="sm" />}
+              onClick={onGoHome}
+            >
+              Main Menu
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            leadingIcon={<Icon name="back" size="sm" />}
+            onClick={onBack}
+          >
+            Back
+          </Button>
+        </>
       }
-      onGoHome={onBack}
+      onGoHome={onGoHome ?? onBack}
     >
       <Panel tone="red" padding="md">
         <div className={styles.topCard}>

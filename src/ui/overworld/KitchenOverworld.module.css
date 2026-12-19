@@ -1,0 +1,837 @@
+.screen {
+  position: relative;
+  min-height: 100dvh;
+  isolation: isolate;
+}
+
+.screen::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: var(--bg-image) center 35% / cover no-repeat;
+  filter: blur(6px) saturate(0.9);
+  transform: scale(1.04);
+}
+
+.screen::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgb(255 247 234 / 0.62) 0%,
+    rgb(255 247 234 / 0.84) 55%,
+    rgb(255 247 234 / 0.94) 100%
+  );
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-space-3);
+  max-width: var(--tk-content-max);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--tk-space-3) var(--tk-space-5) var(--tk-space-4);
+}
+
+.topStrip {
+  flex: none;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-space-4);
+  padding: var(--tk-space-2) var(--tk-space-4);
+  border-radius: var(--tk-radius-xl);
+  border: 1px solid var(--tk-line);
+  background: color-mix(in srgb, var(--tk-paper) 92%, transparent);
+  box-shadow: var(--tk-shadow-md);
+  backdrop-filter: blur(12px);
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-3);
+  min-width: 0;
+}
+
+.logo {
+  width: 3.5rem;
+  height: auto;
+  flex: none;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: var(--tk-weight-bold);
+  letter-spacing: var(--tk-tracking-caps);
+  text-transform: uppercase;
+  color: var(--tk-red);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-lg);
+  color: var(--tk-ink);
+}
+
+.hudStats {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-3);
+  flex-wrap: wrap;
+}
+
+.statPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-space-1);
+  padding: var(--tk-space-1) var(--tk-space-3);
+  border-radius: var(--tk-radius-pill);
+  border: 1px solid var(--tk-line);
+  background: var(--tk-panel);
+  font-size: var(--tk-text-sm);
+  color: var(--tk-ink-soft);
+}
+
+.statPill strong {
+  color: var(--tk-ink);
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(17rem, 20.5rem) minmax(0, 1fr);
+  gap: var(--tk-space-4);
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-space-3);
+  min-height: 0;
+}
+
+.missionCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-space-3);
+  padding: var(--tk-space-4);
+  border-radius: var(--tk-radius-lg);
+  border: 1px solid var(--tk-line);
+  background: var(--tk-paper);
+  box-shadow: var(--tk-shadow-md);
+}
+
+.missionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-space-2);
+}
+
+.missionEyebrow {
+  font-size: 0.6875rem;
+  font-weight: var(--tk-weight-bold);
+  letter-spacing: var(--tk-tracking-caps);
+  text-transform: uppercase;
+  color: var(--tk-ink-muted);
+}
+
+.missionCount {
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-xs);
+  font-weight: var(--tk-weight-bold);
+  color: var(--tk-red-deep);
+}
+
+.stationList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stationRowBtn {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-2);
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--tk-radius-md);
+  border: 1px solid var(--tk-line);
+  background: var(--tk-panel);
+  color: var(--tk-ink-soft);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--tk-duration-fast) var(--tk-ease-out),
+    background var(--tk-duration-fast) var(--tk-ease-out),
+    transform var(--tk-duration-fast) var(--tk-ease-out);
+}
+
+.stationRowBtn:disabled {
+  cursor: default;
+}
+
+.stationRow[data-status='active'] .stationRowBtn {
+  border-color: color-mix(in srgb, var(--tk-red) 55%, transparent);
+  background: var(--tk-red-soft);
+  color: var(--tk-ink);
+  box-shadow: var(--tk-shadow-sm);
+}
+
+.stationRow[data-status='active'] .stationRowBtn:hover {
+  transform: translateX(2px);
+}
+
+.stationRow[data-status='completed'] .stationRowBtn {
+  border-color: color-mix(in srgb, var(--tk-green) 40%, transparent);
+  background: var(--tk-green-soft);
+  color: var(--tk-green-deep);
+}
+
+.stationRow[data-status='locked'] .stationRowBtn {
+  opacity: 0.72;
+}
+
+.stationNum {
+  display: inline-grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  background: var(--tk-paper);
+  color: var(--tk-ink-soft);
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-xs);
+  font-weight: var(--tk-weight-bold);
+  flex: none;
+}
+
+.stationRow[data-status='active'] .stationNum {
+  background: var(--tk-red);
+  color: var(--tk-ink-inverse);
+}
+
+.stationRow[data-status='completed'] .stationNum {
+  background: var(--tk-green);
+  color: var(--tk-ink-inverse);
+}
+
+.stationInfo {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+
+.stationTitle {
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-xs);
+  font-weight: var(--tk-weight-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stationArea {
+  font-size: 0.6875rem;
+  color: var(--tk-ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tamarPill {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: var(--tk-radius-pill);
+  font-family: var(--tk-font-display);
+  font-size: 0.6875rem;
+  font-weight: var(--tk-weight-bold);
+  background: var(--tk-paper);
+  color: var(--tk-ink);
+}
+
+.activeTag {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: var(--tk-radius-pill);
+  background: var(--tk-red);
+  color: var(--tk-ink-inverse);
+  font-size: 0.65rem;
+  font-weight: var(--tk-weight-bold);
+  text-transform: uppercase;
+}
+
+/* ================================
+   Right 2.5D Cozy Restaurant Kitchen
+   ================================ */
+.arenaWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-space-2);
+  min-width: 0;
+  min-height: 0;
+}
+
+.kitchenMap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 32rem;
+  border-radius: var(--tk-radius-xl);
+  border: 8px solid #5a321c;
+  background-color: #824b28;
+  box-shadow:
+    inset 0 0 0 3px rgb(255 244 224 / 0.28),
+    inset 0 12px 24px rgb(43 22 10 / 0.32),
+    var(--tk-shadow-lg);
+  overflow: hidden;
+}
+
+/* Illustrated Top Back Wall (0% - 20%) */
+.backWall {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 20%;
+  display: grid;
+  grid-template-columns: 1fr 1.65fr 1fr;
+  align-items: stretch;
+  background-color: #f6e7d0;
+  background-image:
+    linear-gradient(90deg, rgb(125 76 44 / 0.14) 1px, transparent 1px),
+    linear-gradient(180deg, rgb(125 76 44 / 0.14) 1px, transparent 1px);
+  background-size: 28px 24px;
+  border-bottom: 5px solid #5d351c;
+  box-shadow: 0 6px 14px rgb(43 22 10 / 0.24);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.wallBayLeft,
+.wallBayRight {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  min-width: 0;
+}
+
+.wallBaySvg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+}
+
+.wallPassWindow {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 0 4px;
+  min-width: 0;
+}
+
+.wallPassWindow[data-active] {
+  filter: drop-shadow(0 0 10px rgb(239 179 47 / 0.45));
+}
+
+.wallPassSvg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Continuous U-Shaped Butcher-Block Wooden Counters */
+.woodCounter {
+  position: absolute;
+  background-color: #c99259;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgb(120 71 35 / 0.16) 0 2px,
+      transparent 2px 34px
+    ),
+    linear-gradient(180deg, #deb17c 0%, #c68e55 68%, #9e6535 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.counterLeft {
+  left: 0;
+  top: 20%;
+  bottom: 19%;
+  width: 19%;
+  border-right: 4px solid #754422;
+  box-shadow: inset -6px 0 10px rgb(58 35 24 / 0.14), 5px 0 12px rgb(43 22 10 / 0.2);
+}
+
+.counterRight {
+  right: 0;
+  top: 20%;
+  bottom: 19%;
+  width: 19%;
+  border-left: 4px solid #754422;
+  box-shadow: inset 6px 0 10px rgb(58 35 24 / 0.14), -5px 0 12px rgb(43 22 10 / 0.2);
+}
+
+.counterBottom {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20%;
+  border-top: 5px solid #754422;
+  box-shadow: inset 0 6px 12px rgb(255 247 234 / 0.28), 0 -4px 12px rgb(43 22 10 / 0.2);
+}
+
+/* Warm Checkered Kitchen Floor & Sunlit Glow */
+.floorArea {
+  position: absolute;
+  inset: 20% 19% 20% 19%;
+  background-color: #fff2dc;
+  background-image:
+    linear-gradient(45deg, rgb(216 140 94 / 0.26) 25%, transparent 25%),
+    linear-gradient(-45deg, rgb(216 140 94 / 0.26) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgb(216 140 94 / 0.26) 75%),
+    linear-gradient(-45deg, transparent 75%, rgb(216 140 94 / 0.26) 75%);
+  background-size: 42px 42px;
+  background-position: 0 0, 0 21px, 21px -21px, -21px 0;
+  box-shadow: inset 0 10px 22px rgb(58 35 24 / 0.2);
+  overflow: hidden;
+  z-index: 0;
+}
+
+.sunbeam {
+  position: absolute;
+  inset: -20% -10%;
+  background: linear-gradient(
+    118deg,
+    transparent 18%,
+    rgb(255 250 225 / 0.44) 36%,
+    rgb(255 247 210 / 0.2) 52%,
+    transparent 68%
+  );
+  pointer-events: none;
+}
+
+.pathSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Central Wooden Prep Island (39%..61% × 42%..60%) */
+.prepIsland {
+  position: absolute;
+  left: 39%;
+  top: 42%;
+  width: 22%;
+  height: 18%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border-radius: 14px;
+  border: 3px solid #6b3e24;
+  background: linear-gradient(180deg, #deb17c 0%, #c89056 100%);
+  box-shadow:
+    0 7px 0 #754422,
+    0 12px 18px rgb(43 22 10 / 0.34);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.prepIsland[data-ready] {
+  box-shadow:
+    0 7px 0 #5b6d2e,
+    0 0 0 3px rgb(239 179 47 / 0.55),
+    0 12px 22px rgb(43 22 10 / 0.36);
+}
+
+.islandTop {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 2px 4px 0;
+  display: grid;
+  place-items: center;
+}
+
+.islandSvg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+}
+
+.islandPlaque {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding: 1px 6px 3px;
+}
+
+.islandPlaque span {
+  padding: 1px 8px;
+  border-radius: var(--tk-radius-pill);
+  background: #4e2b18;
+  color: #fff6e5;
+  font-family: var(--tk-font-display);
+  font-size: 0.66rem;
+  font-weight: var(--tk-weight-semibold);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* Interactive Service Pass Button docked on pass ledge */
+.servicePassBtn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.servicePassBtn:disabled {
+  cursor: default;
+}
+
+.passLockedPill,
+.passReadyPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--tk-radius-pill);
+  font-family: var(--tk-font-display);
+  font-size: 0.72rem;
+  font-weight: var(--tk-weight-bold);
+  box-shadow: 0 3px 8px rgb(43 22 10 / 0.28);
+  white-space: nowrap;
+}
+
+.passLockedPill {
+  background: #5c341d;
+  color: #f4dec2;
+  border: 1.5px solid #8a5a3c;
+  opacity: 0.9;
+}
+
+.passReadyPill {
+  background: var(--tk-mustard);
+  color: var(--tk-ink);
+  border: 2px solid #fffaf1;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* Frameless Counter-Integrated Stations (1–6) */
+.counterStation {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 7.4rem;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--tk-radius-lg);
+  background: transparent;
+  color: var(--tk-ink);
+  cursor: pointer;
+  z-index: 4;
+  transition:
+    transform var(--tk-duration-fast) var(--tk-ease-out),
+    filter var(--tk-duration-fast) var(--tk-ease-out);
+}
+
+.counterStation:disabled {
+  cursor: default;
+}
+
+.counterStation[data-status='locked'] {
+  opacity: 0.78;
+  filter: saturate(0.68);
+}
+
+.counterStation[data-status='active'] {
+  z-index: 5;
+}
+
+.counterStation[data-status='active']::before {
+  content: '';
+  position: absolute;
+  inset: -4px -2px;
+  border-radius: var(--tk-radius-lg);
+  border: 2.5px solid var(--tk-mustard);
+  background: radial-gradient(circle, rgb(255 243 200 / 0.45) 0%, transparent 72%);
+  box-shadow: 0 0 18px rgb(239 179 47 / 0.65);
+  pointer-events: none;
+  animation: pulse 1.7s ease-in-out infinite;
+}
+
+.counterStation[data-status='active']:hover {
+  transform: translate(-50%, -53%) scale(1.05);
+}
+
+.stationProp {
+  position: relative;
+  width: 6.1rem;
+  height: 3.35rem;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 3px 4px rgb(43 22 10 / 0.24));
+}
+
+.stationProp svg {
+  width: 100%;
+  height: 100%;
+}
+
+.stationPill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--tk-radius-pill);
+  border: 1.5px solid #5d351c;
+  background: #fff9ee;
+  color: var(--tk-ink);
+  font-family: var(--tk-font-display);
+  font-size: 0.72rem;
+  font-weight: var(--tk-weight-bold);
+  box-shadow: 0 2px 6px rgb(43 22 10 / 0.28);
+  white-space: nowrap;
+}
+
+.counterStation[data-status='active'] .stationPill {
+  border-color: var(--tk-red-deep);
+  background: var(--tk-cream);
+}
+
+.counterStation[data-status='completed'] .stationPill {
+  border-color: var(--tk-green-deep);
+  background: var(--tk-green-soft);
+}
+
+.pillCode {
+  padding: 0 5px;
+  border-radius: var(--tk-radius-pill);
+  background: #4e2b18;
+  color: #fffaf1;
+  font-size: 0.65rem;
+}
+
+.counterStation[data-status='active'] .pillCode {
+  background: var(--tk-red);
+}
+
+.counterStation[data-status='completed'] .pillCode {
+  background: var(--tk-green-deep);
+}
+
+.pillName {
+  color: var(--tk-ink);
+}
+
+.pillCheck {
+  padding: 0 5px;
+  border-radius: var(--tk-radius-pill);
+  background: var(--tk-green);
+  color: var(--tk-ink-inverse);
+  font-size: 0.66rem;
+}
+
+.pillLock {
+  display: inline-flex;
+  color: var(--tk-ink-muted);
+}
+
+.keycap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 4px;
+  border-radius: 5px;
+  border: 1px solid #996a08;
+  background: var(--tk-mustard);
+  color: var(--tk-ink);
+  font-family: var(--tk-font-display);
+  font-size: 0.65rem;
+  font-weight: var(--tk-weight-bold);
+  line-height: 1;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+/* Bigger, More Expressive Top-Down Chef Sprite */
+.chefAvatar {
+  position: absolute;
+  width: 5rem;
+  height: 5rem;
+  transform: translate(-50%, -50%);
+  transition: left 180ms var(--tk-ease-out), top 180ms var(--tk-ease-out);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.chefAvatar[data-moving] {
+  transition: none;
+  animation: chefBob 0.28s ease-in-out infinite alternate;
+}
+
+@keyframes chefBob {
+  from { transform: translate(-50%, -52%) rotate(-2.5deg) scale(1.04); }
+  to { transform: translate(-50%, -56%) rotate(2.5deg) scale(1.07); }
+}
+
+.chefDirectional {
+  transform-origin: center;
+  transition: transform 140ms var(--tk-ease-out);
+}
+
+.chefAvatar[data-facing='left'] .chefDirectional {
+  transform: rotate(-10deg) scaleX(-1);
+}
+
+.chefAvatar[data-facing='right'] .chefDirectional {
+  transform: rotate(10deg);
+}
+
+.chefAvatar[data-facing='up'] .chefDirectional {
+  transform: translateY(-2px);
+}
+
+.chefSvg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 8px rgb(58 35 24 / 0.34));
+}
+
+.nearbyBanner {
+  position: absolute;
+  left: 50%;
+  bottom: 0.45rem;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-3);
+  padding: var(--tk-space-1) var(--tk-space-3);
+  border-radius: var(--tk-radius-pill);
+  border: 2px solid var(--tk-mustard-deep);
+  background: var(--tk-paper);
+  box-shadow: var(--tk-shadow-md);
+  font-size: var(--tk-text-xs);
+  white-space: nowrap;
+}
+
+.controlsBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-space-4);
+  flex-wrap: wrap;
+  padding: var(--tk-space-2) var(--tk-space-4);
+  border-radius: var(--tk-radius-md);
+  border: 1px solid var(--tk-line);
+  background: color-mix(in srgb, var(--tk-paper) 90%, transparent);
+  font-size: var(--tk-text-xs);
+  color: var(--tk-ink-soft);
+}
+
+.controlsBar kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--tk-line-strong);
+  background: var(--tk-panel);
+  font-family: var(--tk-font-display);
+  font-size: 0.7rem;
+  color: var(--tk-ink);
+}
+
+/* Service Pass "Order Up!" Modal Body */
+.serveBody {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-4);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.serveChefImg {
+  width: 5.75rem;
+  max-width: 100%;
+  height: auto;
+  flex: none;
+}
+
+.serveCopy {
+  display: grid;
+  gap: var(--tk-space-3);
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+  font-size: var(--tk-text-sm);
+  line-height: 1.55;
+  color: var(--tk-ink-soft);
+}
+
+.serveCopy p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 540px) {
+  .serveBody {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+@media (max-width: 1020px) {
+  .main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kitchenMap {
+    min-height: 29rem;
+  }
+
+  .counterStation {
+    width: 6.1rem;
+  }
+
+  .stationProp {
+    width: 5rem;
+    height: 2.8rem;
+  }
+
+  .chefAvatar {
+    width: 4.25rem;
+    height: 4.25rem;
+  }
+}

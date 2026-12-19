@@ -43,22 +43,37 @@ describe('HowToPlayPage', () => {
 })
 
 describe('CompanyDossierPage', () => {
-  it('displays the company incident summary, timeline, and all 6 TMMi process areas', () => {
+  it('displays the company incident summary, timeline, top-bar How to Play, and all 6 TMMi process areas', () => {
     const onBack = vi.fn()
+    const onOpenHowToPlay = vi.fn()
     const onProceed = vi.fn()
 
-    render(<CompanyDossierPage onBack={onBack} onProceed={onProceed} />)
+    render(
+      <CompanyDossierPage
+        onBack={onBack}
+        onOpenHowToPlay={onOpenHowToPlay}
+        onProceed={onProceed}
+        proceedLabel="Enter the Kitchen (Start Station 1)"
+      />,
+    )
 
+    expect(screen.getByText(/Before Your Shift: TMMi v2\.0 & TAMAR in 30 Seconds/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'What is TMMi v2.0?' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'What is TAMAR?' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'How to Judge Evidence' })).toBeInTheDocument()
     expect(screen.getByText(/Test Kitchen Delivery Platform/)).toBeInTheDocument()
     expect(screen.getByText(/Friday Feast Multi-Coupon Stacking/)).toBeInTheDocument()
     expect(screen.getByText(/2\.1 Test Policy and Strategy/)).toBeInTheDocument()
     expect(screen.getByText(/2\.5 Test Environment/)).toBeInTheDocument()
     expect(screen.queryByRole('note')).toBeNull()
 
+    fireEvent.click(screen.getByRole('button', { name: /How to Play/ }))
+    expect(onOpenHowToPlay).toHaveBeenCalledOnce()
+
     fireEvent.click(screen.getByRole('button', { name: /Back to Menu/ }))
     expect(onBack).toHaveBeenCalledOnce()
 
-    fireEvent.click(screen.getByRole('button', { name: /Continue to Session/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Enter the Kitchen \(Start Station 1\)/ }))
     expect(onProceed).toHaveBeenCalledOnce()
   })
 })

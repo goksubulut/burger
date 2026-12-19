@@ -64,6 +64,8 @@ export interface EvidenceContent {
 
 export interface ObjectionContent {
   customerLine: string
+  /** Role of the stakeholder raising the objection (e.g. "Product Manager"). */
+  stakeholderRole?: string
   /** Evidence ids the player may pick to defend the decision. */
   evidenceOptionIds: string[]
   justifications: Option[]
@@ -128,6 +130,7 @@ export interface RatingOption {
 
 export interface ObjectionView {
   customerLine: string
+  stakeholderRole?: string
   evidenceOptions: EvidenceCardData[]
   justifications: Option[]
 }

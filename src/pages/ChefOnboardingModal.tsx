@@ -39,16 +39,15 @@ const PRACTICE_FEEDBACK: Record<
 
 function OnboardingBody({
   slide,
-  setSlide,
-  onComplete,
+  practicePick,
+  setPracticePick,
   onSkip,
 }: {
   slide: number
-  setSlide: (next: number) => void
-  onComplete: () => void
+  practicePick: Classification | null
+  setPracticePick: (pick: Classification | null) => void
   onSkip: () => void
 }) {
-  const [practicePick, setPracticePick] = useState<Classification | null>(null)
   const practiceInfo = practicePick ? PRACTICE_FEEDBACK[practicePick] : null
 
   return (
@@ -189,45 +188,23 @@ function OnboardingBody({
         </div>
       )}
 
-      <footer className={styles.footer}>
-        <Button
-          variant="secondary"
-          disabled={slide === 0}
-          leadingIcon={<Icon name="back" size="sm" />}
-          onClick={() => setSlide(Math.max(0, slide - 1))}
-        >
-          Back
-        </Button>
-
-        <div className={styles.footerRight}>
-          {slide < 2 ? (
-            <Button
-              trailingIcon={<Icon name="next" size="sm" />}
-              onClick={() => setSlide(slide + 1)}
-            >
-              Next
-            </Button>
-          ) : (
-            <Button leadingIcon={<Icon name="play" size="sm" />} onClick={onComplete}>
-              Let’s Cook!
-            </Button>
-          )}
-        </div>
-      </footer>
     </div>
   )
 }
 
 export function ChefOnboardingModal({ open, onComplete, onSkip }: ChefOnboardingModalProps) {
   const [slide, setSlide] = useState(0)
+  const [practicePick, setPracticePick] = useState<Classification | null>(null)
 
   const handleClose = () => {
     setSlide(0)
+    setPracticePick(null)
     onSkip()
   }
 
   const handleComplete = () => {
     setSlide(0)
+    setPracticePick(null)
     onComplete()
   }
 
@@ -238,12 +215,41 @@ export function ChefOnboardingModal({ open, onComplete, onSkip }: ChefOnboarding
       eyebrow={SLIDE_EYEBROWS[slide] ?? 'Quick intro'}
       title="Chef’s 15-Second Briefing"
       size="md"
+      footer={
+        open ? (
+          <div className={styles.footer}>
+            <Button
+              variant="secondary"
+              disabled={slide === 0}
+              leadingIcon={<Icon name="back" size="sm" />}
+              onClick={() => setSlide(Math.max(0, slide - 1))}
+            >
+              Back
+            </Button>
+
+            <div className={styles.footerRight}>
+              {slide < 2 ? (
+                <Button
+                  trailingIcon={<Icon name="next" size="sm" />}
+                  onClick={() => setSlide(slide + 1)}
+                >
+                  Next
+                </Button>
+              ) : (
+                <Button leadingIcon={<Icon name="play" size="sm" />} onClick={handleComplete}>
+                  Let’s Cook!
+                </Button>
+              )}
+            </div>
+          </div>
+        ) : undefined
+      }
     >
       {open && (
         <OnboardingBody
           slide={slide}
-          setSlide={setSlide}
-          onComplete={handleComplete}
+          practicePick={practicePick}
+          setPracticePick={setPracticePick}
           onSkip={handleClose}
         />
       )}
