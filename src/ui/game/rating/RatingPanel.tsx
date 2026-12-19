@@ -22,9 +22,9 @@ const TAMAR_SCALE_META: Record<
   GoalRating,
   { code: 'N' | 'P' | 'L' | 'F'; band: string; doneness: string }
 > = {
-  'not-achieved': { code: 'N', band: '0–25%', doneness: 'Raw / Missing' },
-  'partially-achieved': { code: 'P', band: '>25–60%', doneness: 'Half-Cooked' },
-  'largely-achieved': { code: 'L', band: '>60–85%', doneness: 'Nearly Plated' },
+  'not-achieved': { code: 'N', band: '0–15%', doneness: 'Raw / Missing' },
+  'partially-achieved': { code: 'P', band: '>15–50%', doneness: 'Half-Cooked' },
+  'largely-achieved': { code: 'L', band: '>50–85%', doneness: 'Nearly Plated' },
   'fully-achieved': { code: 'F', band: '>85–100%', doneness: 'Chef’s Standard' },
 }
 

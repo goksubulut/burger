@@ -254,14 +254,14 @@ export const ASSESSMENT_QUESTION_POOL: AssessmentQuestion[] = [
       {
         id: 'b',
         label:
-          'Do not map test pass rates to TAMAR ratings — N/P/L/F percentages (0–25%, >25–60%, >60–85%, >85–100%) measure evidence-backed practice consistency, not test pass rates',
+          'Do not map test pass rates to TAMAR ratings — N/P/L/F percentages (0–15%, >15–50%, >50–85%, >85–100%) measure evidence-backed practice consistency, not test pass rates',
       },
       { id: 'c', label: 'Largely Achieved, by averaging 95% pass rate with 50% documentation' },
       { id: 'd', label: 'Not Applicable, because TAMAR only rates defect density' },
     ],
     correctOptionId: 'b',
     explanation:
-      'In TAMAR, N (0–25%), P (>25–60%), L (>60–85%), and F (>85–100%) reflect the consistency and completeness of evidence-backed process practices—never test execution pass rates.',
+      'In TAMAR, N (0–15%), P (>15–50%), L (>50–85%), and F (>85–100%) reflect the consistency and completeness of evidence-backed process practices—never test execution pass rates.',
     sourcePage: 'TMMi v2.0 & TAMAR Rating Scale Guidelines, pp. 18–22',
   },
   {
@@ -492,7 +492,7 @@ export const ASSESSMENT_QUESTION_POOL: AssessmentQuestion[] = [
     ],
     correctOptionId: 'b',
     explanation:
-      'Strong core evidence across environment specification and intake verification with only a minor localized weakness corresponds to Largely Achieved (>60–85%).',
+      'Strong core evidence across environment specification and intake verification with only a minor localized weakness corresponds to Largely Achieved (>50–85%).',
     sourcePage: 'TMMi v2.0, PA 2.5 G1–G3, pp. 60–65',
   },
   {
@@ -510,7 +510,7 @@ export const ASSESSMENT_QUESTION_POOL: AssessmentQuestion[] = [
     ],
     correctOptionId: 'b',
     explanation:
-      'Having a specification while lacking reliable verification and managed test data reflects Partially Achieved (>25–60%).',
+      'Having a specification while lacking reliable verification and managed test data reflects Partially Achieved (>15–50%).',
     sourcePage: 'TMMi v2.0, PA 2.5 G2–G3, pp. 62–65',
   },
 
