@@ -4,6 +4,7 @@ import type { OrderResultSummary } from '../../storage/types'
 import type { GoalRating } from '../../types/game'
 import { Button, Icon } from '../components'
 import { revealArt } from '../game/stationTheme'
+import { BURGER_ARTBOARD, buildBurger, QUALITY_POINTS, type BurgerLayer, type LayerQuality } from './burgerQuality'
 import { CUSTOMER_IDS, kitchenArt, type CustomerPose } from './art'
 import styles from './BurgerReveal.module.css'
 
@@ -15,9 +16,6 @@ export interface BurgerRevealProps {
   onClose: () => void
 }
 
-type Quality = 'perfect' | 'off' | 'ruined'
-
-const BANDS: GoalRating[] = ['not-achieved', 'partially-achieved', 'largely-achieved', 'fully-achieved']
 const CODE: Record<GoalRating, string> = {
   'not-achieved': 'N',
   'partially-achieved': 'P',
@@ -25,40 +23,12 @@ const CODE: Record<GoalRating, string> = {
   'fully-achieved': 'F',
 }
 
-/** Stack order and placement on the 800 × 760 artboard (layer canvases are 720 × 240). */
-const LAYERS = [
-  { station: 1, key: '01_patty', name: 'Patty', area: '2.1 Test Policy & Strategy', top: 370 },
-  { station: 2, key: '02_lettuce', name: 'Lettuce & pickles', area: '2.6 Implementation & Habit', top: 296 },
-  { station: 3, key: '03_cheese', name: 'Cheese', area: '2.2 Test Planning', top: 251 },
-  { station: 4, key: '04_sauce', name: 'Sauce', area: '2.3 Test Monitoring & Control', top: 224 },
-  { station: 5, key: '05_bun_top', name: 'Bun', area: '2.4 Test Design & Execution', top: 195 },
-  // Packaging wraps the lower half, so it is drawn last over the patty.
-  { station: 6, key: '06_box', name: 'Packaging', area: '2.5 Test Environment', top: 419 },
-] as const
-
-const ARTBOARD = { w: 800, h: 760 }
+const ARTBOARD = BURGER_ARTBOARD
 const LAYER_START = 0.9
 const LAYER_GAP = 0.42
-const POINTS: Record<Quality, number> = { perfect: 2, off: 1, ruined: 0 }
-const POSE: Record<Quality, CustomerPose> = { perfect: 'happy', off: 'skeptical', ruined: 'unimpressed' }
+const POSE: Record<LayerQuality, CustomerPose> = { perfect: 'happy', off: 'skeptical', ruined: 'unimpressed' }
 
-interface LayerResult {
-  station: number
-  key: string
-  name: string
-  area: string
-  top: number
-  quality: Quality
-  player: GoalRating
-  expert: GoalRating
-  /** Positive: rated higher than the evidence supports. */
-  diff: number
-}
-
-function quality(diff: number): Quality {
-  const d = Math.abs(diff)
-  return d === 0 ? 'perfect' : d === 1 ? 'off' : 'ruined'
-}
+type LayerResult = BurgerLayer
 
 function comment(l: LayerResult): string {
   if (l.quality === 'perfect') return `${l.name} is spot on.`
@@ -82,27 +52,15 @@ export function BurgerReveal({ open, completedOrders, score, onServe, onClose }:
   const titleId = useId()
   const [tasted, setTasted] = useState(false)
 
-  const layers = useMemo<LayerResult[]>(() => {
-    const byNumber = new Map(completedOrders.map((o) => [o.orderNumber, o]))
-    return LAYERS.flatMap((l) => {
-      const o = byNumber.get(l.station)
-      if (!o) return []
-      const diff = BANDS.indexOf(o.ratingPlayer) - BANDS.indexOf(o.ratingExpert)
-      return [{ ...l, quality: quality(diff), player: o.ratingPlayer, expert: o.ratingExpert, diff }]
-    })
-  }, [completedOrders])
-
+  const burger = useMemo(() => buildBurger(completedOrders), [completedOrders])
+  const { layers, quality: pct, medal } = burger
   const tasteAt = LAYER_START + layers.length * LAYER_GAP + 0.5
-  const pct = layers.length
-    ? Math.round((layers.reduce((s, l) => s + POINTS[l.quality], 0) / (layers.length * 2)) * 100)
-    : 0
-  const medal = pct >= 85 ? 'gold' : pct >= 50 ? 'silver' : 'bronze'
 
   // The three customers comment on the most telling layers: the worst first, ties by station order.
   const tasting = useMemo(
     () =>
       [...layers]
-        .sort((a, b) => POINTS[a.quality] - POINTS[b.quality] || a.station - b.station)
+        .sort((a, b) => QUALITY_POINTS[a.quality] - QUALITY_POINTS[b.quality] || a.station - b.station)
         .slice(0, CUSTOMER_IDS.length),
     [layers],
   )
@@ -176,7 +134,7 @@ export function BurgerReveal({ open, completedOrders, score, onServe, onClose }:
             {layers.map((l, i) => (
               <motion.img
                 key={l.key}
-                src={revealArt.layer(l.key, l.quality)}
+                src={l.image}
                 alt=""
                 className={styles.layer}
                 style={{ top: `${(l.top / ARTBOARD.h) * 100}%` }}

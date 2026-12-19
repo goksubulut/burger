@@ -11,6 +11,39 @@ export interface CertificateData {
   gameMax: number
   completionDate: string
   sessionId: string
+  /** The player's burger from the Service Pass reveal, with images already loaded. */
+  burger?: CertificateBurger
+}
+
+export interface CertificateBurger {
+  plate: CanvasImageSource
+  /** Layers in drawing order; `top` is on the 800 × 760 burger artboard. */
+  layers: { image: CanvasImageSource; top: number }[]
+  medal: CanvasImageSource
+  /** Burger Quality, 0–100. */
+  quality: number
+}
+
+/** Draws the burger (left column) and its quality medal (right column) beside the name block. */
+function drawBurger(ctx: CanvasRenderingContext2D, burger: CertificateBurger, w: number): void {
+  const bw = 240
+  const scale = bw / 800
+  const bx = 92
+  const by = 196
+  ctx.drawImage(burger.plate, bx, by + 460 * scale, bw, 280 * scale)
+  for (const layer of burger.layers) {
+    ctx.drawImage(layer.image, bx + 40 * scale, by + layer.top * scale, 720 * scale, 240 * scale)
+  }
+
+  const mx = w - 92 - 150
+  ctx.drawImage(burger.medal, mx, 214, 150, 150)
+  ctx.textAlign = 'center'
+  ctx.fillStyle = '#7d6455'
+  ctx.font = 'bold 15px "Nunito", system-ui, sans-serif'
+  ctx.fillText('BURGER QUALITY', mx + 75, 398)
+  ctx.fillStyle = '#3a2318'
+  ctx.font = 'bold 40px "Fredoka", system-ui, sans-serif'
+  ctx.fillText(`${burger.quality}%`, mx + 75, 442)
 }
 
 export function normalizeLearnerName(raw: string): string {
@@ -251,6 +284,12 @@ export function renderCertificateToCanvas(
     ctx.font = 'bold 30px "Fredoka", system-ui, sans-serif'
     ctx.fillText(item.value, x + boxW / 2, boxY + 86)
   })
+
+  if (data.burger && typeof ctx.drawImage === 'function') {
+    ctx.save()
+    drawBurger(ctx, data.burger, w)
+    ctx.restore()
+  }
 
   // Official circular seal on bottom-right
   const sealX = w - 210
