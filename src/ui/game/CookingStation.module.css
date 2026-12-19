@@ -397,3 +397,12 @@
 .zone[data-themed]:not([data-filled]) .target {
   gap: var(--tk-space-1);
 }
+
+/* Themed zones list full chips (not one-line pills), so give them room for a few cards. */
+.container[data-compact] .station:has(.zone[data-themed]) {
+  grid-auto-rows: minmax(7.5rem, 12.5rem);
+}
+
+.container[data-compact] .zone[data-themed] {
+  max-height: 12.5rem;
+}

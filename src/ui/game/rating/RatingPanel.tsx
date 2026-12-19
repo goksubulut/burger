@@ -188,7 +188,7 @@ function RatingHero({
             <span className={styles.heroSub}> · {label}</span>
           </p>
         ) : (
-          <p className={styles.readoutEmpty}>How cooked is this goal?</p>
+          <p className={styles.readoutEmpty}>{theme.ratingPrompt}</p>
         )}
       </div>
     </div>

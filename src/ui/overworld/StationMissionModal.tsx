@@ -24,7 +24,10 @@ import { RatingPanel } from '../game/rating/RatingPanel'
 import { StationThemeProvider } from '../game/StationThemeProvider'
 import { getStationTheme } from '../game/stationTheme'
 import { useGameEngine, useGameState } from '../hooks/useGameEngine'
+import type { OrderResultSummary } from '../../storage/types'
+import { kitchenArt, stationCustomer } from './art'
 import type { OverworldStation } from './kitchenMap'
+import { StationVerdict } from './StationVerdict'
 import styles from './StationMissionModal.module.css'
 
 export interface StationMissionModalProps {
@@ -33,6 +36,8 @@ export interface StationMissionModalProps {
   onClose: () => void
   quickGuide?: { onDismiss: () => void }
   coachTip?: { text: string; onDismiss?: () => void }
+  /** Finished orders, for the perfect-order (flambé) streak. */
+  completedOrders?: readonly OrderResultSummary[]
 }
 
 const MODAL_STEPS: readonly { phase: GamePhase; label: string }[] = [
@@ -65,6 +70,22 @@ function countByZone(state: GameState): Record<Classification, number> {
   return counts
 }
 
+function perfectStreak(
+  feedback: NonNullable<GameState['feedback']>,
+  orderNumber: number,
+  completed: readonly OrderResultSummary[],
+): number {
+  if (!feedback.rating.isCorrect || !feedback.objection.isCorrect) return 0
+  const byNumber = new Map(completed.map((o) => [o.orderNumber, o]))
+  let streak = 1
+  for (let n = orderNumber - 1; n >= 1; n -= 1) {
+    const prev = byNumber.get(n)
+    if (!prev || !prev.ratingCorrect || !prev.defenseCorrect) break
+    streak += 1
+  }
+  return streak
+}
+
 /** Spacious full-focus modal hosting the 4-step TMMi order mission for the active station. */
 export function StationMissionModal({
   open,
@@ -72,6 +93,7 @@ export function StationMissionModal({
   onClose,
   quickGuide,
   coachTip,
+  completedOrders = [],
 }: StationMissionModalProps) {
   const engine = useGameEngine()
   const state = useGameState()
@@ -364,6 +386,7 @@ export function StationMissionModal({
               <div className={styles.defendCustomer}>
                 <CustomerPanel
                   compact
+                  portraitSrc={kitchenArt.customer(stationCustomer(station.number), 'skeptical')}
                   customer={state.customer}
                   fallbackLine="Ready to review the evidence, Chef?"
                   listening
@@ -381,6 +404,16 @@ export function StationMissionModal({
 
           {phase === 'feedback' && state.feedback && (
             <div className={styles.stageBox}>
+              <StationVerdict
+                key={order.orderId}
+                portrait={kitchenArt.customer(
+                  stationCustomer(station.number),
+                  state.feedback.objection.isCorrect ? 'convinced' : 'unimpressed',
+                )}
+                line={state.customer.line}
+                convinced={state.feedback.objection.isCorrect}
+                streak={perfectStreak(state.feedback, order.number, completedOrders)}
+              />
               <FeedbackView
                 key={order.orderId}
                 feedback={state.feedback}

@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useId, useState, type ReactNode } from 'react'
 import { Badge, Icon } from '../../components'
 import { classificationLabel, ratingLabel } from '../../cards/labels'
+import { useStationTheme, type StationTheme } from '../stationTheme'
 import type {
   EvidenceFeedback,
   GoalRating,
@@ -84,7 +85,8 @@ interface Row {
 
 /** Expert feedback for one order: score, visual burger outcome, then each decision next to the expert's. */
 export function FeedbackView({ feedback, objection, order }: FeedbackViewProps) {
-  const rows = buildRows(feedback, objection)
+  const themed = useStationTheme()
+  const rows = buildRows(feedback, objection, themed?.theme)
   // Every decision that differs from the expert's opens with its reason, so no consequence is missed.
   const [open, setOpen] = useState<ReadonlySet<string>>(
     () => new Set(rows.filter((r) => r.verdict !== 'correct').map((r) => r.key)),
@@ -218,12 +220,13 @@ function DishIllustration({ rating }: { rating: GoalRating }) {
   )
 }
 
-function buildRows(feedback: OrderFeedback, objection?: ObjectionView): Row[] {
+function buildRows(feedback: OrderFeedback, objection?: ObjectionView, theme?: StationTheme): Row[] {
   const recordName = (id: string) => {
     const card = objection?.evidenceOptions.find((e) => e.id === id)
     return card ? `${card.id} ${card.title}` : id
   }
   const reasonName = (id: string) => objection?.justifications.find((j) => j.id === id)?.label ?? id
+  const zoneName = (c: keyof typeof classificationLabel) => theme?.zones[c].action ?? classificationLabel[c]
   const evidenceRows = feedback.evidence.map<Row>((f) => ({
     key: f.evidence.id,
     verdict: evidenceVerdict(f),
@@ -231,13 +234,13 @@ function buildRows(feedback: OrderFeedback, objection?: ObjectionView): Row[] {
     title: f.evidence.title,
     player: (
       <>
-        {classificationLabel[f.player]}
+        {zoneName(f.player)}
         {f.playerMissingInfo && <small>Missing: {f.playerMissingInfo.label}</small>}
       </>
     ),
     expert: (
       <>
-        {classificationLabel[f.expert]}
+        {zoneName(f.expert)}
         {f.expertMissingInfo && <small>Missing: {f.expertMissingInfo.label}</small>}
       </>
     ),

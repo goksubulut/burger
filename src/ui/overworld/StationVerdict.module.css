@@ -1,0 +1,79 @@
+.strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-4);
+  margin-bottom: var(--tk-space-3);
+  padding: var(--tk-space-2) var(--tk-space-4);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius-lg);
+  background: color-mix(in srgb, var(--tk-red-soft) 45%, var(--tk-paper));
+}
+
+.strip[data-convinced] {
+  background: color-mix(in srgb, var(--tk-green-soft) 55%, var(--tk-paper));
+}
+
+.portrait {
+  flex: none;
+  width: 4.5rem;
+  height: auto;
+}
+
+.line {
+  flex: 1;
+  margin: 0;
+  color: var(--tk-ink);
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-md);
+}
+
+.streakBadge {
+  display: grid;
+  flex: none;
+  padding: var(--tk-space-1) var(--tk-space-3);
+  border-radius: var(--tk-radius-md);
+  background: linear-gradient(135deg, #f6b13a, #d9472b);
+  color: #fff;
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-md);
+  font-weight: var(--tk-weight-bold);
+  text-align: right;
+}
+
+.streakNote {
+  font-family: var(--tk-font-body, inherit);
+  font-size: 0.68rem;
+  font-weight: var(--tk-weight-medium);
+  opacity: 0.92;
+}
+
+.flambe {
+  position: absolute;
+  right: 4%;
+  bottom: 30%;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  width: 9rem;
+  pointer-events: none;
+}
+
+.flambe img {
+  width: 100%;
+  filter: drop-shadow(0 0 18px rgb(255 160 40 / 0.65));
+}
+
+.flambe strong {
+  margin-top: -1.4rem;
+  color: #c2381f;
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-xl);
+  text-shadow: 0 2px 0 #fff, 0 0 12px rgb(255 190 80 / 0.8);
+}
+
+@media (max-width: 640px) {
+  .strip { flex-wrap: wrap; }
+  .portrait { width: 3.5rem; }
+  .flambe { width: 6.5rem; }
+}

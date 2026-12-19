@@ -6,6 +6,7 @@ import type { Classification, EvidenceCardData, Option } from '../../types/game'
 import { zoneId } from './classify/ids'
 import { ZoneChip } from './classify/ZoneChip'
 import { Burger } from './burger/Burger'
+import { SignatureFx } from './SignatureFx'
 import { useStationTheme } from './stationTheme'
 import { zones, type ZoneInfo } from './zones'
 import styles from './CookingStation.module.css'
@@ -152,6 +153,9 @@ function DropZone({
             />
           ))}
         </ul>
+      )}
+      {themeZone && z.id === 'burger' && cards.length > 0 && themed && (
+        <SignatureFx key={cards.length} theme={themed.theme} itemArt={themed.artFor(cards[cards.length - 1].id)} />
       )}
       {filled && (
         <span className={styles.count} aria-hidden="true">
