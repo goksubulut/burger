@@ -1,10 +1,12 @@
 import { useDroppable } from '@dnd-kit/core'
 import { motion, type TargetAndTransition } from 'motion/react'
+import type { CSSProperties } from 'react'
 import { Icon } from '../components'
 import type { Classification, EvidenceCardData, Option } from '../../types/game'
 import { zoneId } from './classify/ids'
 import { ZoneChip } from './classify/ZoneChip'
 import { Burger } from './burger/Burger'
+import { useStationTheme } from './stationTheme'
 import { zones, type ZoneInfo } from './zones'
 import styles from './CookingStation.module.css'
 
@@ -17,6 +19,9 @@ const reaction: Partial<Record<string, TargetAndTransition>> = {
   },
   trash: { rotate: [0, -14, 11, -6, 3, 0], y: [0, -4, 0], transition: { duration: 0.7, ease: 'easeOut' } },
 }
+
+/** A plate settling when something lands on it. */
+const landing: TargetAndTransition = { y: [0, 5, -2, 0], transition: { duration: 0.45, ease: 'easeOut' } }
 
 export interface CookingStationProps {
   /** Changes when a new order starts: the burger is served and a fresh plate arrives. */
@@ -65,7 +70,10 @@ function DropZone({
   const { setNodeRef, isOver, active } = useDroppable({ id: zoneId(z.id) })
   const cards = placed[z.id]
   const filled = cards.length > 0
-  const isBurger = z.id === 'burger'
+  const themed = useStationTheme()
+  const themeZone = themed?.theme.zones[z.id]
+  const isBurger = z.id === 'burger' && !themeZone
+  const action = themeZone?.action ?? z.action
   return (
     <section
       ref={setNodeRef}
@@ -74,7 +82,8 @@ function DropZone({
       data-armed={Boolean(selectedCard || active) || undefined}
       data-filled={filled || undefined}
       data-burger={isBurger || undefined}
-      aria-label={`${z.action}: ${z.title}`}
+      data-themed={themeZone ? true : undefined}
+      aria-label={`${action}: ${z.title}`}
     >
       {isBurger && (
         <div className={styles.burgerStage} onClick={() => selectedCard && onPlaceSelected(z.id)}>
@@ -87,11 +96,27 @@ function DropZone({
         disabled={!selectedCard}
         onClick={() => onPlaceSelected(z.id)}
         aria-label={
-          selectedCard ? `${z.action}: place ${selectedCard.title} here (key ${shortcut})` : `${z.action}`
+          selectedCard ? `${action}: place ${selectedCard.title} here (key ${shortcut})` : action
         }
         aria-keyshortcuts={String(shortcut)}
       >
-        {!isBurger && (
+        {themeZone && (
+          <motion.span
+            key={cards.length}
+            className={styles.themeArt}
+            animate={cards.length ? reaction[z.id] ?? landing : undefined}
+          >
+            <img src={themeZone.image} alt="" draggable={false} />
+            {cards.length > 0 && (
+              <span className={styles.themeItems} aria-hidden="true">
+                {cards.map((c, i) => (
+                  <img key={c.id} src={themed?.artFor(c.id)} alt="" draggable={false} style={{ '--_i': i } as CSSProperties} />
+                ))}
+              </span>
+            )}
+          </motion.span>
+        )}
+        {!isBurger && !themeZone && (
           <motion.span
             key={cards.length}
             className={styles.art}
@@ -101,9 +126,9 @@ function DropZone({
           </motion.span>
         )}
         <span className={styles.copy}>
-          <span className={styles.action}>{z.action}</span>
+          <span className={styles.action}>{action}</span>
           <span className={styles.title}>{z.title}</span>
-          {!filled && <span className={styles.hint}>{z.hint}</span>}
+          {!filled && <span className={styles.hint}>{themeZone?.hint ?? z.hint}</span>}
         </span>
         {selectedCard && (
           <span className={styles.key} aria-hidden="true">
@@ -113,7 +138,7 @@ function DropZone({
       </button>
 
       {filled && (
-        <ul className={isBurger ? styles.pills : styles.chips} aria-label={`Cards in ${z.action}`}>
+        <ul className={isBurger ? styles.pills : styles.chips} aria-label={`Cards in ${action}`}>
           {cards.map((c) => (
             <ZoneChip
               key={c.id}

@@ -332,3 +332,68 @@
   overflow-y: auto;
   scrollbar-width: thin;
 }
+
+/* Themed stations: the zone is the station's own illustration (plate, grill, bin). */
+.themeArt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 11rem);
+  aspect-ratio: 480 / 300;
+  transition: transform var(--tk-duration-slow) var(--tk-ease-spring);
+}
+
+.themeArt > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgb(58 35 24 / 0.14));
+}
+
+.zone[data-themed] {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--_tone) 22%, transparent);
+}
+
+.zone[data-themed][data-armed] {
+  border-color: color-mix(in srgb, var(--_tone) 55%, transparent);
+}
+
+.zone[data-over] .themeArt {
+  transform: scale(1.06) translateY(-2px);
+}
+
+.themeItems {
+  position: absolute;
+  inset: 14% 22% 22%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.themeItems img {
+  width: 46%;
+  margin-left: -14%;
+  transform: translateY(calc(var(--_i) * -6%)) rotate(calc(var(--_i) * 9deg - 6deg));
+  filter: drop-shadow(0 3px 3px rgb(58 35 24 / 0.25));
+}
+
+.themeItems img:first-child {
+  margin-left: 0;
+}
+
+.zone[data-themed][data-filled] .themeArt {
+  width: 5.5rem;
+}
+
+.container[data-compact] .themeArt {
+  width: min(100%, 7.5rem);
+}
+
+.container[data-compact] .zone[data-themed][data-filled] .themeArt {
+  width: 4.5rem;
+}
+
+.zone[data-themed]:not([data-filled]) .target {
+  gap: var(--tk-space-1);
+}

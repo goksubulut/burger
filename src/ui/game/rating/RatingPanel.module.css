@@ -320,3 +320,68 @@
 
   .gauge { max-width: 13rem; }
 }
+
+/* Station hero (themed stations): the ingredient cooks as the rating changes. */
+.hero {
+  width: 100%;
+  max-width: 19rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tk-space-2);
+}
+
+.heroStage {
+  position: relative;
+  display: grid;
+  width: 100%;
+  aspect-ratio: 640 / 440;
+}
+
+.heroImg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 14px rgb(58 35 24 / 0.18));
+  transition: filter var(--tk-duration-base) var(--tk-ease-out);
+}
+
+.heroStage[data-empty] .heroImg {
+  opacity: 0.45 !important;
+  filter: grayscale(0.6) drop-shadow(0 10px 14px rgb(58 35 24 / 0.12));
+}
+
+.heroStage[data-preview] .heroImg {
+  filter: saturate(0.85) drop-shadow(0 10px 14px rgb(58 35 24 / 0.14));
+}
+
+.heroCode {
+  position: absolute;
+  top: 4%;
+  right: 4%;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--tk-plum);
+  color: var(--tk-ink-inverse);
+  font-family: var(--tk-font-display);
+  font-size: var(--tk-text-md);
+  font-weight: var(--tk-weight-bold);
+  box-shadow: var(--tk-shadow-sm);
+}
+
+.heroSub {
+  color: var(--tk-ink-soft);
+  font-family: var(--tk-font-body, inherit);
+  font-size: var(--tk-text-sm);
+  font-weight: var(--tk-weight-medium);
+}
+
+@media (max-width: 640px) {
+  .hero {
+    max-width: 13rem;
+  }
+}
