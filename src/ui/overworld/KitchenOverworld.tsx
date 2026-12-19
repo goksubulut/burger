@@ -3,7 +3,7 @@ import type { OrderResultSummary } from '../../storage/types'
 import type { GoalRating } from '../../types/game'
 import { backgrounds, branding } from '../assets'
 import { CUSTOMER_IDS, kitchenArt, type ChefFrame } from './art'
-import { Badge, Button, Icon, IconButton } from '../components'
+import { Badge, Button, Icon, IconButton, SoundToggleButton } from '../components'
 import { useGameState } from '../hooks/useGameEngine'
 import { BurgerTrayPreview } from './BurgerTrayPreview'
 import { CenterPrepIsland } from './CenterPrepIsland'
@@ -299,6 +299,7 @@ export function KitchenOverworld({
                 Main Menu
               </Button>
             )}
+            <SoundToggleButton />
             <IconButton icon="settings" label="Settings" onClick={onOpenSettings} />
           </div>
         </header>
@@ -514,22 +515,6 @@ export function KitchenOverworld({
                 draggable={false}
                 aria-hidden="true"
               />
-
-              {nearbyTarget && !anyModalOpen && (
-                <div className={styles.nearbyBanner} role="status">
-                  <span>
-                    At{' '}
-                    <strong>
-                      {nearbyTarget.kind === 'station'
-                        ? `Station ${nearbyTarget.station.number}: ${nearbyTarget.station.stationName}`
-                        : 'Service Pass'}
-                    </strong>
-                  </span>
-                  <Button size="sm" onClick={openActiveTarget}>
-                    {nearbyTarget.kind === 'station' ? 'Open (E)' : 'Serve (E)'}
-                  </Button>
-                </div>
-              )}
             </div>
 
             <div className={styles.controlsBar}>

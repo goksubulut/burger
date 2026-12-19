@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { backgrounds, branding } from '../ui/assets'
+import { SoundToggleButton } from '../ui/components'
 import { JourneyBar, type JourneyStepId } from './JourneyBar'
 import styles from './PageShell.module.css'
 
@@ -56,7 +57,10 @@ export function PageShell({
               )}
               {meta && <div className={styles.topbarMeta}>{meta}</div>}
             </div>
-            {actions && <div className={styles.actions}>{actions}</div>}
+            <div className={styles.actions}>
+              {actions}
+              <SoundToggleButton />
+            </div>
           </header>
         )}
 
