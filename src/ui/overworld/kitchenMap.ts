@@ -16,10 +16,46 @@ export interface OverworldStation {
   processAreaCode: string
   processAreaName: string
   unit: Unit
-  /** Percentage position (0–100) of the counter equipment on the 2.5D top-down kitchen map. */
+  /** Percentage position (0–100) of the station's center on the 2.5D kitchen map. */
   pos: Point
+  /** Sprite box (percent of the map), from the 1920 × 1200 layout. */
+  box: Box
   /** Percentage position (0–100) inside the walkable floor where the chef stands to interact. */
   interactPoint: Point
+}
+
+export interface Box {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+/** Kitchen art is laid out on a 1920 × 1200 canvas; the map scales it uniformly. */
+export const MAP_WIDTH = 1920
+export const MAP_HEIGHT = 1200
+
+/** Converts layout pixels (top-left box) into map percentages. */
+export function toBox(x: number, y: number, w: number, h: number): Box {
+  return { x: (x / MAP_WIDTH) * 100, y: (y / MAP_HEIGHT) * 100, w: (w / MAP_WIDTH) * 100, h: (h / MAP_HEIGHT) * 100 }
+}
+
+/** Absolute-position style for a sprite box. */
+export function boxStyle(box: Box): { left: string; top: string; width: string; height: string } {
+  return { left: `${box.x}%`, top: `${box.y}%`, width: `${box.w}%`, height: `${box.h}%` }
+}
+
+/** Converts a layout pixel point into map percentages. */
+export function toPoint(x: number, y: number): Point {
+  return { x: round((x / MAP_WIDTH) * 100), y: round((y / MAP_HEIGHT) * 100) }
+}
+
+function round(n: number) {
+  return Math.round(n * 100) / 100
+}
+
+function stationBox(x: number, y: number): { box: Box; pos: Point } {
+  return { box: toBox(x, y, 260, 160), pos: toPoint(x + 130, y + 80) }
 }
 
 export interface ServicePassStation {
@@ -30,23 +66,33 @@ export interface ServicePassStation {
   interactPoint: Point
 }
 
-/** Walkable interior kitchen floor bounds (percentage coordinates inside the 2.5D kitchen map). */
+/** Walkable floor bounds for the chef's feet (percent of the map), clear of the wall and edge stations. */
 export const WALK_BOUNDS = {
-  minX: 23,
-  maxX: 77,
-  minY: 25,
-  maxY: 75,
+  minX: 21,
+  maxX: 79,
+  minY: 28.5,
+  maxY: 80,
 } as const
 
-/** Solid collision bounds around the central wooden Prep Island (39%..61% × 42%..60% plus chef padding). */
+/** Island footprint for the chef's feet: the island art spans 39–61% × 42–60%; feet may pass behind its top edge. */
 export const ISLAND_BOUNDS = {
-  minX: 36,
-  maxX: 64,
-  minY: 39,
-  maxY: 63,
+  minX: 37.5,
+  maxX: 62.5,
+  minY: 47,
+  maxY: 62.5,
 } as const
 
-export const DEFAULT_CHEF_POS: Point = { x: 50, y: 31 }
+/** Island sprite box (layout.json: 750, 504, 420 × 220). */
+export const ISLAND_BOX = toBox(750, 504, 420, 220)
+
+/** Service pass sprite box and the three customers standing behind its window. */
+export const SERVICE_PASS_BOX = toBox(556, 55, 720, 208)
+export const CUSTOMER_BOXES = [toBox(638, 90, 150, 165), toBox(845, 90, 150, 165), toBox(1052, 90, 150, 165)]
+
+/** Chef sprite size (144 × 144 at 2x), drawn with its feet at the chef position. */
+export const CHEF_SIZE = { w: (144 / MAP_WIDTH) * 100, h: (144 / MAP_HEIGHT) * 100 }
+
+export const DEFAULT_CHEF_POS: Point = toPoint(960, 445)
 
 export const INTERACTION_RADIUS = 16
 
@@ -61,8 +107,8 @@ export const OVERWORLD_STATIONS: readonly OverworldStation[] = [
     processAreaCode: '2.1',
     processAreaName: 'Test Policy & Strategy',
     unit: 'K1',
-    pos: { x: 10, y: 36 },
-    interactPoint: { x: 25, y: 36 },
+    ...stationBox(85, 352),
+    interactPoint: toPoint(405, 460),
   },
   {
     number: 2,
@@ -73,8 +119,8 @@ export const OVERWORLD_STATIONS: readonly OverworldStation[] = [
     processAreaCode: '2.6',
     processAreaName: 'Implementation & Habit',
     unit: 'K1',
-    pos: { x: 10, y: 66 },
-    interactPoint: { x: 25, y: 66 },
+    ...stationBox(85, 712),
+    interactPoint: toPoint(405, 820),
   },
   {
     number: 3,
@@ -85,8 +131,8 @@ export const OVERWORLD_STATIONS: readonly OverworldStation[] = [
     processAreaCode: '2.2',
     processAreaName: 'Test Planning',
     unit: 'K2',
-    pos: { x: 36, y: 89 },
-    interactPoint: { x: 36, y: 73 },
+    ...stationBox(561, 984),
+    interactPoint: toPoint(691, 945),
   },
   {
     number: 4,
@@ -97,8 +143,8 @@ export const OVERWORLD_STATIONS: readonly OverworldStation[] = [
     processAreaCode: '2.3',
     processAreaName: 'Test Monitoring & Control',
     unit: 'K2',
-    pos: { x: 64, y: 89 },
-    interactPoint: { x: 64, y: 73 },
+    ...stationBox(1098, 984),
+    interactPoint: toPoint(1228, 945),
   },
   {
     number: 5,
@@ -109,8 +155,8 @@ export const OVERWORLD_STATIONS: readonly OverworldStation[] = [
     processAreaCode: '2.4',
     processAreaName: 'Test Design & Execution',
     unit: 'K3',
-    pos: { x: 90, y: 66 },
-    interactPoint: { x: 75, y: 66 },
+    ...stationBox(1575, 712),
+    interactPoint: toPoint(1515, 820),
   },
   {
     number: 6,
@@ -121,8 +167,8 @@ export const OVERWORLD_STATIONS: readonly OverworldStation[] = [
     processAreaCode: '2.5',
     processAreaName: 'Test Environment',
     unit: 'K3',
-    pos: { x: 90, y: 36 },
-    interactPoint: { x: 75, y: 36 },
+    ...stationBox(1575, 352),
+    interactPoint: toPoint(1515, 460),
   },
 ]
 
@@ -130,8 +176,8 @@ export const SERVICE_PASS_STATION: ServicePassStation = {
   id: 'service-pass',
   title: 'Service Pass · Customer Counter',
   subtitle: 'Serve Burger to Customer',
-  pos: { x: 50, y: 12 },
-  interactPoint: { x: 50, y: 26 },
+  pos: toPoint(916, 160),
+  interactPoint: toPoint(916, 350),
 }
 
 function clamp(value: number, min: number, max: number): number {
